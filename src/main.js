@@ -392,10 +392,12 @@
      would stop sending inputs), so while an online session is open a tiny worker keeps the game ticking when the tab is hidden. */
   let hiddenTick = false, hb = null;
   function heartbeat(on) {
-    if (on && !hb) { try { const w = new Worker(URL.createObjectURL(new Blob(['setInterval(function(){postMessage(0)},16)'], { type: 'text/javascript' }))); w.onmessage = () => { if (document.hidden && online) { hiddenTick = true; try { frame(performance.now()); } finally { hiddenTick = false; } } }; hb = w; } catch (e) { hb = null; } }
+    if (on && !hb) { try { const w = new Worker(URL.createObjectURL(new Blob(['setInterval(function(){postMessage(0)},16)'], { type: 'text/javascript' }))); w.onmessage = () => { if (online && (document.hidden || performance.now() - lastRaf > 120)) { hiddenTick = true; try { frame(performance.now()); } finally { hiddenTick = false; } } }; hb = w; } catch (e) { hb = null; } }
     else if (!on && hb) { try { hb.terminate(); } catch (e) { /* gone */ } hb = null; }
   }
+  let lastRaf = 0;
   function loop(now) {
+    lastRaf = performance.now();
     requestAnimationFrame(loop);                         // scheduled first: an error in one frame can never stop the game loop
     frame(now);
   }
