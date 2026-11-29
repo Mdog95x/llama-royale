@@ -32,6 +32,16 @@
     } catch (e) { /* speech unavailable */ }
   });
 
+  A.cues.register('black_wave', (ev, s) => {                         // a roaring rush of fire along the ground
+    s.noise({ dur: .45, gain: .2, f0: 300, f1: 1600, q: .7 }); s.tone({ f0: 70, f1: 140, dur: .35, gain: .2, type: 'sine' });
+    s.tone({ f0: 220, f1: 660, dur: .25, gain: .06, type: 'sawtooth', lp: 1400 });
+  });
+  A.onEvent('reactor_vent', (ev, s) => { s.tone({ f0: 90, f1: 30, dur: .35, gain: .4, type: 'sine' }); s.noise({ dur: .4, gain: .25, f0: 2500, f1: 300, q: .7 }); s.tone({ f0: 600, f1: 1800, dur: .2, gain: .06, type: 'sawtooth', lp: 2500 }); });
+  A.onEvent('heat_hot', (ev, s) => { s.tone({ f0: 300, f1: 900, dur: .3, gain: .07, type: 'sawtooth', lp: 2000 }); s.noise({ dur: .3, gain: .08, f0: 1200, f1: 3500, q: 1 }); });
+  A.onEvent('meltdown', (ev, s) => {                                // geiger crackle + siren sweep + deep thump
+    for (let i = 0; i < 8; i++) s.noise({ dur: .02, gain: .14, f0: 5000, f1: 4000, q: 3, delay: i * .045 + (i % 3) * .01 });
+    s.tone({ f0: 440, f1: 880, dur: .45, gain: .1, type: 'square', lp: 2200 }); s.tone({ f0: 60, f1: 25, dur: .7, gain: .5, type: 'sine' });
+  });
   A.onEvent('attack_start', (ev, s, m) => {                          // steel swish over the shared whoosh
     const f = m.fighters[ev.id]; if (!f || f.character !== 'black_llama') return;
     s.noise({ dur: .14, gain: .1, f0: 3000, f1: 7000, q: 2.2 });

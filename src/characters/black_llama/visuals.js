@@ -270,6 +270,21 @@
     return g;
   });
 
+  /* ---------------------------------------------------------------- Q: Fallout Wave (a rolling crescent of radioactive fire) */
+  R.visuals.register('fallout_wave', e => {
+    const g = new THREE.Group(), col = e.visual.color == null ? GREEN : e.visual.color;
+    const arc = new THREE.Mesh(new THREE.TorusGeometry(.95, .22, 6, 18, PI), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .7, blending: THREE.AdditiveBlending, depthWrite: false }));
+    arc.rotation.set(0, PI / 2, 0); g.add(arc);
+    const fire = new THREE.Mesh(new THREE.TorusGeometry(.95, .1, 6, 18, PI), new THREE.MeshBasicMaterial({ color: 0xffa040, transparent: true, opacity: .85, blending: THREE.AdditiveBlending, depthWrite: false }));
+    fire.rotation.copy(arc.rotation); fire.position.y = .05; g.add(fire);
+    g.userData.update = (en, c) => {
+      g.rotation.y = en.yaw || 0; g.position.y = -.25;
+      const k = 1 + Math.sin(c.frame * .6) * .08; arc.scale.set(k, k * (1 + Math.sin(c.frame * .9) * .1), k);
+      if (c.frame % 2 === 0) { c.fx.puff(en.x, en.y - .2, en.z, FLAME[c.frame % 4], .35, .35, .9); c.fx.puff(en.x, en.y - .2, en.z, col, .3, .3, .4); }
+    };
+    return g;
+  });
+
   /* ---------------------------------------------------------------- E: aluminium stepladder */
   let LADDER_GEO = null;
   function ladderParts(reach) {
@@ -350,7 +365,8 @@
 
       /* --- flaming sword: flicker, boost while attacking / charging / in the ultimate; trail from the tip --- */
       const attacking = alive && f.state === 'attack' && f.act && (f.act.t >= f.act.move.windup && f.act.t < f.act.move.windup + f.act.move.active + 4);
-      const boost = (attacking ? 1.5 : 1) * (f.state === 'charge' ? 1 + f.chargeT / 60 : 1) * (cut && cut.owner === f.id ? 1.4 + Math.min(1, cut.t / 60) : 1);
+      const heatK = f.p && f.p.hot > 0 ? (f.p.vent > 0 ? 1.9 : 1.4) : 1;
+      const boost = heatK * (attacking ? 1.5 : 1) * (f.state === 'charge' ? 1 + f.chargeT / 60 : 1) * (cut && cut.owner === f.id ? 1.4 + Math.min(1, cut.t / 60) : 1);
       S.flames.forEach((fl, i) => {
         const b = fl.userData.b || (fl.userData.b = fl.scale.clone());
         if (i < 2) { const k = boost * (1 + .12 * Math.sin(t * .5 + i)); fl.scale.set(b.x * k, b.y * k, b.z * (1 + (boost - 1) * .25)); }        // glowing sleeve + core around the blade
@@ -363,7 +379,8 @@
           const dx = _v.x - S.lastTip.x, dy = _v.y - S.lastTip.y, dz = _v.z - S.lastTip.z, d = Math.hypot(dx, dy, dz), n = Math.min(7, 1 + Math.floor(d / .3));
           if (d < 6) for (let i = 0; i < n; i++) { const k = (i + 1) / n; fx.puff(S.lastTip.x + dx * k, S.lastTip.y + dy * k, S.lastTip.z + dz * k, FLAME[(t + i) % 4], .2 + (attacking ? .12 : 0), .3, .3); }
           if (attacking && t % 2 === 0) fx.burst(_v.x, _v.y, _v.z, 2, { color: [0xffe27a, 0xff9a2a], speed: 2.5, size: .07, life: .4, grav: -1 });
-        } else if (t % 5 === 0 && alive) fx.puff(_v.x, _v.y + .1, _v.z, FLAME[t % 4], .12, .5, 1.1);          // idle embers
+        } else if (heatK > 1 && t % 2 === 0 && alive) fx.puff(_v.x, _v.y + .1, _v.z, FLAME[t % 4], .22 * heatK, .45, 1.6);   // a hot / melting blade throws off fire
+        else if (t % 5 === 0 && alive) fx.puff(_v.x, _v.y + .1, _v.z, FLAME[t % 4], .12, .5, 1.1);          // idle embers
       }
       (S.lastTip = S.lastTip || { x: 0, y: 0, z: 0 }).x = _v.x; S.lastTip.y = _v.y; S.lastTip.z = _v.z;
 
@@ -426,6 +443,10 @@
   HF.tornado = { n: 6, c: [0x9bb08f, GREEN], size: .1, ring: 1.0, rc: 0xaed0a0 };
   HF.tornado_finish = { n: 34, c: [GREEN, 0xffffff, 0x9bb08f], size: .17, ring: 3.2, rc: GREEN };
 
+  /* Reactor Vent + Meltdown */
+  R.onEvent('reactor_vent', (ev, c) => { c.fx.ring('sphere', ev.x, ev.y + 1, ev.z, GREEN, .4, 2.6, .35, .6); c.fx.burst(ev.x, ev.y + .6, ev.z, 26, { color: [GREEN, 0xffa040, 0xffe27a], speed: 6, up: -1, size: .14, life: .5, grav: 1 }); if (c.shake) c.shake(.25); });
+  R.onEvent('heat_hot', (ev, c) => { c.fx.burst(ev.x, ev.y + .5, ev.z, 14, { color: [0xffa040, 0xff5a1a, 0xffe27a], speed: 3, up: 2, size: .1, life: .45, grav: -1 }); });
+  R.onEvent('meltdown', (ev, c) => { c.fx.ring('sphere', ev.x, ev.y, ev.z, 0xff7a1a, .5, 3.6, .5, .7); c.fx.ring('ground', ev.x, .08, ev.z, GREEN, .5, 4, .6, .6); c.fx.burst(ev.x, ev.y, ev.z, 40, { color: [GREEN, 0xff7a1a, 0xffffff], speed: 7, up: 3, size: .18, life: .7, grav: 2 }); if (c.shake) c.shake(.4); });
   R.onEvent('explosion', (ev, c) => {
     if (ev.fx !== 'radiation') return;
     const fx = c.fx, G = [GREEN, 0xd8ffc0, 0x3bd10f];

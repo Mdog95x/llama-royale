@@ -53,6 +53,8 @@
     description: '',              // select-card blurb
     tips: null,                   // select-card bullet points (how to play)
     personality: { sleepAfter: 0 }, // idle frames before the character dozes off (0 = never)
+    combat: null,                 // per-character combat mechanics read by sim/identity.js: {sound, charge, momentum, heat, streak, tick}
+    profile: null,                // select-screen moveset sheet: {weapon, strengths[], weaknesses[], stats{melee,ranged,speed,knockback,durability}, moves:[{cat,name,input,text}]}
     ai: 'default'
   };
 

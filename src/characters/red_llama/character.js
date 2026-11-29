@@ -28,7 +28,7 @@
     name: 'Red Llama',
     title: 'Higher Than Corn',
     description: 'A lanky sports fanatic armed with an endless supply of yarn, questionable driving skills, and an unhealthy amount of corn. When Creed starts playing, everyone knows something terrible is about to happen.',
-    archetype: 'Agile ranged trickster',
+    archetype: 'Unpredictable disruption fighter',
     color: RED,
     accent: 0xffd24a,
     portrait: { src: null, accent: '#d8262e' },
@@ -39,6 +39,7 @@
       'Yarn Meter: fills as you land yarn, finish combos, dodge, land sports attacks and fight. At 25 / 50 / 75 your yarn hits harder; at 75 yarn also slows, and Yarn Your Turnips is empowered (it spends 40).',
       'Q Turnip Toss: four bouncing turnips, the last one is huge. Some are wrapped in yarn.',
       'G Sports Center: a random sport every time (football, basketball, baseball, hockey, soccer). A sports icon appears before the attack: read it.',
+      'V Turnip Tangle: a turnip on a string with huge reach; a hit tangles. Sprint + click: Yarn Whip. Hold click + JUMP / SLAM: Turnip Tangle up / a 360 Yarn Whip.',
       'E DUI Express: a cartoon bumper car. You steer it, it just looks ridiculous. Works in the air too, so it is also your recovery.',
       'Hold shield: Yarn Shield. Blocking a close melee hit bursts the yarn and shoves nearby opponents back.',
       'F Higher Than Corn: put Creed on. Then aim the corn. Then take a deep breath.'
@@ -93,10 +94,41 @@
           id: 'yarn_your_turnips', animation: 'turnips', windup: 34, active: 3, recovery: 22, missRecovery: 14, advance: null, hit: null, moveMult: .3, yarn: 3,
           armorRank: 0, fire: { ability: 'yarn_assault', at: [35] }
         },
-        run: yarnMove('run_yarn', 'yarn_run', 4, 3, 14, 0, { cooldown: 40, advance: { speed: .1, frames: 10 }, moveMult: 0 }),
-        air: yarnMove('air_yarn', 'yarn_air', 4, 4, 12, 0, { cooldown: 16, landingLag: 8, moveMult: 0 })
+        /* running attack: Yarn Whip — a long sweeping lash of yarn that briefly tangles (roster overhaul: his signature melee) */
+        run: { id: 'yarn_whip', animation: 'sweep', windup: 5, active: 7, recovery: 18, cooldown: 45, advance: { speed: .22, frames: 9 },
+          hit: { damage: 6.5, range: 3.5, vertical: 1.8, facingDot: -.25, close: 1, shape: 'arc', knockback: { base: .12, scale: .0028 }, lift: { base: .1, scale: .0012 }, stun: 18, strength: 'medium', shake: .25, fx: 'yarn', sweet: { tip: true }, slow: { factor: .6, frames: 45 } } },
+        air: yarnMove('air_yarn', 'yarn_air', 4, 4, 12, 0, { cooldown: 16, landingLag: 8, moveMult: 0 }),
+        /* charged DOWN heavy: a 360-degree Yarn Whip at ankle height; UP heavy: Turnip Tangle swung overhead */
+        heavyDown: { id: 'yarn_whip_spin', animation: 'heavy_down', windup: 10, active: 7, recovery: 28,
+          hit: { damage: 9, shape: 'sphere', range: 3.6, vertical: .9, knockback: { base: .17, scale: .0032 }, lift: { base: .08, scale: .001 }, angle: 18, stun: 20, strength: 'heavy', shake: .4, fx: 'yarn', slow: { factor: .6, frames: 50 } } },
+        heavyUp: { id: 'turnip_tangle_up', animation: 'heavy_up', windup: 9, active: 5, recovery: 26,
+          hit: { damage: 10, shape: 'sphere', range: 2.6, vertical: 1, above: 4, knockback: { base: .17, scale: .0034 }, lift: { base: .16, scale: .002 }, angle: 80, stun: 20, strength: 'heavy', shake: .45, fx: 'yarn' } }
       }
     }),
+
+    /* V: Turnip Tangle — an awkward, very long reach: a turnip on a length of yarn, swung overhead. A hit tangles (brief slow). */
+    special2: {
+      ability: 'melee_move', label: 'turnip tangle', cooldown: 110, event: 'turnip_tangle', air: true,
+      move: LR.moveset.melee({ id: 'turnip_tangle', animation: 'overhead', windup: 9, active: 5, recovery: 20, advance: { speed: .05, frames: 5 },
+        hit: { damage: 7.5, range: 4.2, vertical: 2, facingDot: .35, close: 1, knockback: { base: .15, scale: .0032 }, lift: { base: .18, scale: .0018 }, stun: 22, strength: 'medium', shake: .35, fx: 'yarn', sweet: { tip: true }, slow: { factor: .55, frames: 55 } } })
+    },
+    combat: { sound: 'yarn' },
+    profile: {
+      weapon: 'Endless yarn + turnips',
+      strengths: ['Disrupts movement: tangles and slows', 'Long, awkward reach', 'Lots of ranged options'],
+      weaknesses: ['Modest direct damage', 'Light-ish: easy to launch', 'Big windups on his heavy'],
+      stats: { melee: 6, ranged: 8, speed: 6, knockback: 5, durability: 6 },
+      moves: [
+        { cat: 'ranged', name: 'Yarn Assault', input: 'attack', text: 'Three aimable yarn balls; the last one spins hard.' },
+        { cat: 'charged', name: 'I\u2019m Gonna Yarn Your Turnips', input: 'heavy', text: 'Hold: a huge yarn ball that tangles. Charge UP: Turnip Tangle overhead; DOWN: a 360 Yarn Whip.' },
+        { cat: 'melee', name: 'Turnip Tangle', input: 'special2', text: 'A turnip on a string: very long reach, tangles on hit.' },
+        { cat: 'melee', name: 'Yarn Whip', input: 'run', text: 'Running attack: a sweeping lash of yarn that tangles.' },
+        { cat: 'ranged', name: 'Turnip Toss', input: 'ranged', text: 'Four bouncing turnips; the last is huge.' },
+        { cat: 'ranged', name: 'Sports Center', input: 'special', text: 'A random sport each use, telegraphed by an icon.' },
+        { cat: 'special', name: 'Reckless Ride (DUI Express)', input: 'splash', text: 'Bumper-car charge; also his recovery.' },
+        { cat: 'special', name: 'Yarn Shield', input: 'shield', text: 'Blocking a close hit bursts the yarn outward.' }
+      ]
+    },
 
     /* Q: Turnip Toss. Four turnips thrown across `at` frames; the last is bigger. */
     ranged: {

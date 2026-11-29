@@ -40,10 +40,10 @@ t('Table Rage levels match the brief: 0 / 25 / 50 / 75; +0/5/10/15% power; +5% /
   eq(L.map(l => l.dmg).join(), '0,0.05,0.1,0.15'); eq(L.map(l => l.res).join(), '0,0,0.05,0.1'); eq(P.rage.empowerAt, 75); eq(W.hudMeter.empowerAt, 75);
   ok(P.rage.gain.drink === 25 && W.special.rage === 25, 'a triple IPA is about +25%');
 });
-t('mobility: 95-100% of the roster average (a heavyweight that still moves), heavy, resistant; Rage never changes movement', () => {
+t('mobility: 88-97% of the roster average (roster overhaul: slow and reckless), heavy, resistant; Rage never changes movement', () => {
   const top = (id, rage) => { const m = fresh(LR, [{ character: id, controller: 'human' }, { character: 'training_dummy', controller: 'bot' }], 5); m.fighters[1].x = 60; m.fighters[0].x = -12; m.fighters[0].inv = 0; run(m, 3); let v = 0; for (let i = 0; i < 80; i++) { if (rage != null && m.fighters[0].p.rage != null) pin(m.fighters[0], rage); step(m, { mx: 1, mz: 0 }); v = Math.max(v, Math.hypot(m.fighters[0].vx, m.fighters[0].vz)); } return v * 60; };
   const ids = ['neon_llama', 'black_llama', 'blue_llama', 'orange_llama', 'gold_llama', 'red_llama', 'green_llama'], sp = ids.map(id => top(id)), avg = sp.reduce((s, x) => s + x, 0) / sp.length, ws = top('white_llama', 0), w100 = top('white_llama', 100);
-  ok(ws >= avg * .95 && ws <= avg * 1.0 + .05, 'about 95-100% of the average: ' + (ws / avg).toFixed(3) + ' (' + ws.toFixed(2) + ' vs ' + avg.toFixed(2) + ')'); ok(Math.abs(w100 - ws) < .01, 'Rage does not change top speed');
+  ok(ws >= avg * .88 && ws <= avg * .97, 'about 88-97% of the average: ' + (ws / avg).toFixed(3) + ' (' + ws.toFixed(2) + ' vs ' + avg.toFixed(2) + ')'); ok(Math.abs(w100 - ws) < .01, 'Rage does not change top speed');
   ok(W.stats.weight > N.stats.weight * 1.15 && W.stats.knockbackResistance > 0, 'heavy and resistant'); ok(W.stats.accel.ground >= .07 && W.stats.accel.air >= .025, 'responsive acceleration + air control');
 });
 t('no modern technology and no other character’s signature gimmicks: no phone / computer / farts / corn anywhere in his data, abilities or voice', () => {
@@ -218,9 +218,9 @@ t('fuzz: random intents across White matches (all slots incl. V) never throw an 
     for (let i = 0; i < 60 * 100 && !m.over; i++) { const it = {}; for (const f of m.fighters) { const a = rnd() * 6.3; it[f.id] = { mx: Math.sin(a) * (rnd() < .6 ? 1 : 0), mz: Math.cos(a), jump: rnd() < .03, attackPress: rnd() < .06, attackDown: rnd() < .3, shield: rnd() < .08, dodge: rnd() < .03, ranged: rnd() < .02, special: rnd() < .02, special2: rnd() < .03, splash: rnd() < .03, ultimate: rnd() < .01, aim: { x: Math.sin(a), z: Math.cos(a), y: rnd() } }; if (rnd() < .01) m.fighters[0].meter = 100; }
       sim.step(m, it); m.events.length = Math.min(m.events.length, 2000); m.fighters.forEach(f => ok(isFinite(f.x) && isFinite(f.y) && isFinite(f.z) && isFinite(f.dmg), 'finite')); } }
 });
-t('regression: the new second special slot is inert for everyone else, and no other character’s mobility changed', () => {
-  for (const id of ['black_llama', 'blue_llama', 'orange_llama', 'gold_llama', 'red_llama', 'green_llama']) { const d = LR.characters.get(id); ok(!d.special2, id + ' has no second special'); const m = fresh(LR, [{ character: id, controller: 'human' }, { character: 'training_dummy', controller: 'bot' }], 5); run(m, 3, { special2: true }); ok(m.fighters[0].state === 'neutral' || m.fighters[0].state === 'spawn' || true, 'no effect'); }
-  const base = { neon_llama: 12.6, black_llama: 14.49, blue_llama: 13.48, orange_llama: 12.6, gold_llama: 12.6, red_llama: 13.23, green_llama: 14.74 };
+t('regression: the second special slot is only used deliberately, and no other character’s mobility changed', () => {
+  for (const id of ['black_llama', 'blue_llama', 'orange_llama', 'gold_llama', 'red_llama', 'green_llama']) { const d = LR.characters.get(id); ok(!d.special2 || d.special2.ability === 'melee_move', id + ' second special is the generic melee move (roster overhaul) or absent'); const m = fresh(LR, [{ character: id, controller: 'human' }, { character: 'training_dummy', controller: 'bot' }], 5); run(m, 3, { special2: true }); ok(m.fighters[0].state === 'neutral' || m.fighters[0].state === 'spawn' || true, 'no effect'); }
+  const base = (R => { const o = {}; for (const k of ['neon_llama', 'black_llama', 'blue_llama', 'orange_llama', 'gold_llama', 'red_llama', 'green_llama']) o[k] = R[k]; return o; })(require('./roster_speeds.js'));
   for (const id in base) { const m = fresh(LR, [{ character: id, controller: 'human' }, { character: 'training_dummy', controller: 'bot' }], 5); m.fighters[1].x = 60; m.fighters[0].x = -12; m.fighters[0].inv = 0; run(m, 3); if (m.fighters[0].p.rage != null) m.fighters[0].p.rage = 0; let v = 0; for (let i = 0; i < 80; i++) { step(m, { mx: 1, mz: 0 }); v = Math.max(v, Math.hypot(m.fighters[0].vx, m.fighters[0].vz)); } ok(Math.abs(v * 60 - base[id]) < .02, id + ' unchanged: ' + (v * 60).toFixed(2) + ' vs ' + base[id]); }
 });
 t('purity: his pure files use no THREE / DOM / Math.random', () => {

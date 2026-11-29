@@ -72,6 +72,7 @@
     t(f, 'comboCd'); t(f, 'grabImmune'); t(f, 'shieldLock'); t(f, 'chainT'); t(f, 'splashT'); t(f, 'rangedT'); t(f, 'djT'); t(f, 'tauntT');
     t(f.cd, 'splash'); t(f.cd, 'ranged'); t(f.cd, 'special'); t(f.cd, 'special2'); t(f, 'mhitT'); if (f.disgustT > 0 && --f.disgustT === 0) { f.disgustF = 0; f.disgustImm = f.disgustImmFrames || 0; sim.emit(m, { type: 'disgust_end', id: f.id }); } t(f, 'disgustImm');
     if (f.status) sim.tickStatus(m, f);
+    if (sim.identityTick && def.combat) sim.identityTick(m, f, def);
     if (f.lowT > 0) f.lowT--;
     if (f.slowT > 0 && --f.slowT === 0) f.slowF = 1;
     if (f.comboWindow > 0 && --f.comboWindow === 0 && f.state !== 'attack') f.comboIdx = 0;

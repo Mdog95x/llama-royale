@@ -17,7 +17,7 @@
   const wide = { shape: 'arc', vertical: 2.0, facingDot: -.35, close: 1.3 };
   const sph = { shape: 'sphere', facingDot: -1, close: 0 };
   const sh = (damage, push, breakStun) => ({ damage, push, breakStun: breakStun || 75, meterGain: 0 });
-  const SP = +(NEON.stats.speed * 1.05).toFixed(4);
+  const SP = +(NEON.stats.speed * .95).toFixed(4);                                      // roster overhaul: heavy and slow (speed 4)
   const base = LR.moveset.standard({ damage: 5 });
 
   /* ---- the transformed kit (FORM `rage`): a 4-hit combo, an overhead slam, a clap, a truck, a leap, a roar ---- */
@@ -66,6 +66,22 @@
       { name: 'Fireproof (tap shield)', text: 'Braces behind a large firefighter shield: reduced damage and no knockback while he braces. Blocking a heavy hit adds Irritation. A block at the very start of the window is perfect: he delivers a powerful counter. “That was unnecessary.”' },
       { name: 'Man of Few Words (passive)', text: 'Counters add Irritation, consecutive blocks briefly improve his knockback resistance, perfect dodges give a small defensive bonus, and he talks far less than anyone else.' }
     ],
+    combat: { sound: 'axe' },
+    profile: {
+      weapon: 'Fire axe + fire hose',
+      strengths: ['Powerful axe at close range', 'Fire Hose pushes foes where he wants them', 'Very durable (Got Milk?)'],
+      weaknesses: ['Slow', 'Axe is slow to start', 'Hose does little damage'],
+      stats: { melee: 9, ranged: 7, speed: 4, knockback: 9, durability: 9 },
+      moves: [
+        { cat: 'melee', name: 'Silent Treatment', input: 'attack', text: 'Punch, elbow, launching shoulder.' },
+        { cat: 'charged', name: 'Fire Axe / Five Alarm Smash', input: 'heavy', text: 'A wide axe sweep; full charge (Five Alarm Smash) reaches 2.4x knockback.' },
+        { cat: 'ranged', name: 'Firehose', input: 'ranged', text: 'An aimable stream: continuous push, little damage.' },
+        { cat: 'special', name: 'Whole Milk (Got Milk?)', input: 'special', text: 'Drink: knockback resistance, less damage taken.' },
+        { cat: 'special', name: 'Sock Mode (Half-Off Socks)', input: 'special2', text: 'Low sock slide under projectiles into a combo.' },
+        { cat: 'special', name: 'Emergency Response', input: 'splash', text: 'Water-jet recovery, once per airtime.' },
+        { cat: 'special', name: 'Fireproof', input: 'shield', text: 'Tap shield: brace; a perfect block counters.' }
+      ]
+    },
     ratings: { speed: 7, power: 7, attackSpeed: 6, defense: 9, range: 7, recovery: 8, crowdControl: 8, difficulty: 5 },                     // the select screen shows these (the transformed ratings are on forms.rage.ratings)
     abilityText: [
       { name: 'Silent Treatment (click)', text: 'Straight punch, elbow, then a heavy launching shoulder.' },
@@ -87,7 +103,7 @@
       speed: SP,
       accel: { ground: .075, decel: .095, sprint: .038, air: .04, airDecel: .01 },
       jumpVelocity: NEON.stats.jumpVelocity, doubleJumpVelocity: NEON.stats.doubleJumpVelocity, gravityScale: 1,
-      weight: +(NEON.stats.weight * 1.08).toFixed(3),
+      weight: +(NEON.stats.weight * 1.13).toFixed(3),
       reach: 1.02, knockbackResistance: .04
     },
 
@@ -111,6 +127,7 @@
         ],
         heavy: {
           id: 'firefighters_axe', animation: 'greyaxe', windup: 28, active: 5, recovery: 24, advance: null, armorRank: 0, missRecovery: 26,
+          charge: { kb: [[0, 1], [.33, 1.45], [.66, 1.9], [1, 2.4]], damageBonus: .55 },          // a full charge is the Five Alarm Smash
           hit: Object.assign({ damage: 10.4, range: 3.4, knockback: { base: .25, scale: .0046 }, lift: { base: .14, scale: .0018 }, stun: 25, strength: 'heavy', shake: .55, fx: 'grey_axe' }, wide)
         },
         run: { id: 'rolling_shoulder', animation: 'run_attack', windup: 5, active: 6, recovery: 18, cooldown: 52, advance: { speed: .26, frames: 10 },

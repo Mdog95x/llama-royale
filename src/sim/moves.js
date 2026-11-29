@@ -20,6 +20,7 @@
     o = o || {};
     f.atkAng = pickAngle(m, f, n, o.assist != null ? o.assist : 3.8); f.faceWant = f.atkAng;
     const act = { kind, move: mv, idx: o.idx || 0, t: o.skip || 0, total: mv.windup + mv.active + mv.recovery, hits: {}, connected: false, frac: o.frac || 0, air: !f.ground };
+    if (sim.identityStart) sim.identityStart(m, f, sim.defOf(f), act);
     sim.enter(m, f, 'attack', act);
     sim.emit(m, { type: 'attack_start', id: f.id, kind, move: mv.id, frac: act.frac, x: f.x, y: f.y, z: f.z });
   }
@@ -44,6 +45,7 @@
     if (dir === 'forward' && def.moves.heavy.grabMove) { sim.startHeavyGrab(m, f, def, n, frac); return; }   // heavy that is a grab (Resisting Arrest)
     const mv = sim.heavyFor(def, dir);
     begin(m, f, n, 'heavy', mv, { frac }); f.act.dir = dir; if (dir === 'air') f.act.air = true;
+    if (sim.identityHeavy) sim.identityHeavy(m, f, def, f.act);
     sim.emit(m, { type: 'charge_release', id: f.id, frac, dir, move: mv.id });
   };
   /* knockback multiplier for a charge fraction: piecewise-linear through [frac, mult] points (balance.charge.kb or move.charge.kb) */
@@ -63,11 +65,14 @@
     base.max = base.threshold + Math.round((base.max - base.threshold) * (1 + wf));
     base.kb = base.kb.map(([fr, k], i) => [fr, i === 0 ? k : 1 + (k - 1) * (1 + wf * .5)]);
     const mv = air ? sim.directionalMoves(def).airHeavy : def.moves.heavy;
+    if (def.combat && def.combat.charge === false) { base.none = true; base.max = base.threshold + 1; }   // no charging: holding attack fires the heavy as soon as it is a hold
+    else if (def.combat && def.combat.charge && !air) Object.assign(base, def.combat.charge);
     return (CCACHE[key] = mv && mv.charge ? Object.assign(base, mv.charge) : base);
   };
 
   sim.endAttack = function (m, f, def) {
     const a = f.act;
+    if (sim.identityEnd) sim.identityEnd(m, f, def, a);
     if (a.kind === 'combo') {
       if (a.idx + 1 >= def.moves.combo.length) { f.comboIdx = 0; f.comboCd = B.combo.finisherCooldown; f.comboWindow = 0; }
       else { f.comboIdx = a.idx + 1; f.comboWindow = B.combo.chainGrace; }
@@ -77,12 +82,12 @@
   };
 
   /* Build the hit description for one landed move. */
-  function moveHit(f, mv, frac, dx, dz, a, spot) {
+  function moveHit(m, f, mv, frac, dx, dz, a, spot) {
     const h = mv.hit, heavy = a && a.kind === 'heavy', C = heavy ? sim.chargeCfg(sim.defOf(f), a.dir === 'air') : null;
-    const sp = spot ? B.spots[spot] : null;
+    const sp = spot ? (spot === 'sweet' && h.sweet && h.sweet.dmg ? h.sweet : B.spots[spot]) : null;   // a move may carry its own sweet-spot multipliers (Clear's Critical Calculation)
     const dmg = h.damage * (heavy ? 1 + C.damageBonus * frac : 1) * (sp ? sp.dmg : 1), kb = (heavy ? sim.chargeCurve(C.kb, frac) : 1) * (sp ? sp.kb : 1);
     const full = heavy && frac >= .99, strength = full ? 'devastating' : h.strength;
-    return {
+    const out = {
       damage: dmg, dir: { x: dx, z: dz },
       knockback: { base: h.knockback.base * kb, scale: h.knockback.scale * kb }, lift: h.lift, angle: h.angle,
       stun: h.stun + (heavy ? C.stunBonus * frac : 0), strength, fx: h.fx,
@@ -92,6 +97,7 @@
       shield: { damage: dmg * B.shieldHit.damageMult, push: B.shieldHit.push, breakStun: B.shieldHit.breakStun, meterGain: dmg * B.meter.shieldPerDamage },
       shake: { amount: h.shake * (1 + frac * .8), scope: 'involved', onShield: false }
     };
+    return sim.identityHit ? sim.identityHit(m, f, sim.defOf(f), a, out) : out;
   }
 
   sim.meleeHits = function (m, f, def, a) {
@@ -111,9 +117,10 @@
       let spot = null; const SW = h.sweet;
       if (SW !== false && (SW || a.kind === 'heavy')) {                    // by default only heavies have spots; any move can opt in with hit.sweet
         const fr = Math.max(0, d) / R, tip = SW && SW.tip;
-        if (tip ? fr > 1 - B.spots.sweet.within : fr < B.spots.sweet.within) spot = 'sweet'; else if (tip ? fr < 1 - B.spots.sour.beyond : fr > B.spots.sour.beyond) spot = 'sour';
+        const within = (SW && SW.within) || B.spots.sweet.within;
+        if (tip ? fr > 1 - within : fr < within) spot = 'sweet'; else if (tip ? fr < 1 - B.spots.sour.beyond : fr > B.spots.sour.beyond) spot = 'sour';
       }
-      { const dl = Math.hypot(dx, dz) || 1, hit = moveHit(f, mv, a.frac, dx / dl, dz / dl, a, spot); if (MU) { hit.multiIdx = a.hits[o.id].n; if (a.hits[o.id].n < MU.max) { hit.stun = Math.max(hit.stun, MU.every + 6); } } sim.resolveHit(m, f, o, hit); }
+      { const dl = Math.hypot(dx, dz) || 1, hit = moveHit(m, f, mv, a.frac, dx / dl, dz / dl, a, spot); if (MU) { hit.multiIdx = a.hits[o.id].n; if (a.hits[o.id].n < MU.max) { hit.stun = Math.max(hit.stun, MU.every + 6); } } const res = sim.resolveHit(m, f, o, hit); if (sim.identityLanded) sim.identityLanded(m, f, def, a, res, o); }
     }
     if (sim.decoyMelee && sim.decoyMelee(m, f, h, R, fx, fz)) a.decoyHit = true;                // cardboard decoys collapse when struck
   };
@@ -141,15 +148,18 @@
     if (mv.chainCombo && a.t >= mv.chainCombo.from && a.t < a.total && sim.take(f, 'attack')) { sim.startCombo(m, f, def, n, mv.chainCombo.idx); return; }   // a move may flow into a combo hit (Half-Off Socks)
     if (a.kind === 'combo') {
       const next = a.idx + 1;
-      if (next < def.moves.combo.length && a.t >= mv.chainFrom && sim.take(f, 'attack')) { sim.startCombo(m, f, def, n, next); return; }
+      if (n.attackPress && a.t < mv.chainFrom - 1) a.early = true;                                  // pressed before the chain opened (mashing): no perfect tick for this link
+      const age = B.buffer.attack - f.buf.attack;                                                 // how many frames ago the buffered press was made
+      if (next < def.moves.combo.length && a.t >= mv.chainFrom && sim.take(f, 'attack')) { const skip = sim.identityChain ? sim.identityChain(m, f, def, a, age) : 0; sim.startCombo(m, f, def, n, next, skip); return; }
     }
     if (a.t >= a.total) sim.endAttack(m, f, def);
   };
 
-  sim.chargeFrac = (C, t) => Math.max(0, Math.min(1, (t - C.threshold) / (C.max - C.threshold)));
+  sim.chargeFrac = (C, t) => C.none ? 0 : Math.max(0, Math.min(1, (t - C.threshold) / (C.max - C.threshold)));
   sim.chargeState = function (m, f, def, n) {
     const air = !!f.chargeAir, C = sim.chargeCfg(def, air);
     if (air && f.ground) { f.chargeT = 0; f.chargeAir = false; f.chargeLatch = null; sim.enter(m, f, 'neutral', null, true); sim.emit(m, { type: 'charge_cancel', id: f.id }); return; }   // landed before releasing an aerial heavy: it fizzles
+    if (C.none && f.chargeT + 1 >= C.threshold) { f.chargeT = C.threshold; sim.releaseCharge(m, f, def, n); return; }   // a character without charged heavies: it fires right away
     const grew = f.chargeT < C.max;
     if (grew) f.chargeT++; else f.chargeHold = (f.chargeHold || 0) + 1;
     if (grew) {                                                                 // tier / MAX announcements only on the frame the charge actually crosses them

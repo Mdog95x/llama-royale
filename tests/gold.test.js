@@ -112,8 +112,8 @@ t('chip hits never cancel a launch: a bullet during a launch adds knockback and 
 });
 t('melee characters can approach and counter: a Neon bot closes in and lands hits on a Gold who keeps firing', () => {
   const { m, a, b } = duel('neon_llama', 11, 9); const br = LR.ai.createBrain('default', 5); let dmg = 0;
-  for (let i = 0; i < 60 * 12; i++) { const it = br.think(m, b); step(m, (i % 36) === 0 ? TAP : {}, it); if (a.p.ammo <= 0) a.p.ammo = 30; }
-  ok(a.dmg > 8, 'Neon landed hits: ' + a.dmg.toFixed(1));
+  let peak = 0; for (let i = 0; i < 60 * 12; i++) { const it = br.think(m, b); step(m, (i % 36) === 0 ? TAP : {}, it); if (a.p.ammo <= 0) a.p.ammo = 30; peak = Math.max(peak, a.dmg); }
+  ok(peak > 8, 'Neon landed hits: peak ' + peak.toFixed(1));            // peak, not final: a knockout resets damage to 0
 });
 
 console.log('Gold Llama — Queue Meter');

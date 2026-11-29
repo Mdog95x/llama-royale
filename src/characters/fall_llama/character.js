@@ -49,7 +49,10 @@
     { id: 'no_thermostat', text: 'NO TOUCHING THE THERMOSTAT.',kind: 'dot',  dmg: .8, every: 45, desc: 'Small periodic damage' },
     { id: 'no_nudity',     text: 'NO NUDITY.',                 kind: 'mark', every: 90, desc: 'Marked on camera (Fall’s next hit is stronger)' },
     { id: 'no_furniture',  text: 'NO MOVING THE FURNITURE.',   kind: 'vuln', mult: 1.3, desc: 'Takes +30% knockback from Fall Llama' },
-    { id: 'no_arguing',    text: 'NO ARGUING WITH FALL LLAMA.',kind: 'mark', every: 90, desc: 'Marked on camera (Fall’s next hit is stronger)' }
+    { id: 'no_arguing',    text: 'NO ARGUING WITH FALL LLAMA.',kind: 'mark', every: 90, desc: 'Marked on camera (Fall’s next hit is stronger)' },
+    /* Cabin Security (roster overhaul): a defensive post. Intruders get shoved out every 1.5 s; Fall takes less damage + knockback while standing in it. Expires / breakable like every sign. */
+    { id: 'no_trespassing', text: 'NO TRESPASSING. CABIN SECURITY.', kind: 'push', guard: .3, desc: 'Cabin Security: intruders are shoved out; Fall takes 30% less inside',
+      push: { damage: 1.5, knockback: { base: .34, scale: .0016 }, lift: { base: .06, scale: .0004 }, stun: 8, shield: { damage: 2, push: .06, breakStun: 40, meterGain: 0 } } }
   ];
 
   LR.defineCharacter({
@@ -62,6 +65,23 @@
     accent: BURG,
     tips: ['Cameras and signs only pay off if you fight: detections are capped, so Authority comes from landing hits in your zones.', 'Opponents can break cameras and signs; keep them where you can defend them.',
       'Executive Escort is your recovery (once per airtime). Actually, You’re Wrong is a read, not a habit: a miss leaves you open.', 'During The Fourth Llama Reich every marching lane and the final stamp are WARNED on the floor: dodge them.'],
+    combat: { sound: 'authority' },
+    profile: {
+      weapon: 'Megaphone, clipboard, cameras and signs',
+      strengths: ['Controls territory with cameras and rule zones', 'Cameras mark foes and fire shots', 'Strong directional knockback'],
+      weaknesses: ['Deployables can be destroyed (and cost him Authority)', 'Average mobility', 'Slow, readable heavy'],
+      stats: { melee: 6, ranged: 9, speed: 5, knockback: 7, durability: 7 },
+      moves: [
+        { cat: 'melee', name: 'Executive Order (Because I Said So)', input: 'attack', text: 'Point and punch, clipboard strike, megaphone launcher.' },
+        { cat: 'charged', name: 'Get Off My Property (I\u2019m Right)', input: 'heavy', text: 'Charged megaphone blast: everyone in front is pushed hard in one direction.' },
+        { cat: 'ranged', name: 'Surveillance Network', input: 'ranged', text: 'Up to 3 destructible cameras: they mark foes and fire slow energy shots.' },
+        { cat: 'special', name: 'Restricted Area (Cabin Regulations)', input: 'special', text: 'A rule sign makes a temporary zone with one effect (signs rotate in order).' },
+        { cat: 'special', name: 'Cabin Security', input: 'special', text: 'The NO TRESPASSING sign: shoves intruders out; Fall takes 30% less damage inside.' },
+        { cat: 'special', name: 'Mandatory Meeting', input: 'special2', text: 'The cabin committee marches through and pushes foes.' },
+        { cat: 'special', name: 'Executive Escort', input: 'splash', text: 'Two guards carry him: recovery once per airtime.' },
+        { cat: 'special', name: 'Actually, You\u2019re Wrong', input: 'shield', text: 'Tap shield: a counter.' }
+      ]
+    },
     ratings: { speed: 7, power: 7, attackSpeed: 7, defense: 8, range: 8, recovery: 7, crowdControl: 10, battlefieldControl: 10, unpredictability: 8, difficulty: 8 },
     abilityText: [
       { name: 'Because I Said So (click)', text: 'Point and punch, a clipboard strike, then a megaphone swing that launches.' },
@@ -117,7 +137,8 @@
     /* Q: You're On Camera. A destructible, temporary surveillance camera (max 3). */
     ranged: {
       ability: 'on_camera', label: 'camera', cooldown: 330, animation: 'fcamera', windup: 16, endLag: 14, moveMult: .3,
-      camera: { life: 720, max: 3, place: 3.6, radius: 5.2, detectEvery: 180, markFrames: 360, markBonus: .2, penalty: { auth: 5, cooldown: 90 } },
+      camera: { life: 720, max: 3, place: 3.6, radius: 5.2, detectEvery: 180, markFrames: 360, markBonus: .2, penalty: { auth: 5, cooldown: 90 },
+        shot: { every: 100, speed: .3, life: 40, hit: { damage: 3, knockback: { base: .07, scale: .0016 }, lift: { base: .05, scale: 0 }, stun: 10, strength: 'projectile', shield: { damage: 4, push: .02, breakStun: 70, meterGain: 0 } } } },
       emp: { radius: 6.8, markFrames: 480, markBonus: .3, spend: 25 },
       audio: { cast: 'fall_cam', hit: null }
     },

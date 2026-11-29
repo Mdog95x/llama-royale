@@ -70,7 +70,7 @@
 
   /* ---------------------------------------------------------------- hit effect recipes */
   const HF = R.hitFx;
-  HF.blank_1 = { n: 4, c: [C.WHITE, C.GREEN], size: .08, ring: .6, rc: C.GREEN }; HF.blank_2 = { n: 7, c: [C.GREEN, C.WHITE, C.YEL], size: .1, ring: 1.0, rc: C.GREEN2 }; HF.blank_3 = { n: 12, c: [C.GREEN, C.WHITE, C.PAPER], size: .13, ring: 1.8, rc: C.GREEN };
+  HF.blank_slash = { n: 5, c: [C.WHITE, C.RUNE || C.GREEN], size: .07, ring: .7, rc: C.RUNE || C.GREEN }; HF.blank_1 = { n: 4, c: [C.WHITE, C.GREEN], size: .08, ring: .6, rc: C.GREEN }; HF.blank_2 = { n: 7, c: [C.GREEN, C.WHITE, C.YEL], size: .1, ring: 1.0, rc: C.GREEN2 }; HF.blank_3 = { n: 12, c: [C.GREEN, C.WHITE, C.PAPER], size: .13, ring: 1.8, rc: C.GREEN };
   HF.blank_sword = { n: 16, c: [C.STEEL, C.RUNE, C.WHITE], size: .14, ring: 2.6, rc: C.RUNE }; HF.blank_cell = { n: 6, c: [C.GREEN, C.PAPER, C.WHITE], size: .1, ring: 1.0, rc: C.GREEN2 };
   HF.blank_rune = { n: 10, c: [C.RUNE, C.WHITE], size: .12, ring: 1.6, rc: C.RUNE }; HF.blank_item = { n: 8, c: [C.STEEL, C.WHITE, C.GOLD], size: .11, ring: 1.2, rc: C.STEEL }; HF.blank_coin = { n: 12, c: [C.GOLD, C.YEL], size: .1, ring: 1.4, rc: C.GOLD };
   HF.blank_potion = { n: 14, c: [C.POTION, C.WHITE, C.GREEN], size: .13, ring: 2.8, rc: C.POTION }; HF.blank_lobster = { n: 12, c: [C.RED, C.WHITE], size: .13, ring: 1.6, rc: C.RED }; HF.blank_bottle = { n: 8, c: [C.BOTTLE, C.GLASS, C.WHITE], size: .1, ring: 1.0, rc: C.GLASS };

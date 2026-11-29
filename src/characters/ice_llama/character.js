@@ -36,6 +36,23 @@
       'E Called Into Work: a pager buzzes, he shrugs and teleports in the direction you hold (up, too). The best escape in the game, once per airtime. Tap shield: Second Opinion. Be hit in the window and the decoy takes it while he counters from behind.',
       'F The Doctor Is Out: he leaves and the arena becomes an absurd hospital for about 9 seconds while you still move as a ghost: syringes drop on marked spots, tables slide, decoys act up. Then he finally arrives with a huge syringe on a marked spot: leave it.'
     ],
+    combat: { sound: 'medical' },
+    profile: {
+      weapon: 'Reflex hammer, giant syringe, questionable pills',
+      strengths: ['Status effects: slows and disruption', 'Evasive teleports and decoys', 'Clever counters'],
+      weaknesses: ['Modest raw damage', 'Light: launched early', 'Needs good positioning'],
+      stats: { melee: 5, ranged: 8, speed: 7, knockback: 5, durability: 5 },
+      moves: [
+        { cat: 'melee', name: 'Malpractice', input: 'attack', text: 'Reflex hammer, stethoscope whip, medical-bag launcher.' },
+        { cat: 'charged', name: 'Experimental Injection', input: 'heavy', text: 'Charged syringe lunge: a brief, non-stacking slow.' },
+        { cat: 'melee', name: 'Reflex Test', input: 'heavyUp', text: 'Charge + JUMP: an oversized reflex hammer that launches straight up.' },
+        { cat: 'ranged', name: 'Questionable Prescription', input: 'ranged', text: 'Colour-coded capsules (blue slows); the next colour is shown.' },
+        { cat: 'special', name: 'Emergency Treatment', input: 'special', text: 'Emergency Surgery: an area swing that also heals Ice 5%.' },
+        { cat: 'special', name: 'Missing in Action (No-Show)', input: 'special2', text: 'Vanishes, leaves a cardboard decoy, reappears nearby.' },
+        { cat: 'special', name: 'Called Into Work', input: 'splash', text: 'Aimed teleport; recovery once per airtime.' },
+        { cat: 'special', name: 'Second Opinion', input: 'shield', text: 'Tap shield: decoy counter.' }
+      ]
+    },
     ratings: { speed: 7, power: 7, attackSpeed: 8, defense: 6, range: 8, recovery: 9, crowdControl: 9, evasiveness: 10, unpredictability: 10, difficulty: 8 },
     abilityText: [
       { name: 'Medical Malpractice (click)', text: 'A three-hit medical combination: a quick reflex hammer strike, an oversized stethoscope whip with extra reach, and a powerful medical bag swing that launches opponents. Directional, running and airborne versions.' },
@@ -59,7 +76,7 @@
       speed: +(NEON.stats.speed * 1.04).toFixed(4),
       accel: { ground: .08, decel: .1, sprint: .04, air: .052, airDecel: .014 },               // responsive: quick starts and stops, good air control
       jumpVelocity: NEON.stats.jumpVelocity, doubleJumpVelocity: NEON.stats.doubleJumpVelocity, gravityScale: 1,
-      weight: +(NEON.stats.weight * .96).toFixed(3),
+      weight: +(NEON.stats.weight * .93).toFixed(3),                                         // roster overhaul: durability 5
       reach: 1.04, knockbackResistance: 0
     },
 
@@ -86,6 +103,9 @@
           fire: { ability: 'experimental_injection', at: [24] },                                       // the lunge goes off when the windup ends
           hit: Object.assign({ damage: 9.4, range: 3.1, knockback: { base: .22, scale: .0043 }, lift: { base: .12, scale: .0016 }, stun: 24, strength: 'heavy', shake: .5, fx: 'ice_inject' }, arc)
         },
+        /* charge + JUMP: Reflex Test — the oversized reflex hammer, straight up */
+        heavyUp: { id: 'reflex_test', animation: 'ice1', windup: 9, active: 5, recovery: 24,
+          hit: { damage: 8.5, shape: 'sphere', range: 2.3, vertical: 1, above: 3.6, knockback: { base: .2, scale: .004 }, lift: { base: .2, scale: .0024 }, angle: 88, stun: 22, strength: 'heavy', shake: .45, fx: 'ice_hammer', sweet: { within: .4, dmg: 1.2, kb: 1.3 } } },
         run: { id: 'gurney_slide', animation: 'run_attack', windup: 5, active: 6, recovery: 18, cooldown: 50, advance: { speed: .27, frames: 10 },
           hit: Object.assign({ damage: 5.2, range: 2.5, knockback: { base: .15, scale: .0034 }, lift: { base: .14, scale: .0016 }, stun: 17, strength: 'medium', shake: .28, fx: 'ice_2' }, arc) },
         air: { id: 'bag_air', animation: 'ice_air', windup: 3, active: 5, recovery: 9, cooldown: 9, landingLag: 6, advance: null,
@@ -111,7 +131,7 @@
 
     /* G: Emergency Surgery. A table and an oversized instrument: a short-range area swing. */
     special: {
-      ability: 'emergency_surgery', label: 'surgery', cooldown: 400, animation: 'icesurg', windup: 18, fireAt: 18, recovery: 22, missRecovery: 16, dist: 1.7, tableLife: 36, empowerCost: 20, empowerDmg: .2, empowerRadius: .15,
+      ability: 'emergency_surgery', label: 'surgery', cooldown: 400, selfHeal: 5, /* Emergency Treatment: each operation patches Ice up by 5% (cooldown-limited) */ animation: 'icesurg', windup: 18, fireAt: 18, recovery: 22, missRecovery: 16, dist: 1.7, tableLife: 36, empowerCost: 20, empowerDmg: .2, empowerRadius: .15,
       hit: { radius: 2.7, vertical: 2.4, damage: 9, knockback: { base: .24, scale: .0042 }, lift: { base: .16, scale: .0020 }, stun: 22, strength: 'heavy', fx: 'ice_surgery', hitstop: 4, shield: sh(9, .05), shake: { amount: .4, scope: 'involved', onShield: true } },
       lamp: { life: 60, radius: 3.1, vertical: 2.2, slow: { slow: .86, frames: 40, immune: 160 }, max: 1 },     // the surgical light: approaching opponents are briefly disrupted (a small, non-stacking slow)
       audio: { cast: 'ice_surgery', hit: null }

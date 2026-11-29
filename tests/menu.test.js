@@ -339,7 +339,7 @@ t('settings: change, cancel discards, apply persists; restore defaults; rebindin
   menu().act('main', 'settings'); menu().act('setDefaults'); menu().act('setApply'); eq(G.settings.skipStartup, false); eq(G.profile.bindings.ultimate[0], 'KeyF');
 });
 t('training, roster, credits and exit all do what they say', () => {
-  menu().act('main', 'roster'); eq(A().state, 'roster'); menu().act('roster', 'fall_llama'); ok(/FALL LLAMA/.test(html()) && /Abilities/.test(html()) && /Ultimate/.test(html())); frames(20); eq(G.game.match.fighters[0].character, 'fall_llama'); menu().back(); eq(A().state, 'main_menu');
+  menu().act('main', 'roster'); eq(A().state, 'roster'); menu().act('roster', 'fall_llama'); ok(/FALL LLAMA/.test(html()) && /Strengths/.test(html()) && /Surveillance Network/.test(html()) && /Signature weapon/.test(html()) && /Ultimate/.test(html())); frames(20); eq(G.game.match.fighters[0].character, 'fall_llama'); menu().back(); eq(A().state, 'main_menu');
   menu().act('main', 'credits'); ok(/THE LLAMA GAMES: LLAMA ROYALE/.test(html()) && /Developed and published by Schneeburg Gaming\./.test(html()) && /A division of Schneeburg Industries\./.test(html()) && /Inspired by the Llama Games in Cadillac, Michigan\./.test(html())); menu().back();
   menu().act('main', 'training'); eq(A().state, 'training'); menu().act('tr', 'instantUlt', 1); menu().act('tr', 'behavior', 1); menu().act('launch', 'training'); frames(12);
   let m = G.game.match; eq(m.fighters.length, 2); ok(m.cfg.unlimitedLives && m.cfg.instantUlt); eq(m.fighters[1].behavior, 'defensive'); eq(m.meta.modeLabel, 'TRAINING'); frames(700); eq(A().state, 'match');

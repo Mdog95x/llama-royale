@@ -108,8 +108,12 @@
         /* ---- specials ---- */
         n.ultimate = f.ultReady && !!tg && d < P.ultRange && rng() < P.ultProb;
         n.ranged = !!def.ranged && !!tg && d > P.rangedMin && d < P.rangedMax && rng() < P.rangedProb;
-        n.special = !!def.special && !!tg && f.cd.special === 0 && f.state === 'neutral' && f.ground && rng() < (P.specialProb || 0) && (!P.specialWhen || P.specialWhen(f, d, def));
-        n.special2 = !!def.special2 && !!tg && f.cd.special2 === 0 && f.state === 'neutral' && f.ground && rng() < (P.special2Prob || 0) && (!P.special2When || P.special2When(f, d, def));
+        /* a melee special (LR.moveset.melee via the 'melee_move' ability: Turnip Tangle, Withdrawal Rage...) is used when the target is inside its reach,
+           unless the character's AI profile already says how to use that slot */
+        const autoMelee = k => { const c = def[k]; return c && c.ability === 'melee_move' && !c.recovery && !c.boost && c.move && c.move.hit ? (c.move.hit.range || 2.5) + .3 : 0; };
+        const pr = k => P[k + 'Prob'] || (autoMelee(k) ? .06 : 0), wh = k => P[k + 'When'] ? P[k + 'When'](f, d, def) : !autoMelee(k) || d < autoMelee(k);
+        n.special = !!def.special && !!tg && f.cd.special === 0 && f.state === 'neutral' && f.ground && rng() < pr('special') && wh('special');
+        n.special2 = !!def.special2 && !!tg && f.cd.special2 === 0 && f.state === 'neutral' && f.ground && rng() < pr('special2') && wh('special2');
         n.splash = !!def.splash && !!tg && d < P.splashRange && f.cd.splash === 0 && rng() < P.splashProb;
         if (n.splash && def.splash.recovery && (sim.rimDist(m.arena, tg.x, tg.z) < 4 || sim.rimDist(m.arena, f.x, f.z) < 3)) n.splash = false;   // a movement ability (Green's propulsion) is never used offensively near the edge: it would carry the bot off the island
 

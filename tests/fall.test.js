@@ -77,9 +77,9 @@ t('marked foe takes a bonus on the next hit, and the mark is consumed', () => {
 });
 t('Cabin Regulations: fixed rule order, one effect each, destructible, capped; never disables movement', () => {
   const g = duel(null, 7, 4); const order = [];
-  for (let i = 0; i < 7; i++) { g.a.cd.special = 0; g.a.p.signAim = null; g.tick({ special: true, aim: { x: 1, z: 0 } }); g.run(60); const es = mine(g.m, 'sign'); ok(es.length <= Fl.special.sign.max, 'cap'); order.push(es[es.length - 1].rule.id); g.run(40); }
+  for (let i = 0; i < Fl.special.rules.length; i++) { g.a.cd.special = 0; g.a.p.signAim = null; g.tick({ special: true, aim: { x: 1, z: 0 } }); g.run(60); const es = mine(g.m, 'sign'); ok(es.length <= Fl.special.sign.max, 'cap'); order.push(es[es.length - 1].rule.id); g.run(40); }
   eq(order.join(), Fl.special.rules.map(r => r.id).join(), 'fixed order');
-  for (const r of Fl.special.rules) ok(['slow', 'dot', 'mark', 'vuln'].indexOf(r.kind) >= 0, r.id); ok(Fl.special.rules.length === 7);
+  for (const r of Fl.special.rules) ok(['slow', 'dot', 'mark', 'vuln', 'push'].indexOf(r.kind) >= 0, r.id); ok(Fl.special.rules.length === 8);
   ok(Fl.special.rules.every(r => r.kind !== 'slow' || r.slow >= .8), 'minor slows');
   g.a.cd.special = 0; const e0 = mine(g.m, 'sign')[0]; if (e0) { sim.breakDecoy(g.m, e0, g.b, 'melee'); ok(e0.decoy.broken); }
 });
@@ -162,6 +162,24 @@ t('cooldown limits repeats; the system can be disabled', () => {
   const h = duel('blue_llama', 7, 6); sim.rivalry.enabled = false; try { sim.emit(h.m, { type: 'exposure_on', owner: 1, id: 1 }); h.run(100); eq(ev(h.log, 'rivalry_line').length, 0); } finally { sim.rivalry.enabled = true; }
 });
 
+console.log('Fall Llama — roster overhaul');
+t('Surveillance Network: a camera fires slow shots at a foe in its area (limited rate) without eating the mark', () => {
+  const g = duel(null, 7, 4); g.tick({ ranged: true, aim: { x: 1, z: 0 } }); g.run(260);
+  const shots = ev(g.log, 'camera_shot'); ok(shots.length >= 2 && shots.length <= 4, 'shots ' + shots.length);
+  ok(g.b.dmg > 0, 'shots land'); ok(g.a.p.marks[1], 'mark survives camera shots');
+});
+t('Cabin Security: NO TRESPASSING shoves intruders and shields Fall inside it', () => {
+  const R = Fl.special.rules, i = R.findIndex(r => r.id === 'no_trespassing'); ok(i >= 0, 'rule exists');
+  const hitAt = guard => { const g = duel('neon_llama', 7, 1.6); g.a.p.ruleIdx = i; g.tick({ special: true, aim: { x: -1, z: 0 } }); g.run(40);
+    if (!guard) for (const e of g.m.entities) if (e.decoy && e.decoy.kind === 'sign') e.rule = Object.assign({}, e.rule, { guard: 0 });
+    g.a.x = mine(g.m, 'sign')[0].x; g.a.z = mine(g.m, 'sign')[0].z; const d0 = g.a.dmg;
+    sim.resolveHit(g.m, g.b, g.a, sim.makeHit({ damage: 10, knockback: { base: .2, scale: .003 }, lift: { base: .1, scale: 0 }, stun: 10, strength: 'medium' }, { dir: { x: 1, z: 0 } })); return { d: g.a.dmg - d0, g };
+  };
+  const on = hitAt(true), off = hitAt(false); ok(on.d < off.d * .8, on.d + ' vs ' + off.d); ok(on.g.m.events.filter(e => e.type === 'cabin_security').length === 1, 'event');
+  const g = duel('neon_llama', 7, 4); g.b.controller = 'human'; g.a.p.ruleIdx = i; g.tick({ special: true, aim: { x: 1, z: 0 } }); g.run(30); const sg = mine(g.m, 'sign')[0]; g.b.x = sg.x + .5; g.b.z = sg.z; g.b.inv = 0; g.run(140);
+  ok(Math.hypot(g.b.x - sg.x, g.b.z - sg.z) > 2, 'intruder shoved out ' + Math.hypot(g.b.x - sg.x, g.b.z - sg.z).toFixed(2));
+});
+
 console.log('Fall Llama — architecture');
 t('the pure layers contain no THREE, DOM or Math.random', () => {
   for (const f of ['abilities.js', 'character.js']) { const s = fs.readFileSync(path.join(__dirname, '..', 'src', 'characters', 'fall_llama', f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, ''); ok(!/THREE\.|document\.|window\.|Math\.random/.test(s), f); }
@@ -171,7 +189,7 @@ t('deterministic: the same seed gives the same ultimate', () => {
   eq(run1(), run1());
 });
 t('config export carries the NPC / surveillance data and the rivalries', () => {
-  const j = require('../tools/export-config.js').exportCharacter('fall_llama'); ok(j.deployables && j.deployables.npcGroups.march.waves.length >= 6, 'npc'); ok(j.deployables.surveillanceCamera.normal.max === 3); ok(j.deployables.ruleSigns.rules.length === 7); ok(JSON.stringify(j).indexOf('rivalr') >= 0, 'rivalries'); ok(j.forms.reich, 'form');
+  const j = require('../tools/export-config.js').exportCharacter('fall_llama'); ok(j.deployables && j.deployables.npcGroups.march.waves.length >= 6, 'npc'); ok(j.deployables.surveillanceCamera.normal.max === 3); ok(j.deployables.ruleSigns.rules.length === Fl.special.rules.length); ok(JSON.stringify(j).indexOf('rivalr') >= 0, 'rivalries'); ok(j.forms.reich, 'form');
 });
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);

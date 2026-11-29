@@ -33,8 +33,8 @@ t('registered, valid, brawler AI, all custom abilities, body 6\'0" / 180 lb', ()
 t('ratings match the spec: speed 7, power 8, atk speed 6, defense 8, range 5, recovery 7, crowd control 9, difficulty 5', () => {
   const r = BL.ratings; eq(r.speed, 7); eq(r.power, 8); eq(r.attackSpeed, 6); eq(r.defense, 8); eq(r.range, 5); eq(r.recovery, 7); eq(r.crowdControl, 9); eq(r.difficulty, 5);
 });
-t('heavier than Neon (180 vs 170 lb), shorter melee reach, tougher shield, faster than Neon', () => {
-  ok(BL.stats.weight > N.stats.weight); ok(BL.stats.reach < 1, 'limited reach'); ok(BL.shield.max > N.shield.max); ok(BL.stats.speed > N.stats.speed);
+t('heavier than Neon, shorter melee reach, tougher shield, below-average speed (roster overhaul)', () => {
+  ok(BL.stats.weight > N.stats.weight); ok(BL.stats.reach < 1, 'limited reach'); ok(BL.shield.max > N.shield.max); ok(BL.stats.speed < N.stats.speed);
   ok(BL.stats.speed < BK.stats.speed, 'Black is the faster one');
 });
 t('no flatulence / gas / digestive content anywhere in his definition (hard requirement)', () => {
@@ -75,12 +75,18 @@ t('directional: the swing follows the stick, and sprint / air attacks use their 
   eq(st.kind, 'air'); eq(j.a.act.move.animation, 'baton_air');
 });
 
-console.log('Blue Llama — Resisting Arrest (heavy grab)');
+console.log('Blue Llama — Excessive Force (charged heavy) + Resisting Arrest (grab, R)');
 function heavy(m, a, hold) { step(m, TAP); for (let i = 0; i < hold; i++) step(m, HOLD); }
-t('holding attack past the charge threshold and releasing GRABS (no punch), spins the victim and throws', () => {
+t('holding attack charges Excessive Force (an overhead baton strike) and a full charge out-launches an uncharged one', () => {
+  const kx = hold => { const { m, a, b } = duel('training_dummy'); b.x = 0; b.z = 1.8; b.dmg = 60; run(m, 1); heavy(m, a, hold); step(m);
+    eq(a.state, 'attack'); eq(a.act.move.id, 'excessive_force'); until(m, () => b.state === 'hitstun', 40); return Math.hypot(b.kx, b.kz); };
+  const lo = kx(16), hi = kx(140); ok(hi > lo * 1.8, 'charged ' + hi.toFixed(3) + ' vs ' + lo.toFixed(3));
+});
+const grabR = m => step(m, { grab: true });
+t('R grabs (Resisting Arrest): spins the victim and throws', () => {
   const { m, a, b } = duel(); b.x = 0; b.z = 1.5; b.ang = Math.PI; run(m, 1);
-  heavy(m, a, 30); step(m);
-  eq(a.state, 'grab'); ok(a.act.heavy, 'heavy grab');
+  grabR(m);
+  eq(a.state, 'grab');
   ok(until(m, () => a.state === 'hold', 30) >= 0, 'victim caught'); eq(b.state, 'grabbed');
   const a0 = a.ang; run(m, 10); ok(Math.abs(U.wrapAngle(a.ang - a0)) > 1, 'holder spins'); 
   const bb = { x: b.x, z: b.z }; ok(Math.hypot(b.x - a.x, b.z - a.z) < 1.2, 'victim orbits the holder');
@@ -89,7 +95,7 @@ t('holding attack past the charge threshold and releasing GRABS (no punch), spin
 });
 t('the player steers the throw: the stick at release decides the direction', () => {
   const outcome = (mx, mz) => {
-    const { m, a, b } = duel(); b.x = 0; b.z = 1.5; run(m, 1); heavy(m, a, 30); step(m);
+    const { m, a, b } = duel(); b.x = 0; b.z = 1.5; run(m, 1); grabR(m);
     until(m, () => a.state === 'hold', 30); run(m, 20); step(m, { mx, mz, attackPress: true, attackDown: true });
     const th = until(m, () => evs(m, 'throw').length > 0, 30, { mx, mz }); const e = evs(m, 'throw')[0]; return e;
   };
@@ -97,19 +103,19 @@ t('the player steers the throw: the stick at release decides the direction', () 
   near(e1.dx, 1, .01); near(e2.dx, -1, .01); near(e3.dz, -1, .01);
 });
 t('a throw that goes toward the rim is a real launch (knockback beats a jab many times over)', () => {
-  const { m, a, b } = duel(); b.x = 0; b.z = 1.5; run(m, 1); heavy(m, a, 30); step(m); until(m, () => a.state === 'hold', 30); run(m, 20);
+  const { m, a, b } = duel(); b.x = 0; b.z = 1.5; run(m, 1); grabR(m); until(m, () => a.state === 'hold', 30); run(m, 20);
   step(m, { mx: 1, mz: 0, attackPress: true, attackDown: true }); until(m, () => b.state === 'hitstun', 30, { mx: 1 });
   ok(b.kx > .25, 'launched toward +x: kx=' + b.kx); ok(b.dmg >= 11, 'throw damage ' + b.dmg);
 });
-t('a missed heavy grab leaves Blue exposed for a long recovery (>= 38 frames) and the foe can punish', () => {
-  const { m, a, b } = duel(); b.x = 7; b.z = 7; heavy(m, a, 30); step(m);
+t('a missed grab leaves Blue exposed for a long recovery (>= 38 frames) and the foe can punish', () => {
+  const { m, a, b } = duel(); b.x = 7; b.z = 7; grabR(m);
   eq(a.state, 'grab'); const n = until(m, () => a.state === 'neutral', 120); ok(n >= 38 + 12 - 2, 'recovery frames ' + n);
   ok(evs(m, 'grab_miss').length === 1);
 });
 t('it grabs through a shield (heavy grabs beat blocking) but whiffs on a dodging foe', () => {
-  const g = duel(); g.b.x = 0; g.b.z = 1.5; g.b.state = 'neutral'; run(g.m, 1); heavy(g.m, g.a, 30); step(g.m, {}, { shield: true }); run(g.m, 10, {}, { shield: true });
+  const g = duel(); g.b.x = 0; g.b.z = 1.5; g.b.state = 'neutral'; run(g.m, 1); step(g.m, { grab: true }, { shield: true }); run(g.m, 10, {}, { shield: true });
   ok(g.a.state === 'hold' || g.b.state === 'grabbed' || g.a.state === 'throw', 'grabbed a shielding foe (state ' + g.a.state + ')');
-  const d = duel(); d.b.x = 0; d.b.z = 1.5; d.b.inv = 200; heavy(d.m, d.a, 30); step(d.m); run(d.m, 12); ok(d.b.state !== 'grabbed', 'invulnerable foe not grabbed');
+  const d = duel(); d.b.x = 0; d.b.z = 1.5; d.b.inv = 200; grabR(d.m); run(d.m, 12); ok(d.b.state !== 'grabbed', 'invulnerable foe not grabbed');
 });
 
 console.log('Blue Llama — Bean Grenade (Q)');

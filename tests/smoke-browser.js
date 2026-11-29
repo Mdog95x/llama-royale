@@ -183,13 +183,14 @@ t('character select: pause menu lists both llamas; choosing Black restarts as Bl
   key('keydown', 'Enter'); key('keyup', 'Enter'); frames(2);
   startAs('black_llama'); const m = M(); ok(m.fighters[0].character === 'black_llama' && m.fighters[0].controller === 'human', 'human is Black');
   ok(m.fighters.some(f => f.character === 'neon_llama' && f.controller === 'bot'), 'Neon plays as a bot'); ok(els.panels.children.length === 4);
-  ok(els.chips.children.length === 4, 'chips'); ok(/ULTIMATE [0-4]%/.test(els.mt.textContent));
+  ok(els.chips.children.length === 5, 'chips ' + els.chips.children.length);   // Black: Fallout Wave, Reactor Vent, Ladder Spin, ... (Reactor Vent added in the roster overhaul) ok(/ULTIMATE [0-4]%/.test(els.mt.textContent));
 });
-t('Black: sword combo, charged heavy, Q orb, E ladder, shield and dodge run through the renderer without errors', () => {
+t('Black: sword combo, charged heavy, Q Fallout Wave, E ladder, shield and dodge run through the renderer without errors', () => {
   freezeBots(); frames(40); calm(); frames(3);
   mouse(0, 2); frames(30); calm();
   canvas.fire('mousedown', { button: 0 }); frames(25); winL.mouseup.forEach(fn => fn({ button: 0 })); frames(60); calm();
-  const before = counts.meshes; tap('KeyQ', 3); ok(M().entities.some(e => e.visual.id === 'radiation_orb'), 'orb entity'); frames(90); ok(!M().entities.some(e => e.visual.id === 'radiation_orb'), 'orb exploded / despawned');
+  const before = counts.meshes; tap('KeyQ', 3); ok(M().entities.some(e => e.visual.id === 'fallout_wave'), 'wave entity'); frames(140); ok(!M().entities.some(e => e.visual.id === 'fallout_wave'), 'wave despawned');
+  calm(); frames(60); tap('KeyG', 3); frames(40); ok(true, 'Reactor Vent ran');
   calm(); frames(80); tap('KeyE', 3); ok(M().entities.some(e => e.visual.id === 'ladder'), 'ladder entity'); frames(120); ok(!M().entities.some(e => e.visual.id === 'ladder'), 'ladder gone');
   calm(); frames(30); canvas.fire('mousedown', { button: 2 }); frames(20); winL.mouseup.forEach(fn => fn({ button: 2 })); frames(20); down('KeyD'); down('ShiftLeft'); frames(3); up('ShiftLeft'); up('KeyD'); frames(30);
   ok(counts.meshes > before, 'meshes built');

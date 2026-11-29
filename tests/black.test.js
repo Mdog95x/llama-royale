@@ -22,22 +22,21 @@ function duel(me, foe, seed) {
 }
 
 console.log('Black Llama — definition and balance');
-t('registered, valid, uses the swordfighter AI profile and the three custom abilities', () => {
+t('registered, valid, uses the swordfighter AI profile and his custom abilities', () => {
   ok(B, 'registered'); eq(B.name, 'Black Llama'); eq(B.title, 'The Atomic Swordsman');
-  eq(B.ranged.ability, 'critical_mass'); eq(B.splash.ability, 'ladder_spin'); eq(B.ultimate.ability, 'nkj_tornado'); eq(B.ai, 'swordfighter');
-  ok(LR.aiProfiles.has('swordfighter'));
+  eq(B.ranged.visual.id, 'fallout_wave'); eq(B.special.ability, 'melee_move'); eq(B.splash.ability, 'ladder_spin'); eq(B.ultimate.ability, 'nkj_tornado'); eq(B.ai, 'swordfighter');
+  ok(LR.aiProfiles.has('swordfighter')); ok(B.combat && B.combat.heat, 'Meltdown heat');
   eq(B.body.heightIn, 66); eq(B.body.weightLb, 135);
 });
-t('stats are the requested % of Neon: speed 115, accel 120, jump 110, reach 135, knockback resistance 80, shield 90', () => {
-  near(B.stats.speed / N.stats.speed, 1.15, .002, 'speed'); near(B.stats.accel.ground / N.stats.accel.ground, 1.2, .005, 'accel ground');
-  near(B.stats.accel.air / N.stats.accel.air, 1.2, .01, 'accel air'); near(B.stats.jumpVelocity / N.stats.jumpVelocity, 1.1, .002, 'jump');
-  eq(B.stats.reach, 1.35); eq(N.stats.reach, 1, 'Neon reach unchanged');
-  near((1 + B.stats.knockbackResistance) * B.stats.weight / ((1 + N.stats.knockbackResistance) * N.stats.weight), .8, .002, 'effective resistance');
+t('roster overhaul stats: fast, long reach (135%), lightweight (launched further than Neon), weaker shield', () => {
+  ok(B.stats.speed > N.stats.speed, 'faster than Neon'); near(B.stats.accel.ground / N.stats.accel.ground, 1.2, .005, 'accel ground');
+  eq(B.stats.reach, 1.35); eq(N.stats.reach, 1, 'Neon reach unchanged'); ok(B.stats.weight < .95, 'light');
+  ok((1 + B.stats.knockbackResistance) * B.stats.weight < .9 * (1 + N.stats.knockbackResistance) * N.stats.weight, 'effective resistance well below Neon');
   near(B.shield.max / N.shield.max, .9, .001, 'shield');
 });
-t('below-average knockback resistance: the same hit launches Black further than Neon', () => {
-  const kOf = who => { const d = duel('training_dummy', who); d.b.dmg = 40; return sim.resolveHit(d.m, d.a, d.b, { damage: 5, dir: { x: 0, z: 1 }, knockback: { base: .2, scale: .003 }, lift: { base: .1, scale: 0 }, stun: 10, strength: 'light' }).k; };
-  near(kOf('black_llama') / kOf('neon_llama'), 1 / .8, .01, 'launch ratio');
+t('below-average knockback resistance: the same hit launches Black clearly further than Neon', () => {
+  const kOf = who => { const d = duel('training_dummy', who); d.b.dmg = 40; return sim.resolveHit(d.m, d.a, d.b, { damage: 5, dir: { x: 0, z: 1 }, knockback: { base: .2, scale: .003 }, lift: { base: .1, scale: 0 }, stun: 10, strength: 'medium', melee: true }).k; };
+  ok(kOf('black_llama') / kOf('neon_llama') > 1.2, 'launch ratio');
 });
 t('Neon is unchanged by the new engine hooks (ids, moves, abilities, dialogue)', () => {
   eq(N.moves.combo.map(c => c.id).join(), 'jab,hook,finisher'); eq(N.ranged.ability, 'lettuce_wedge'); eq(N.splash.ability, 'power_chord');
@@ -67,24 +66,33 @@ t('charged heavy, running thrust, aerial sweep and sword ground slam all work an
   ok(landed && landed.fx === 'radiation' && landed.radius === 3.8, 'radioactive shockwave ' + JSON.stringify(landed)); ok(d.b.dmg >= 9, 'shock damage ' + d.b.dmg);
 });
 
-console.log('Black Llama — Q Critical Mass');
-t('orb explodes on contacting an opponent: moderate damage, small-area knockback, explosion event, cooldown set', () => {
-  const d = duel('black_llama'); d.b.x = 0; d.b.z = 8; run(d.m, 1, { ranged: true }); ok(d.m.entities.length === 1 && d.m.entities[0].explode, 'orb spawned'); eq(d.a.cd.ranged, B.ranged.cooldown - 0, 'cooldown');
-  let boom = null; for (let i = 0; i < 60 && !boom; i++) { step(d.m, {}); boom = evs(d.m, 'explosion')[0]; }
-  ok(boom && Math.abs(boom.z - 8) < 1.2, 'exploded at the target ' + JSON.stringify(boom)); eq(d.b.dmg, B.ranged.explosion.damage); ok(d.b.state === 'hitstun'); ok(d.b.kz > 0, 'knocked away'); eq(d.m.entities.length, 0, 'orb consumed'); eq(d.a.dmg, 0, 'no self damage');
+console.log('Black Llama — Q Fallout Wave, G Reactor Vent, Meltdown');
+t('Fallout Wave rolls low along the ground, hits a standing foe, and a jumping foe clears it', () => {
+  const d = duel('black_llama'); d.b.x = 0; d.b.z = 7; run(d.m, 1, { ranged: true }); eq(d.m.entities.length, 1, 'wave spawned'); ok(d.m.entities[0].y < 1, 'low');
+  eq(d.a.cd.ranged, B.ranged.cooldown, 'cooldown'); for (let i = 0; i < 40 && d.b.state !== 'hitstun'; i++) { step(d.m, {}); d.b.x = 0; d.b.z = 7; }
+  eq(d.b.state, 'hitstun'); ok(d.b.dmg > 5, 'damage ' + d.b.dmg);
+  const j = duel('black_llama'); j.b.x = 0; j.b.z = 7; run(j.m, 1, { ranged: true }); for (let i = 0; i < 40; i++) { j.b.x = 0; j.b.z = 7; j.b.y = 2.6; j.b.vy = 0; j.b.ground = false; step(j.m, {}); }
+  eq(j.b.dmg, 0, 'jumped over it');
 });
-t('orb explodes on the floor when nothing is hit (arcs down)', () => {
-  const d = duel('black_llama'); d.b.x = -12; d.b.z = -12; run(d.m, 1, { ranged: true }); let boom = null, n = 0; while (!boom && n++ < 100) { step(d.m, {}); boom = evs(d.m, 'explosion')[0]; }
-  ok(boom && boom.y <= .1 && Math.hypot(boom.x, boom.z) < d.m.arena.radius, 'floor burst ' + JSON.stringify(boom)); ok(n < 60, 'frames ' + n);
+t('Q cooldown is configurable data and blocks a second wave until it has elapsed', () => {
+  const d = duel('black_llama'); run(d.m, 1, { ranged: true }); d.m.entities.length = 0; run(d.m, 1, { ranged: true }); eq(d.m.entities.length, 0, 'second wave blocked');
+  run(d.m, B.ranged.cooldown, {}); run(d.m, 1, { ranged: true }); eq(d.m.entities.length, 1, 'wave after cooldown');
 });
-t('orb explodes on a platform (solid surface)', () => {
-  const d = duel('black_llama'); d.b.x = 12; d.b.z = 12; d.a.x = -13; d.a.z = 0; d.a.y = 1.5; d.a.ang = Math.PI / 2; d.a.faceWant = d.a.ang; d.a.ground = false; d.a.vy = 0; d.a.noGrav = true;
-  run(d.m, 1, { ranged: true, aim: { x: 1, z: 0 } }); let boom = null, n = 0; while (!boom && n++ < 100) { d.a.y = 1.5; d.a.vy = 0; step(d.m, {}); boom = evs(d.m, 'explosion')[0]; }
-  ok(boom && boom.x > -9.4 && boom.x < -2.6 && boom.y > 2, 'hit the platform at x=-6: ' + JSON.stringify(boom));
+t('Reactor Vent: a propulsion burst that recovers once per airtime and scorches a nearby foe', () => {
+  const d = duel('black_llama'); d.a.x = 0; d.a.z = 0; d.a.y = -1.5; d.a.ground = false; d.a.vy = -.2; d.b.x = 1.2; d.b.z = 0; d.b.y = -1.5;
+  const y0 = d.a.y; run(d.m, 1, { special: true, mz: 1 }); ok(evs(d.m, 'reactor_vent').length === 1, 'vented'); run(d.m, 8, {}); ok(d.a.y > y0, 'rose ' + d.a.y.toFixed(2));
+  d.a.cd.special = 0; run(d.m, 30, {}); const n0 = evs(d.m, 'reactor_vent').length; if (!d.a.ground) { run(d.m, 1, { special: true }); eq(evs(d.m, 'reactor_vent').length, n0, 'once per airtime'); }
 });
-t('Q cooldown is configurable data and blocks a second orb until it has elapsed', () => {
-  const d = duel('black_llama'); run(d.m, 1, { ranged: true }); d.m.entities.length = 0; run(d.m, 1, { ranged: true }); eq(d.m.entities.length, 0, 'second orb blocked');
-  run(d.m, B.ranged.cooldown, {}); run(d.m, 1, { ranged: true }); eq(d.m.entities.length, 1, 'orb after cooldown');
+t('Meltdown: landed sword hits build HEAT; 60+ empowers strikes; 100 melts down, then vents back to 0', () => {
+  const d = duel('black_llama'); d.b.x = 0; d.b.z = 1.8; d.b.ang = Math.PI;
+  const swing = () => { for (let i = 0; i < 40; i++) { step(d.m, i === 0 ? TAP : {}); d.b.x = 0; d.b.z = 1.8; d.b.vx = d.b.vz = d.b.kx = d.b.kz = 0; d.b.inv = 0; if (d.b.state === 'hitstun') d.b.state = 'neutral'; } d.a.comboCd = 0; d.a.comboIdx = 0; d.a.comboWindow = 0; };
+  swing(); ok(d.a.p.heat > 0, 'heat ' + d.a.p.heat); for (let k = 0; k < 4; k++) swing(); ok(d.a.p.heat >= 60, 'hot ' + d.a.p.heat); ok(evs(d.m, 'heat_hot').length >= 1);
+  const hit = B.moves.combo[0].hit, hD = sim.identityHit(d.m, d.a, B, null, { damage: 10, knockback: { base: .1, scale: .002 }, meterGain: 1 }); ok(hD.damage > 10 && hD.heat, 'empowered ' + hD.damage);
+  for (let k = 0; k < 4 && evs(d.m, 'meltdown').length === 0; k++) swing(); ok(evs(d.m, 'meltdown').length === 1, 'meltdown');
+  run(d.m, B.combat.heat.hotFrames + 5, {}); eq(d.a.p.heat, 0, 'vented');
+});
+t('Critical Mass is the longest, strongest charge in the roster', () => {
+  const C = sim.chargeCfg(B, false), Nc = sim.chargeCfg(N, false); ok(C.max > Nc.max, 'longer charge'); ok(C.kb[C.kb.length - 1][1] >= 2.5, 'max kb ' + C.kb[C.kb.length - 1][1]);
 });
 
 console.log('Black Llama — E Living Room Ladder');

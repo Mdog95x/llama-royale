@@ -42,6 +42,9 @@
   A.onEvent('camera_pull', (ev, s) => { beep(s, .04, 1500); });
   A.onEvent('camera_deploy', (ev, s) => { beep(s, .06, 1500); beep(s, .06, 2000, .08); slap(s, .08, .02); });
   A.onEvent('camera_detect', (ev, s) => { const t = now(); if (t - lastDet < 150) return; lastDet = t; beep(s, .07, 1760); beep(s, .07, 1760, .09); beep(s, .07, 2349, .18); });             // a camera notification
+  let lastShot = 0;
+  A.onEvent('camera_shot', (ev, s) => { const t = now(); if (t - lastShot < 120) return; lastShot = t; s.tone({ f0: 2600, f1: 900, dur: .09, gain: .05, type: 'square', lp: 4200 }); s.noise({ dur: .05, gain: .05, f0: 6000, f1: 2500, q: 1 }); });   // a surveillance zap
+  A.onEvent('cabin_security', (ev, s) => { beep(s, .05, 660); beep(s, .05, 660, .1); });                                                                         // security alarm chirp
   A.onEvent('camera_broken', (ev, s) => { s.noise({ dur: .2, gain: .14, f0: 3000, f1: 600, q: .6 }); s.tone({ f0: 900, f1: 200, dur: .2, gain: .06, type: 'sawtooth', lp: 1200 }); });
   A.onEvent('sign_deploy', (ev, s) => { slap(s, .14); thud(s, ev.big ? .3 : .16, .22); });
   A.onEvent('sign_broken', (ev, s) => { s.noise({ dur: .15, gain: .12, f0: 2200, f1: 600, q: .6 }); });

@@ -29,7 +29,7 @@ const m0frame = a => 1e9;                                   // pretend he was in
 
 console.log('Red Llama — definition and rules');
 t('registered, valid, named "Red Llama", every ability in its slot, the brief\'s description is exact', () => {
-  ok(R, 'registered'); eq(R.name, 'Red Llama'); eq(R.archetype, 'Agile ranged trickster'); eq(R.ranged.ability, 'turnip_toss'); eq(R.special.ability, 'sports_center'); eq(R.splash.ability, 'dui_express');
+  ok(R, 'registered'); eq(R.name, 'Red Llama'); eq(R.archetype, 'Unpredictable disruption fighter'); eq(R.ranged.ability, 'turnip_toss'); eq(R.special.ability, 'sports_center'); eq(R.splash.ability, 'dui_express');
   eq(R.passive.ability, 'sports_fanatic'); eq(R.ultimate.ability, 'higher_than_corn'); eq(R.ultimate.name, 'Higher Than Corn'); eq(R.ai, 'red'); eq(R.hudMeter.key, 'yarn');
   eq(R.description, 'A lanky sports fanatic armed with an endless supply of yarn, questionable driving skills, and an unhealthy amount of corn. When Creed starts playing, everyone knows something terrible is about to happen.');
   ok(!/fart|flatul|digest|\bgas\b|toot/i.test(JSON.stringify(R)), 'no gas / digestive content');

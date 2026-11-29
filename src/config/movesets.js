@@ -44,6 +44,12 @@
       };
       return o.override ? M(set, o.override) : set;
     },
+    /* A complete standalone melee move (for special-slot moves started by the 'melee_move' ability). Missing hit fields get the standard arc. */
+    melee(o) {
+      const hit = Object.assign({ damage: 6, knockback: { base: .14, scale: .003 }, lift: { base: .12, scale: .0015 }, stun: 18, strength: 'medium', shake: .3,
+        range: 2.6, vertical: 1.8, facingDot: .2, close: .8, shape: 'arc' }, o.hit || {});
+      return Object.assign({ windup: 6, active: 5, recovery: 18, advance: null }, o, { hit });
+    },
     /* Directional heavies built from a character's OWN forward heavy (its damage, weapon fx, strength), so every llama keeps its identity.
        A character can still define moves.heavyUp / heavyDown / airHeavy itself; those win.
          up    : rising strike that reaches above (launch angle ~78 deg)          -> hold JUMP while releasing a charge

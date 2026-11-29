@@ -75,6 +75,8 @@
   on('shout_wave', (ev, c) => { const n = ev.big ? 8 : 5; for (let i = 1; i <= n; i++) c.fx.ring('sphere', ev.x + ev.dx * i * .8, ev.y + 1.4, ev.z + ev.dz * i * .8, ev.emp ? C.GOLD : C.ORANGE, .4 + i * .15, 1.2 + i * .4, .35, .5 - i * .04); shake(c, ev.big ? .25 : .12); });
   on('camera_pull', (ev, c) => { c.fx.burst(ev.x, ev.y + 1.3, ev.z, 3, { color: [C.RED, C.WHITE], speed: .6, up: .6, size: .07, life: .4, grav: 0 }); });
   on('camera_deploy', (ev, c) => { ring(c, ev.cx, ev.cy, ev.cz, ev.emp ? C.GOLD : C.RED, ev.radius * .3, ev.radius, .5, .5); c.fx.burst(ev.cx, ev.cy + 1, ev.cz, 10, { color: [C.DGREY, C.RED, C.WHITE], speed: 2, up: 2, size: .12, life: .4, grav: 3 }); });
+  on('camera_shot', (ev, c) => { c.fx.burst(ev.x, ev.y, ev.z, 6, { color: [C.RED, 0xffffff], speed: 2, size: .08, life: .25, grav: 0 }); });
+  on('cabin_security', (ev, c) => { c.fx.ring('sphere', ev.x, ev.y, ev.z, C.GOLD, .6, 1.6, .3, .5); });
   on('camera_detect', (ev, c) => { c.fx.ring('sphere', ev.x, ev.y + 1.2, ev.z, C.RED, 1.8, .6, .35, .6); c.fx.burst(ev.x, ev.y + 2.4, ev.z, 5, { color: [C.RED, C.WHITE], speed: 1.2, up: 1, size: .1, life: .4, grav: 0 }); });
   on('camera_broken', (ev, c) => { c.fx.burst(ev.x, ev.y + 1, ev.z, 18, { color: [C.DGREY, C.GREY, C.RED, C.WHITE], speed: 3.4, up: 3, size: .15, life: .6, grav: 4 }); shake(c, .1); });
   on('sign_pull', (ev, c) => { c.fx.burst(ev.x, ev.y + 1.5, ev.z, 4, { color: [C.PAPER, C.ORANGE], speed: .6, up: .8, size: .08, life: .5, grav: 0 }); });

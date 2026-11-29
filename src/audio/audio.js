@@ -95,7 +95,24 @@
       },
       ringout() { tone({ f0: 900, f1: 60, dur: .7, gain: .28, type: 'sawtooth', lp: 2500 }); noise({ dur: .6, gain: .32, f0: 4000, f1: 140, q: .5 }); tone({ f0: 62, f1: 22, dur: .95, gain: .7 }); tone({ f0: 1568, f1: 1568, dur: .5, gain: .07, delay: .15, type: 'triangle' }); }
     };
-    LR.audio.combat = SFX;
+    /* character impact signatures (def.combat.sound): one extra layer on every melee hit so you can tell who is hitting by ear */
+    const SIG = {
+      fist(p, pan) { const j = J(); noise({ dur: .03, gain: .2 * p, f0: 3200 * j, f1: 1600, q: 3, pan }); tone({ f0: 75 * j, f1: 40, dur: .16, gain: .3 * p, type: 'sine', pan }); },                          // knuckle crack + meaty thud
+      baton(p, pan) { SFX.blunt(p * 1.1, pan); tone({ f0: 620 * J(), f1: 540, dur: .05, gain: .06 * p, type: 'triangle', pan }); },                                                                     // hard rubber/wood knock
+      blade(p, pan) { SFX.blade(p, pan); },
+      nuclear(p, pan) { SFX.blade(p, pan); noise({ dur: .22, gain: .14 * p, f0: 2400 * J(), f1: 400, q: .5, type: 'lowpass', pan }); for (let i = 0; i < 4; i++) noise({ dur: .008, gain: .12 * p, f0: 6000, f1: 6000, q: 4, delay: .03 + i * .025 + Math.random() * .02, type: 'highpass', pan }); },   // flame whoosh + geiger ticks
+      axe(p, pan) { const j = J(.06); tone({ f0: 980 * j, f1: 940, dur: .22, gain: .07 * p, type: 'triangle', pan }); tone({ f0: 1460 * j, f1: 1420, dur: .14, gain: .04 * p, type: 'sine', pan }); tone({ f0: 70 * j, f1: 34, dur: .24, gain: .32 * p, pan }); },   // heavy steel chop
+      guitar(p, pan) { const j = J(.04), f = 82.4 * j; [1, 1.5, 2].forEach((r, i) => tone({ f0: f * r, f1: f * r * .99, dur: .3, gain: .06 * p, type: 'sawtooth', lp: 900 + 600 * p, pan, delay: i * .004 })); },   // a distorted power-chord stab
+      authority(p, pan) { const j = J(.05); tone({ f0: 1320 * j, f1: 1320, dur: .05, gain: .05 * p, type: 'square', lp: 3500, pan }); tone({ f0: 990 * j, f1: 990, dur: .05, gain: .04 * p, type: 'square', lp: 3000, delay: .06, pan }); },   // electronic citation beep
+      medical(p, pan) { const j = J(.1); tone({ f0: 500 * j, f1: 1300 * j, dur: .1, gain: .06 * p, type: 'triangle', pan }); tone({ f0: 2600 * j, f1: 2550, dur: .12, gain: .03 * p, type: 'sine', delay: .04, pan }); },   // cartoon boing + instrument ping
+      explosive(p, pan) { noise({ dur: .18, gain: .2 * p, f0: 1600 * J(), f1: 120, q: .5, type: 'lowpass', pan }); tone({ f0: 90, f1: 30, dur: .22, gain: .28 * p, pan }); },                                   // a little pop
+      yarn(p, pan) { const j = J(.15); tone({ f0: 300 * j, f1: 180, dur: .12, gain: .07 * p, type: 'triangle', pan }); noise({ dur: .1, gain: .07 * p, f0: 900 * j, f1: 400, q: 1.5, pan }); },                  // soft whump + twang
+      gun(p, pan) { tone({ f0: 1900 * J(), f1: 1700, dur: .03, gain: .06 * p, type: 'square', lp: 4000, pan }); },                                                                                                // metal stock click
+      smash(p, pan) { SIG.fist(p * 1.2, pan); for (let i = 0; i < 3; i++) tone({ f0: (3000 + Math.random() * 2500), f1: 2800, dur: .07, gain: .025 * p, type: 'sine', delay: .04 + i * .03, pan }); }        // a heavy smash with a glassy tinkle
+    };
+    SIG.rune = (p, pan) => { SFX.blade(p * .9, pan); tone({ f0: 1568 * J(.04), f1: 2093, dur: .07, gain: .04 * p, type: 'square', lp: 4500, delay: .03, pan }); };                                         // fantasy steel + a digital blip
+    LR.audio.combat = SFX; LR.audio.signatures = SIG;
+    const sigOf = (m, id) => { const f = m && id != null && m.fighters ? m.fighters[id] : null; const d = f && LR.characters.get(f.character); return d && d.combat && SIG[d.combat.sound]; };
 
     /* charging hum: one per charging fighter (max 3), pitch + brightness rise with the charge, a wobble at MAX; it stops the moment the
        fighter leaves the charge state (release, cancel, hit) */
@@ -134,11 +151,17 @@
           const cat = st === 'devastating' ? 'devastating' : (st === 'heavy' || st === 'finisher' || st === 'slam' || st === 'throw' || st === 'ultimate') ? 'heavy' : (st === 'medium' || st === 'splash') ? 'medium' : 'light';
           if (st === 'projectile' || HIT[fxn]) { const h = HIT[fxn] || HIT.projectile, j = J(); tone({ f0: h[0] * j, f1: h[1], dur: .14 + h[3], type: 'sine', gain: h[2], pan }); noise({ dur: .07 + h[3], gain: h[2] * .8, f0: 2600 * j, f1: 600, q: .8, type: 'lowpass', pan }); }
           else SFX[cat](p, pan);
-          if (BLADE.test(fxn)) SFX.blade(cat === 'light' ? .8 : 1.2, pan); else if (BLUNT.test(fxn)) SFX.blunt(cat === 'light' ? .8 : 1.2, pan);
+          const sig = st !== 'projectile' && sigOf(m, ev.attacker), lv = cat === 'light' ? .8 : cat === 'medium' ? 1 : 1.25;
+          if (sig) sig(lv, pan); else if (BLADE.test(fxn)) SFX.blade(lv, pan); else if (BLUNT.test(fxn)) SFX.blunt(lv, pan);
           if (ev.spot === 'sweet') tone({ f0: 1760 * J(.05), f1: 1700, dur: .18, gain: .06, type: 'triangle', pan });
           if (ev.launched) SFX.launch(ev.k || .4, pan);
           break; }
         case 'critical': SFX.critical(panOf(ev)); break;
+        case 'momentum_strike': if (allow('mom', 120)) noise({ dur: .22, gain: .12, f0: 700, f1: 3800, q: 1.3, pan: panOf(ev) }); break;                                   // Green: a rushing whoosh
+        case 'tick_perfect': tone({ f0: 1046 * (1 + (ev.n - 1) * .26), f1: 1046 * (1 + (ev.n - 1) * .26), dur: .06, gain: .06, type: 'square', lp: 5000, pan: panOf(ev) }); break;   // Clear: a rising game-tick blip
+        case 'tick_lost': tone({ f0: 330, f1: 220, dur: .12, gain: .04, type: 'square', lp: 2000 }); break;
+        case 'streak_spend': tone({ f0: 110, f1: 55, dur: .35, gain: .12, type: 'sawtooth', lp: 1200, pan: panOf(ev) }); noise({ dur: .3, gain: .08, f0: 3000, f1: 800, q: .7, pan: panOf(ev) }); break;   // Neon: amp feedback surge
+        case 'tangle': if (allow('tangle', 80)) SIG.yarn(1, panOf(ev)); break;
         case 'ground_impact': case 'spike_bounce': SFX.ground(ev.speed || .4, panOf(ev)); break;
         case 'wall_impact': SFX.wall(ev.speed || .3, panOf(ev)); break;
         case 'tech': noise({ dur: .12, gain: .14, f0: 1500, f1: 5000, q: 1.2, pan: panOf(ev) }); tone({ f0: 900, f1: 1400, dur: .1, gain: .08, type: 'triangle', pan: panOf(ev) }); break;

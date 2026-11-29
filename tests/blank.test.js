@@ -29,7 +29,7 @@ t('registered with the spec text, ratings, slots', () => {
   eq(Bk.description, 'A meticulous spreadsheet enthusiast and RuneScape fanatic who calculates every possible outcome. Give him enough Heineken and a poorly installed floating shelf, however, and all calculations go out the bathroom window.');
   const r = Bk.ratings; eq([r.speed, r.power, r.attackSpeed, r.defense, r.range, r.recovery, r.crowdControl, r.unpredictability, r.difficulty].join(), '7,7,8,7,8,8,8,9,7');
   eq(Bk.ranged.ability, 'spreadsheet_warfare'); eq(Bk.special.ability, 'grand_exchange'); eq(Bk.special2.ability, 'heineken_break'); eq(Bk.splash.ability, 'teleport_tablet'); eq(Bk.ultimate.ability, 'shelving_incident');
-  eq(Bk.moves.combo.length, 3); ok(Bk.splash.recovery);
+  eq(Bk.moves.combo.length, 4); eq(Bk.moves.combo[0].id, 'rune_slash'); ok(Bk.splash.recovery);
 });
 t('beverage is configurable (fictional replacement)', () => { eq(Bk.beverage.id, 'heineken'); ok(Bk.beverage.fictional.name); eq(Bk.beverage.useFictional, false); });
 t('voice lines: the spec set, uncensored ultimate lines', () => {
@@ -83,6 +83,32 @@ t('Perfectly Calculated: perfect window counters, a miss emits #ERROR', () => {
   const h = duel('training_dummy', 7, 8); h.m.events.length = 0; run(h.m, 1, { shield: true }); run(h.m, 70);
   ok(h.m.events.some(e => e.type === 'calc_error') || h.m.events.some(e => e.type === 'calc_start'), 'no guard events');
   ok(h.a.p.counterCd > 0 || h.m.events.some(e => e.type === 'calc_error'), 'cooldown');
+});
+
+console.log('Clear Llama — roster overhaul (Rune Scimitar, Tick Manipulation, Calculated Risk, Critical Calculation)');
+/* press attack on frame 0, then press again `at` frames after each hit starts; returns the tick events and the final stack count */
+function chain(at, mash) {
+  const g = duel(null, 7, 2.2), evs = []; let t = 0, idx = -1;
+  for (let i = 0; i < 70; i++) {
+    const a = g.a.act; if (a && a.kind === 'combo' && a.idx !== idx) { idx = a.idx; t = 0; }
+    const press = i === 0 || (a && a.kind === 'combo' && (mash ? t % 2 === 0 : t === a.move.chainFrom + at));
+    step(g.m, { attackPress: press, attackDown: press }, {}); t++;
+    for (const e of g.m.events) evs.push(e); g.m.events.length = 0;
+  }
+  return { ticks: evs.filter(e => e.type === 'tick_perfect').length, lost: evs.filter(e => e.type === 'tick_lost').length, g };
+}
+t('Tick Manipulation: a press right as the chain opens is a PERFECT TICK; a late press is not', () => {
+  const p = chain(1), l = chain(9);
+  ok(p.ticks >= 2, 'perfect ' + p.ticks); eq(l.ticks, 0, 'late presses');
+});
+t('Tick Manipulation: mashing during the hit never counts as perfect', () => { eq(chain(0, true).ticks, 0, 'mash'); });
+t('Calculated Risk: perfect ticks raise damage, capped at max stacks', () => {
+  const T = Bk.combat.tick, g = duel(null, 7, 2.2); g.a.p.tickN = 3; g.a.p.tickT = 100;
+  const out = sim.identityHit(g.m, g.a, Bk, null, { damage: 10, meterGain: 0, knockback: { base: 1, scale: 1 } }); ok(Math.abs(out.damage - 10 * (1 + T.dmg * 3)) < 1e-9, 'dmg ' + out.damage);
+  const c = chain(1); ok(c.g.a.p.tickN <= T.max, 'cap');
+});
+t('Critical Calculation: the greatsword tip is a stronger sweet spot', () => {
+  const h = Bk.moves.heavy.hit; ok(h.sweet && h.sweet.tip && h.sweet.dmg > 1.2 && h.sweet.kb > 1.3);
 });
 
 console.log('Clear Llama — ultimate');

@@ -84,8 +84,10 @@ t('a plain aerial tap is still instant (no delay from the new aerial heavy)', ()
 
 console.log('Hit detection');
 t('sweet spot (deep inside the reach) beats the sour spot (at the very tip)', () => {
-  const sw = charged({ hold: 40, d: .8, dmg: 50 }), so = charged({ hold: 40, d: 3.2, dmg: 50 });
+  const sw = charged({ att: 'orange_llama', hold: 40, d: .8, dmg: 50 }), so = charged({ att: 'orange_llama', hold: 40, d: 3.2, dmg: 50 });
   ok(sw.hit && so.hit, 'both connect'); ok(sw.hit.spot === 'sweet' && so.hit.spot === 'sour', sw.hit.spot + '/' + so.hit.spot); ok(sw.hit.k > so.hit.k * 1.3, sw.hit.k + ' vs ' + so.hit.k);
+  const tipS = charged({ hold: 40, d: 2.9, dmg: 50 }), tipN = charged({ hold: 40, d: .8, dmg: 50 });               // a weapon tip (Neon's guitar, hit.sweet.tip) inverts it
+  ok(tipS.hit && tipN.hit && tipS.hit.spot === 'sweet' && tipN.hit.spot === 'sour', 'tip ' + (tipS.hit && tipS.hit.spot) + '/' + (tipN.hit && tipN.hit.spot));
 });
 t('moves hit each target once; a move marked multi-hit hits several times', () => {
   const g = duel(); const mv = { id: 'test_multi', windup: 2, active: 12, recovery: 4, hit: { damage: 2, range: 2.5, vertical: 2, shape: 'sphere', knockback: { base: .01, scale: 0 }, lift: { base: 0, scale: 0 }, stun: 6, strength: 'light', shake: 0, multi: { every: 4, max: 3 } } };
@@ -157,7 +159,7 @@ t('every character can perform every heavy (forward / up / down / aerial) withou
       const tap = dir === 'up' ? { jump: true } : dir === 'down' ? { slam: true } : {}, sh = dir === 'air' ? { shield: true } : {};
       run(g.m, 1, Object.assign({}, TAP, sh)); for (let k = 1; k < 30; k++) run(g.m, 1, Object.assign({}, HOLD, sh, k === 8 ? tap : {})); run(g.m, 60);
     }
-    const D = sim.directionalMoves(def); ok(D.heavyUp && D.heavyDown, id); if (def.moves.heavy.hit && def.moves.heavy.hit.fx) ok(D.heavyUp.hit.fx === def.moves.heavy.hit.fx, id + ' fx');
+    const D = sim.directionalMoves(def); ok(D.heavyUp && D.heavyDown, id); if (def.moves.heavy.hit && def.moves.heavy.hit.fx && !def.moves.heavyUp) ok(D.heavyUp.hit.fx === def.moves.heavy.hit.fx, id + ' fx');   // a character's own up heavy (Ice's Reflex Test) keeps its own fx
   }
 });
 t('the simulation stays deterministic with all of the above (same seed + intents -> identical state)', () => {
@@ -165,6 +167,35 @@ t('the simulation stays deterministic with all of the above (same seed + intents
     const br = m.fighters.map(f => LR.ai.createBrain(LR.characters.get(f.character).ai, 5 + f.id * 977, 'hard'));
     for (let i = 0; i < 3000; i++) { const it = {}; m.fighters.forEach((f, k) => it[f.id] = sim.alive(f) ? br[k].think(m, f) : {}); sim.step(m, it); m.events.length = 0; } return sim.serialize(m); };
   ok(play() === play(), 'identical');
+});
+
+console.log('Roster identity (moveset overhaul)');
+const ROSTER = LR.characters.ids().filter(id => id !== 'training_dummy' && LR.characters.get(id).selectable !== false && LR.characters.get(id).profile);
+t('all 13 llamas carry a complete moveset profile (weapon, strengths, weaknesses, 5 ratings, moves)', () => {
+  ok(ROSTER.length === 13, 'roster ' + ROSTER.length);
+  for (const id of ROSTER) { const P = LR.characters.get(id).profile;
+    ok(P.weapon && P.strengths.length >= 2 && P.weaknesses.length >= 2, id); for (const k of ['melee', 'ranged', 'speed', 'knockback', 'durability']) ok(P.stats[k] >= 1 && P.stats[k] <= 10, id + ' ' + k);
+    ok(P.moves.some(x => x.cat === 'melee' || x.cat === 'charged'), id + ' has melee'); ok(P.moves.some(x => x.cat === 'ranged'), id + ' has ranged'); }
+});
+t('every listed move is bound to a slot the character really has (nothing unimplemented is shown)', () => {
+  for (const id of ROSTER) { const d = LR.characters.get(id);
+    for (const x of d.profile.moves) {
+      const i = x.input, okSlot = i === 'passive' || i === 'attack' ? true : i === 'heavy' || i === 'heavyUp' ? !!d.moves.heavy : i === 'run' ? !!d.moves.run : i === 'shield' ? !!d.shield : i === 'grab' ? true : i === 'slam' ? true : !!(d[i] && (d[i].ability || d[i].move));
+      ok(okSlot, id + ': ' + x.name + ' on ' + i);
+      if (i !== 'passive' && i !== 'attack' && i !== 'heavy' && i !== 'heavyUp' && i !== 'run' && i !== 'shield' && i !== 'grab' && i !== 'slam') ok(LR.abilities.has ? LR.abilities.has(d[i].ability || 'melee_move') : !!LR.abilities.get(d[i].ability || 'melee_move'), id + ' ability ' + (d[i].ability));
+    } }
+});
+t('asymmetry: ratings differ meaningfully and match the design targets\' extremes', () => {
+  const P = id => LR.characters.get(id).profile.stats, D = id => LR.characters.get(id).stats;
+  ok(P('gold_llama').ranged === 10 && P('gold_llama').melee <= 4, 'gold'); ok(P('orange_llama').durability === 10 && P('orange_llama').speed <= 3, 'orange'); ok(P('green_llama').speed === 10, 'green');
+  ok(D('green_llama').speed > D('orange_llama').speed * 1.2, 'green much faster than orange'); ok(D('orange_llama').weight > D('green_llama').weight * 1.25, 'orange much heavier than green');
+  ok(D('black_llama').weight < D('blue_llama').weight, 'black is light');
+  const sigs = new Set(ROSTER.map(id => (LR.characters.get(id).combat || {}).sound)); ok(sigs.size >= 11, 'distinct impact sound profiles ' + sigs.size);
+});
+t('identity mechanics stay deterministic across a bot brawl with all of them active', () => {
+  const play = () => { const m = fresh(LR, ['black_llama', 'green_llama', 'neon_llama', 'blank_llama'].map(c => ({ character: c, controller: 'bot' })), 21), br = m.fighters.map(f => LR.ai.createBrain(LR.characters.get(f.character).ai, 77 + f.id)); let hits = 0;
+    for (let i = 0; i < 1500; i++) { const it = {}; m.fighters.forEach(f => { if (sim.alive(f)) it[f.id] = br[f.id].think(m, f); }); sim.step(m, it); hits += m.events.filter(e => e.type === 'hit').length; m.events.length = 0; } return hits + '|' + sim.serialize(m); };
+  const a = play(); ok(+a.split('|')[0] > 20, 'bots actually fight: ' + a.split('|')[0] + ' hits'); ok(a === play(), 'identical');
 });
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');

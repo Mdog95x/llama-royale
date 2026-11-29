@@ -63,7 +63,7 @@
       props: ['pink_guitar']
     },
 
-    stats: { speed: .14, weight: 1.03, knockbackResistance: .08 },                      // speed / weight / jumps are the roster's reference values; the 8% is Built Different
+    stats: { speed: .14, weight: 1.03, knockbackResistance: .14 },                      // speed / weight / jumps are the roster's reference values; 14% is Built Different (roster overhaul: very durable)                      // speed / weight / jumps are the roster's reference values; the 8% is Built Different
 
     /* LEFT CLICK: Llama Punch: a quick straight punch -> a powerful hook -> a heavy finisher that launches. */
     moves: LR.moveset.standard({
@@ -73,8 +73,34 @@
         { id: 'hook', animation: 'hook', windup: 6, active: 3, recovery: 13, hit: { damage: 6, knockback: { base: .07, scale: .0022 }, stun: 17, strength: 'medium', fx: 'neon_2', shake: .2 } },
         { id: 'finisher', animation: 'neon_finisher', windup: 9, active: 4, recovery: 24, advance: { speed: .08, frames: 6 },
           hit: { damage: 10, range: 2.8, knockback: { base: .24, scale: .0040 }, lift: { base: .28, scale: .0028 }, stun: 24, strength: 'finisher', fx: 'neon_3', shake: .55 } }
-      ]
+      ],
+      override: {
+        /* HOLD: The Final Riff — a charged guitar swing; electricity builds with the charge. 75+ Momentum empowers it (Heavy Metal Momentum). */
+        heavy: { id: 'final_riff', animation: 'guitar_strum', windup: 8, active: 5, recovery: 26, advance: { speed: .08, frames: 6 },
+          charge: { kb: [[0, 1], [.33, 1.4], [.66, 1.85], [1, 2.25]] },
+          hit: { damage: 15.4, range: 3.0, fx: 'neon_riff', sweet: { tip: true } } },
+        /* air + SLAM: Mosh Pit — a descending guitar slam with a wide circular shockwave */
+        slam: { id: 'mosh_pit', animation: 'slam', diveSpeed: -.62, landRecovery: 24, shock: { radius: 4.3, damage: 10.5, fx: 'chord', knockback: { base: .2, scale: .0038 }, lift: { base: .28, scale: .0022 } } }
+      }
     }),
+    combat: { sound: 'guitar', streak: { key: 'mom', at: 75, dmg: .15, kb: .3, spend: 30 } },
+    profile: {
+      weapon: 'Pink electric guitar + fists',
+      strengths: ['Excellent melee damage', 'Very durable (Built Different)', 'Wide Power Chord and Mosh Pit shockwaves', 'Momentum empowers his heavies'],
+      weaknesses: ['Weak conventional ranged damage', 'Average speed', 'Committal guitar swings'],
+      stats: { melee: 9, ranged: 5, speed: 6, knockback: 9, durability: 9 },
+      moves: [
+        { cat: 'melee', name: 'Knuckle Breakdown', input: 'attack', text: 'Jab, hook, then a devastating launching right hand.' },
+        { cat: 'charged', name: 'The Final Riff', input: 'heavy', text: 'Charged guitar swing: up to 2.25x knockback. With 75+ Momentum it spends 30 for extra power.' },
+        { cat: 'special', name: 'Power Chord', input: 'splash', text: 'Aimed sonic shockwave that bursts on impact.' },
+        { cat: 'ranged', name: 'Lettuce Wedge', input: 'ranged', text: 'Fast lettuce throw: low damage, interrupts.' },
+        { cat: 'ranged', name: 'Croc Toss', input: 'special', text: 'Bouncing Croc that knocks foes off position.' },
+        { cat: 'special', name: 'Mosh Pit', input: 'slam', text: 'Descending guitar slam with a wide ground shockwave.' },
+        { cat: 'special', name: 'Guitar Boost', input: 'special2', text: 'A chord blast propels him: recovery once per airtime.' },
+        { cat: 'special', name: 'Wall of Sound', input: 'shield', text: 'Neon-green shield; blocks build Momentum.' },
+        { cat: 'special', name: 'Heavy Metal Momentum', input: 'passive', text: 'Hits build Momentum; 75+ empowers Power Chord and The Final Riff.' }
+      ]
+    },
 
     /* E: POWER CHORD. A readable windup, then a soundwave that travels (aimable), bursting on the first thing it touches. */
     splash: {

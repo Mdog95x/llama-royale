@@ -6,7 +6,7 @@
 (function () {
   const LR = globalThis.LR, ms = LR.ms, U = LR.util;
   const NEON = LR.characters.get('neon_llama');
-  const rel = { speed: 1.07, weight: 1.06, reach: .92, shield: 1.12 };
+  const rel = { speed: .98, weight: 1.11, reach: .92, shield: 1.12 };           // roster overhaul: slower than before (was 1.07), very durable
   const POLICE = 0x1f4fd8, BEAN = '#d97a1e';
   const STD = LR.moveset.standard({ damage: 7 });
 
@@ -19,8 +19,9 @@
     title: 'Officer Overconfident',
     archetype: 'Grappling zone controller',
     abilityText: [
-      { name: 'Baton combo', text: 'Baton strikes that end in a launcher.' },
-      { name: 'Resisting Arrest (hold attack)', text: 'A grab: spin and throw, steered with the move keys. A miss leaves you open.' },
+      { name: 'Police Brutality (click)', text: 'Three baton strikes; the overhead finisher launches.' },
+      { name: 'Excessive Force (hold)', text: 'A charged overhead baton strike: damage and knockback climb with the charge.' },
+      { name: 'Resisting Arrest (R)', text: 'A grab: spin and throw, steered with the move keys. A miss leaves you open.' },
       { name: 'Bean Grenade (Q)', text: 'A lobbed can of beans. The puddle makes opponents slip.' },
       { name: 'Officer Down (E)', text: 'A tackle that is also the recovery in the air (once per airtime).' },
       { name: 'Riot Shield (Shield)', text: 'Only covers the front and does not last forever.' },
@@ -32,7 +33,23 @@
     accent: 0x2f8bff,
     portrait: { src: null, accent: '#2f8bff' },
     body: { heightIn: 72, weightLb: 180 },
-    tips: ['Hold attack, then release: Resisting Arrest (a grab: spin + throw, steer the throw with your move keys). A miss leaves you open.', 'Q Bean Grenade: look up = longer lob, look down = shorter. Puddles make foes slip (not you).', 'E Officer Down: tackle. In the air it is also your recovery (once per airtime).', 'Hold shield: the Riot Shield only covers your front and doesn\'t last forever.', 'Take damage and the uniform comes off: faster and quicker, but easier to launch.', 'F Beans of Mass Destruction: aim the cannon with the mouse (pitch sets range).'],
+    tips: ['Hold attack, then release: Excessive Force (charged overhead baton). R: Resisting Arrest (grab, spin, throw; steer the throw with your move keys). A miss leaves you open.', 'Q Bean Grenade: look up = longer lob, look down = shorter. Puddles make foes slip (not you).', 'E Officer Down: tackle. In the air it is also your recovery (once per airtime).', 'Hold shield: the Riot Shield only covers your front and doesn\'t last forever.', 'Take damage and the uniform comes off: faster and quicker, but easier to launch.', 'F Beans of Mass Destruction: aim the cannon with the mouse (pitch sets range).'],
+    combat: { sound: 'baton' },
+    profile: {
+      weapon: 'Police baton + riot shield',
+      strengths: ['Very durable', 'Strong close-range control (grab, puddles, tackle)', 'Frontal riot shield'],
+      weaknesses: ['Below-average speed', 'Short reach', 'Shield only covers the front'],
+      stats: { melee: 8, ranged: 6, speed: 5, knockback: 8, durability: 9 },
+      moves: [
+        { cat: 'melee', name: 'Police Brutality', input: 'attack', text: 'Three baton strikes ending in a launcher.' },
+        { cat: 'charged', name: 'Excessive Force', input: 'heavy', text: 'Charged overhead baton: up to 2.3x knockback.' },
+        { cat: 'melee', name: 'Resisting Arrest', input: 'grab', text: 'Grab, spin and throw (steer the throw).' },
+        { cat: 'ranged', name: 'Bean Grenade', input: 'ranged', text: 'Lobbed can; the bean puddle makes foes slip.' },
+        { cat: 'special', name: 'Officer Down', input: 'splash', text: 'Rushing tackle; air recovery once per airtime.' },
+        { cat: 'special', name: 'Riot Shield', input: 'shield', text: 'Front-only shield; perfect blocks stagger.' },
+        { cat: 'special', name: 'Indecent Exposure', input: 'passive', text: 'Badly hurt: the uniform comes off (faster, lighter).' }
+      ]
+    },
     ratings: { speed: 7, power: 8, attackSpeed: 6, defense: 8, range: 5, recovery: 7, crowdControl: 9, difficulty: 5 },
 
     appearance: {
@@ -60,16 +77,17 @@
           hit: { damage: 10.5, knockback: { base: .2, scale: .0036 }, lift: { base: .46, scale: .0028 }, stun: 26, strength: 'finisher', shake: .55, fx: 'baton_heavy', range: 2.7 } }
       ],
       override: {
-        heavy: {
-          id: 'resisting_arrest', animation: 'resisting_arrest',
-          /* the heavy IS a grab: the charge only adds a little power. A whiff costs 38 recovery frames. */
-          grabMove: U.merge(STD.grab, {
+        /* HOLD: Excessive Force — a charged overhead baton strike (stays planted: a little slower to charge, a big spike of power at MAX) */
+        heavy: { id: 'excessive_force', animation: 'baton_overhead', windup: 9, active: 5, recovery: 28, advance: { speed: .06, frames: 6 },
+          charge: { kb: [[0, 1], [.33, 1.4], [.66, 1.85], [1, 2.3]], damageBonus: .55 },
+          hit: { damage: 15, knockback: { base: .2, scale: .0038 }, lift: { base: .34, scale: .0026 }, stun: 24, strength: 'heavy', shake: .55, fx: 'baton_heavy', range: 2.7 } },
+        /* R: Resisting Arrest — the grab spins the suspect and throws them (steer the throw) */
+        grab: U.merge(STD.grab, {
             range: 2.2, vertical: 1.5, windup: 8, active: 4, missRecovery: 38, holdMax: 130, struggle: 5,
             throwWindup: 7, throwRecovery: 20, releaseLag: 16, immunity: 90, fracBonus: .35,
             spin: { rate: .34, minFrames: 16, frames: 56 },
             throw: { damage: 12, knockback: { base: .34, scale: .0049 }, lift: { base: .22, scale: .0022 }, stun: 28, strength: 'throw', shake: .55, fx: 'baton_heavy' }
-          })
-        },
+          }),
         run: { id: 'run_attack', animation: 'baton_charge', windup: 5, active: 6, recovery: 22, advance: { speed: .28, frames: 11 }, hit: { damage: 8.5, fx: 'baton_heavy' } },
         air: { id: 'air_attack', animation: 'baton_air', windup: 4, active: 8, recovery: 12, hit: { damage: 6.5, range: 2.5, fx: 'baton' } },
         slam: { id: 'slam', animation: 'slam', shock: { radius: 3.4, fx: 'bean', damage: 9 } }

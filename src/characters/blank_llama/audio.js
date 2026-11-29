@@ -11,7 +11,7 @@
   const now = () => (globalThis.performance ? globalThis.performance.now() : Date.now());
   const S = () => LR.settings || {};
   const volume = () => (S().volume != null ? S().volume : .6);
-  ['bpunch', 'bcalc', 'blaptop', 'bsword', 'bsheet', 'bexchange', 'bdrink', 'btablet', 'bswing', 'bupper', 'bslam', 'brip', 'bthrow', 'bvanity', 'bcharge'].forEach(id => { A.tables.QUIET[id] = true; });
+  ['bslash1', 'bslash2', 'bpunch', 'bcalc', 'blaptop', 'bsword', 'bsheet', 'bexchange', 'bdrink', 'btablet', 'bswing', 'bupper', 'bslam', 'brip', 'bthrow', 'bvanity', 'bcharge'].forEach(id => { A.tables.QUIET[id] = true; });
   const thud = (s, g, d) => { s.tone({ f0: 110, f1: 38, dur: d || .3, gain: g }); s.noise({ dur: (d || .3) * .6, gain: g * .4, f0: 1800, f1: 180, q: .6, type: 'lowpass' }); };
   const click = (s, g, delay) => s.noise({ dur: .02, gain: g, f0: 4800, f1: 3200, q: 3, type: 'bandpass', delay: delay || 0 });
   const ding = (s, g) => { s.tone({ f0: 1175, f1: 1175, dur: .25, gain: g, type: 'sine' }); s.tone({ f0: 1568, f1: 1568, dur: .3, gain: g * .7, type: 'sine', delay: .09 }); };
@@ -25,6 +25,7 @@
   /* ---- combat impacts ---- */
   A.onEvent('hit', (ev, s) => {
     switch (ev.fx) {
+      case 'blank_slash': click(s, .06); break;                                                                                                 // the rune scimitar layer comes from the shared 'rune' signature
       case 'blank_1': s.noise({ dur: .05, gain: .08, f0: 1500, f1: 700, q: .7 }); s.tone({ f0: 250, f1: 140, dur: .06, gain: .08 }); break;
       case 'blank_2': click(s, .1); s.tone({ f0: 300, f1: 180, dur: .08, gain: .12, type: 'triangle' }); break;
       case 'blank_3': thud(s, .26, .25); s.noise({ dur: .08, gain: .08, f0: 2800, f1: 900, q: .7 }); break;

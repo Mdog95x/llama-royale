@@ -13,12 +13,16 @@
   const pr = (id, mk) => R.props.register(id, mk);
   pr('blank_laptop', () => { const g = new THREE.Group(), l = K.laptop(1); l.scale.setScalar(1.15); g.add(l); g.position.set(0, .8, .35); g.userData.laptop = l; return g; });
   pr('blank_sword', () => { const g = new THREE.Group(), s = K.sword(1); s.rotation.x = 1.5; g.add(s); g.position.set(0, .9, .3); return g; });
+  pr('blank_scim', () => { const g = new THREE.Group(), s = K.scimitar(1); s.rotation.x = 1.5; g.add(s); g.position.set(0, .9, .3); return g; });
   pr('blank_bottle_held', () => { const g = new THREE.Group(), b = K.bottle(false, 1.5); g.add(b); g.position.set(.1, .95, .35); return g; });
   pr('blank_calc', () => { const g = new THREE.Group(), c = K.calculator(.9); c.rotation.x = .3; g.add(c); g.position.set(0, .95, .38); return g; });
   pr('blank_tablet', () => { const g = new THREE.Group(), c = K.tablet(); c.rotation.x = .2; g.add(c); g.position.set(0, .95, .38); return g; });
   pr('blank_shelfhold', () => { const g = new THREE.Group(), s = K.shelf(false); s.scale.set(1.5, 1.5, 1.5); s.rotation.set(0, 1.57, 0); g.add(s); g.position.set(.1, 1.0, .45); return g; });
 
   /* ---------------------------------------------------------------- attack poses (precise: no extra commitment frames) */
+  /* Rune Scimitar: two quick slashes, outward then back across (light, fast, a small step in) */
+  A.bslash1 = function (P, ph, p) { P.rate = 1; P.prop = 'blank_scim'; P.legA = .38; P.legB = -.32; P.lR = .4; if (ph === 'w') { P.rR = lerp(.6, 2.6, ease(p)); P.rS = lerp(0, -.9, ease(p)); P.twist = .35 * p; } else if (ph === 'a') { P.rR = lerp(2.6, 1.2, out(p)); P.rS = lerp(-.9, .9, out(p)); P.twist = lerp(.35, -.4, out(p)); P.lean = .12; } else { P.rR = lerp(1.2, .5, ease(p)); P.rS = lerp(.9, 0, ease(p)); P.twist = -.4 * (1 - p); } };
+  A.bslash2 = function (P, ph, p) { P.rate = 1; P.prop = 'blank_scim'; P.legA = .42; P.legB = -.38; P.lR = .4; if (ph === 'w') { P.rR = lerp(.8, 1.6, ease(p)); P.rS = lerp(.9, 1.1, ease(p)); P.twist = -.4 * p; } else if (ph === 'a') { P.rR = lerp(1.6, 1.3, out(p)); P.rS = lerp(1.1, -1.0, out(p)); P.twist = lerp(-.4, .45, out(p)); P.lean = .14; } else { P.rR = lerp(1.3, .5, ease(p)); P.rS = lerp(-1.0, 0, ease(p)); P.twist = .45 * (1 - p); } };
   A.bpunch = function (P, ph, p) { P.rate = .95; P.legA = .35; P.legB = -.3; if (ph === 'w') { P.rR = lerp(.4, -.3, ease(p)); P.lean = .06; } else if (ph === 'a') { P.rR = lerp(-.3, 2.5, out(p)); P.lean = .14; P.twist = -.2; } else { P.rR = lerp(2.5, .4, ease(p)); } P.lR = .5; };
   A.bcalc = function (P, ph, p) { P.rate = .9; P.prop = 'blank_calc'; P.legA = .4; P.legB = -.35; P.lR = .5; if (ph === 'w') { P.rR = lerp(.6, 2.9, ease(p)); P.lean = -.1; } else if (ph === 'a') { P.rR = lerp(2.9, .6, out(p)); P.lean = .2; P.twist = .25; } else { P.rR = lerp(.6, .5, p); } };
   A.blaptop = function (P, ph, p) { P.rate = .9; P.prop = 'blank_laptop'; P.legA = .5; P.legB = -.4; P.lR = 1.2; P.lS = -.2; if (ph === 'w') { P.rR = lerp(.8, 3.0, ease(p)); P.lean = -.2 * p; P.hip = -.1 * p; } else if (ph === 'a') { P.rR = lerp(3.0, -.4, out(p)); P.lean = lerp(-.2, .35, out(p)); P.twist = lerp(.3, -.4, out(p)); } else { P.rR = lerp(-.4, .6, ease(p)); P.lean = lerp(.35, .1, p); } };

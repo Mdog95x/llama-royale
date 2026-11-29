@@ -33,6 +33,10 @@ New combat controls (Nov 29, 2026):
 - **Up heavy / down heavy**: while charging, tap JUMP (up launcher) or SLAM (low sweep). Tap again to go back to forward.
 - **Aerial heavy (spike)**: in the air, hold SHIELD and press ATTACK.
 - **Tech**: press SHIELD just before landing from a launch to recover instantly.
+- **Character select / Roster**: every llama now shows a full moveset sheet (weapon, strengths, weaknesses, ratings, every move with YOUR key bindings).
+- **Clear Llama – Tick Manipulation**: press the next combo hit right as it can chain (don't mash). A perfect tick is faster and stacks Calculated Risk.
+- **Green Llama – Momentum Strike**: attacks started at a sprint hit much harder.
+- **Black Llama – Meltdown**: landed sword hits build HEAT (meter on the HUD); hot = stronger strikes.
 - **F9**: show hitboxes (green = hurtbox, red = active attack, yellow = sweet spot). Settings -> Gameplay also has *Impact effects* intensity.
 
 ## Reporting
@@ -41,6 +45,7 @@ The most useful reports say **which characters were in the match, exactly when i
 A screenshot or short screen recording helps a lot.
 
 ### Known open issues (please add details if you hit them)
+- New roster overhaul (Nov 29): every llama's moves were reworked. Tell us which characters feel too strong, too weak, or not like themselves.
 - New combat feel (hitstop, knockback, charged heavies, finishing-blow flash, new hit sounds): tell us if anything feels too strong, too weak, too frequent or too loud.
 - Orange Llama's camera may not refocus after his ultimate.
 - New: barn, shed, tractor, hay bales, crates, barrels and fences are now solid. Tell us if you ever get stuck on or inside something.

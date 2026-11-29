@@ -42,10 +42,10 @@ t('Adrenaline levels match the brief: 0 / 25 / 50 / 75; +0/5/10/15% aerial damag
   const L = P.levels; eq(L.map(l => l.at).join(), '0,25,50,75'); eq(L.map(l => l.name).join(), 'Chilling,Getting Sendy,Full Send,Certified Daredevil');
   eq(L.map(l => l.air).join(), '0,0.05,0.1,0.15'); eq(L.map(l => l.speed).join(), '0,0,0.05,0.1'); ok(L[1].accel > 0, 'better air acceleration from 25'); ok(L[2].boomKb > 0 && L[3].boomKb > L[2].boomKb, 'stronger explosive knockback'); eq(P.adr.empowerAt, 75); eq(A.hudMeter.empowerAt, 75); eq(P.adr.max, 100);
 });
-t('mobility: ground speed ~100-106% of the roster average, below Green and Black; the best jump and air control; weight and defence are low', () => {
+t('mobility: ground speed ~105-115% of the roster average (roster overhaul: speed 9), below Green; the best jump and air control; weight and defence are low', () => {
   const ids = ['neon_llama', 'black_llama', 'blue_llama', 'orange_llama', 'gold_llama', 'red_llama', 'green_llama', 'white_llama'], sp = ids.map(id => topSpeed(id)), avg = sp.reduce((s, x) => s + x, 0) / sp.length, as = topSpeed('aqua_llama');
-  ok(as >= avg * 1.0 && as <= avg * 1.06, 'about 100-106% of the average: ' + (as / avg).toFixed(3) + ' (' + as.toFixed(2) + ' vs ' + avg.toFixed(2) + ')');
-  ok(as < topSpeed('green_llama') && as < topSpeed('black_llama'), 'Green and Black stay faster on the ground');
+  ok(as >= avg * 1.05 && as <= avg * 1.15, 'about 105-115% of the average: ' + (as / avg).toFixed(3) + ' (' + as.toFixed(2) + ' vs ' + avg.toFixed(2) + ')');
+  ok(as < topSpeed('green_llama'), 'Green stays faster on the ground');
   for (const id of ids) { const d = LR.characters.get(id); ok(A.stats.accel.air > d.stats.accel.air, 'best air control vs ' + id); ok(A.stats.jumpVelocity >= d.stats.jumpVelocity, 'highest jump vs ' + id); }
   ok(A.stats.weight < N.stats.weight && A.stats.knockbackResistance < 0, 'light and fragile'); ok(A.shield.max <= N.shield.max, 'no sturdier shield');
 });
@@ -296,7 +296,7 @@ t('fuzz: random intents across Aqua matches (every slot) never throw an illegal 
       sim.step(m, it); m.events.length = Math.min(m.events.length, 2000); m.fighters.forEach(f => ok(isFinite(f.x) && isFinite(f.y) && isFinite(f.z) && isFinite(f.dmg), 'finite')); } }
 });
 t('regression: no other character’s mobility changed, and Aqua’s engine hooks are inert for everyone else', () => {
-  const base = { neon_llama: 12.6, black_llama: 14.49, blue_llama: 13.48, orange_llama: 12.6, gold_llama: 12.6, red_llama: 13.23, green_llama: 14.74, white_llama: 12.98 };
+  const base = (R => { const o = {}; for (const k of ['neon_llama', 'black_llama', 'blue_llama', 'orange_llama', 'gold_llama', 'red_llama', 'green_llama', 'white_llama']) o[k] = R[k]; return o; })(require('./roster_speeds.js'));
   for (const id in base) ok(Math.abs(topSpeed(id) - base[id]) < .02, id + ' top speed ' + topSpeed(id).toFixed(2));
   for (const id in base) { const d = LR.characters.get(id); ok(!d.dynamite && !(d.passive && d.passive.ability === 'professional_daredevil'), id + ' untouched'); const m = fresh(LR, [{ character: id, controller: 'human' }, { character: 'training_dummy', controller: 'bot' }], 5); run(m, 3); ok(!m.fighters[0].mod.airAccel, id + ' no airAccel'); }
 });

@@ -121,6 +121,10 @@
             fx.ring('ground', ev.x, ev.y + .06, ev.z, 0xe8dfc8, .4, 1.8 + sp * 3, .35, .55); if (ev.type === 'spike_bounce') fx.ring('sphere', ev.x, ev.y + .5, ev.z, 0xffffff, .2, 1.4, .18, .6);
             break;
           }
+          case 'momentum_strike': fx.ring('ground', ev.x, ev.y - .9, ev.z, 0x7dff6a, .3, 1.6, .25, .6); fx.burst(ev.x, ev.y, ev.z, 8, { color: [0x7dff6a, 0xffffff], speed: 3, size: .08, life: .3, grav: 0 }); break;
+          case 'tick_perfect': fx.ring('sphere', ev.x, ev.y, ev.z, ev.n >= 3 ? 0xffd84a : 0x9fe0ff, .2, .8 + ev.n * .25, .25, .8); break;
+          case 'streak_spend': fx.ring('ground', ev.x, ev.y - .9, ev.z, 0x39ff14, .4, 3, .35, .8); fx.burst(ev.x, ev.y + .4, ev.z, 16, { color: [0x39ff14, 0xffffff], speed: 4, up: 2, size: .1, life: .4, grav: 2 }); break;
+          case 'tangle': fx.burst(ev.x, ev.y, ev.z, 10, { color: [0xd94a8c, 0xf2c14e], speed: 1.6, size: .07, life: .5, grav: 1 }); fx.ring('sphere', ev.x, ev.y, ev.z, 0xd94a8c, .5, .9, .4, .5); break;
           case 'tech': fx.ring('ground', ev.x, ev.y + .06, ev.z, 0x9fe0ff, .3, 2.2, .3, .8); fx.burst(ev.x, ev.y + .5, ev.z, 12, { color: [0x9fe0ff, 0xffffff], speed: 3, size: .09, life: .35, grav: 0 }); break;
           case 'wall_impact': {
             const sp = ev.speed || .3; fx.burst(ev.x, ev.y, ev.z, Math.round(12 + sp * 30), { color: [0xcfc4a8, 0x8a6a4a, 0xffffff], speed: 4 + sp * 6, size: .14, life: .55, grav: 6 });

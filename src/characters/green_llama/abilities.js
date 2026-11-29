@@ -53,7 +53,7 @@
       if (lvl !== p.lvl) { sim.emit(m, { type: 'rage_level', id: f.id, level: lvl, name: c.levels[lvl].name, up: lvl > p.lvl, x: f.x, y: f.y, z: f.z }); p.lvl = lvl; }
       p.shake = 0;                                              // kept for save/replay compatibility: Green Llama no longer trembles
       const L = c.levels[lvl];
-      f.mod.dmg = L.dmg; f.mod.atk = L.atk; f.mod.speed = Math.min(R.speedCap, L.speed + (p.momT > 0 ? R.momentum.speed : 0));
+      f.mod.dmg = L.dmg; f.mod.atk = L.atk; { const fuel = p.drinkT > 0 ? (defOf(f).special.fuelSpeed || 0) : 0; f.mod.speed = Math.min(R.speedCap + fuel, L.speed + (p.momT > 0 ? R.momentum.speed : 0) + fuel); }   // Liquid Fuel: a beer is also a brief speed boost
       f.mod.res = L.res + (p.drinkT > 0 ? B.res : 0);
       /* Gas Counter window bookkeeping: a window that expires unused is a small disappointing fart */
       if (p.counterT > 0) { p.counterT--; if (p.counterT === 0 && f.state === 'attack' && f.act && f.act.move.id === 'gas_counter') sim.emit(m, { type: 'counter_fizzle', id: f.id, x: f.x, y: f.y, z: f.z }); }

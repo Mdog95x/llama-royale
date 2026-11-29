@@ -37,6 +37,22 @@
       'Tap shield: Don’t Touch Me. Hit in the window and he grabs and throws you; otherwise he looks at his hands and shrugs.',
       'F The Triple IPA Meltdown: chug, crush, smash. Furniture rains in; smash it with heavy attacks. Then the Hand of Filth: watch the warning ring and run.'
     ],
+    combat: { sound: 'smash', charge: { max: LR.ms(1800), kb: [[0, 1], [.33, 1.45], [.66, 1.95], [1, 2.5]], damageBonus: .6 } },   // Triple IPA Rage: a longer charge, a huge ceiling
+    profile: {
+      weapon: 'Glass tables + Poopy Fingers',
+      strengths: ['Some of the highest raw melee damage', 'Heavy and hard to launch', 'Disgusted weakens opponents'],
+      weaknesses: ['Slow', 'Long recovery on whiffs', 'Limited ranged game'],
+      stats: { melee: 10, ranged: 4, speed: 4, knockback: 10, durability: 8 },
+      moves: [
+        { cat: 'melee', name: 'Poopy Fingers', input: 'attack', text: 'Poke, slap, two-handed shove launcher. Hits can leave foes Disgusted (weaker attacks).' },
+        { cat: 'charged', name: 'Table Breaker (Triple IPA Rage)', input: 'heavy', text: 'Charged two-fisted glass-table smash: a 1.8 s charge, up to 2.5x knockback.' },
+        { cat: 'ranged', name: 'IPA Toss', input: 'special', text: 'Triple IPA: chug for Rage and toughness, then throw the heavy can.' },
+        { cat: 'ranged', name: 'Furniture Throw', input: 'special2', text: 'A random piece of furniture, thrown.' },
+        { cat: 'ranged', name: 'Poopy Finger Flick', input: 'ranged', text: 'Short-range glop that Disgusts.' },
+        { cat: 'special', name: 'Table Tackle', input: 'splash', text: 'Charges behind a table; air recovery.' },
+        { cat: 'special', name: 'Don\u2019t Touch Me', input: 'shield', text: 'Tap shield: a counter-grab.' }
+      ]
+    },
     ratings: { speed: 7, power: 9, attackSpeed: 6, defense: 9, range: 6, recovery: 7, crowdControl: 9, unpredictability: 8, difficulty: 5 },
     abilityText: [
       { name: 'Poopy Fingers (click)', text: 'A three-hit combo: a disgusting finger poke, an open-handed slap, then a powerful two-handed shove that launches. Hits leave cartoon brown puffs and the occasional fly. Also running and airborne attacks.' },
@@ -57,7 +73,7 @@
     },
 
     stats: {
-      speed: +(NEON.stats.speed * 1.03).toFixed(4),
+      speed: +(NEON.stats.speed * .94).toFixed(4),                                          // roster overhaul: slow and reckless
       accel: { ground: .075, decel: .09, sprint: .04, air: .026, airDecel: .005 },            // responsive, with good air control
       jumpVelocity: .26, doubleJumpVelocity: .26,
       weight: +(NEON.stats.weight * 1.22).toFixed(3),

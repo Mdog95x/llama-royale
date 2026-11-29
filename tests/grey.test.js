@@ -36,9 +36,9 @@ t('definition: ids, slots, ratings, form, hudMeter, description, no forbidden ga
   ok(!/fart|flatul|vomit/.test(src.replace(/no flatulence[^\n]*|flatulence is[^\n]*|corn-vomiting[^\n]*/g, '')), 'no flatulence / vomit');
   ok(LR.matchSetup.playable.indexOf('grey_llama') >= 0, 'selectable');
 });
-t('ground speed is the roster average (Neon x1.05); every other character’s top speed is unchanged', () => {
-  ok(Math.abs(topSpeed('grey_llama') - 13.23) < .05, 'grey ' + topSpeed('grey_llama').toFixed(2));
-  const base = { neon_llama: 12.6, black_llama: 14.49, blue_llama: 13.48, orange_llama: 12.6, gold_llama: 12.6, red_llama: 13.23, green_llama: 14.74, white_llama: 12.98, aqua_llama: 13.73, ice_llama: 13.1 };
+t('ground speed is below the roster average (Neon x0.95, roster overhaul); every other character’s top speed is unchanged', () => {
+  ok(Math.abs(topSpeed('grey_llama') - require('./roster_speeds.js').grey_llama) < .05, 'grey ' + topSpeed('grey_llama').toFixed(2));
+  const base = (R => { const o = {}; for (const k of ['neon_llama', 'black_llama', 'blue_llama', 'orange_llama', 'gold_llama', 'red_llama', 'green_llama', 'white_llama', 'aqua_llama', 'ice_llama']) o[k] = R[k]; return o; })(require('./roster_speeds.js'));
   for (const id in base) ok(Math.abs(topSpeed(id) - base[id]) < .04, id + ' ' + topSpeed(id).toFixed(2));
 });
 
@@ -142,7 +142,7 @@ t('the transformed state: full control, +35% attack, +20% speed, higher jump, la
   u.tick(); ok(Math.abs(a.mod.dmg - .35) < 1e-9, 'atk'); ok(d.stats.speed > G.stats.speed * 1.19, 'speed'); ok(d.stats.jumpVelocity > G.stats.jumpVelocity * 1.2, 'jump'); ok(d.stats.weight > G.stats.weight, 'heavier'); eq(a.p.irr, 100);
   a.inv = 0; const dm = a.dmg; hitOn(u.m, u.b, a, { damage: 10 }); ok(a.dmg > dm, 'not invulnerable'); ok(a.mod.res === 0 || a.mod.res >= 0, ''); ok(a.p.xfPct > 80 && a.p.xfPct <= 100, 'duration indicator ' + a.p.xfPct);
   const sp = (() => { const m = fresh(LR, [{ character: 'grey_llama', controller: 'human' }, { character: 'training_dummy', controller: 'bot' }], 5); const f = m.fighters[0]; f.form = 'rage'; f.ultActive = true; f.ult = 99999; f.x = -12; f.inv = 0; m.fighters[1].x = 60; let v = 0; for (let i = 0; i < 90; i++) { sim.step(m, { 0: { mx: 1, sprint: true } }); v = Math.max(v, Math.hypot(f.vx, f.vz) * 60); } return v; })();
-  ok(sp > 13.23 * 1.15, 'transformed top speed ' + sp.toFixed(1));
+  ok(sp > require('./roster_speeds.js').grey_llama * 1.15, 'transformed top speed ' + sp.toFixed(1));
   const fl = u.m.events.length; u.a.x = -3; u.b.x = -1; u.b.inv = 0; u.b.dmg = 0; u.a.inv = 0; sim.enter(u.m, u.a, 'neutral', null, true); step(u.m, { attackPress: true, attackDown: true }); run(u.m, 40); ok(u.b.dmg > 0, 'rage combo hits');
 });
 t('the form hitbox: a bigger body is easier to reach; he is kept inside the rim and never inside a platform slab (even when he transforms at the edge)', () => {

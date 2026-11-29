@@ -31,7 +31,7 @@ t('registered with the spec text, ratings, slots', () => {
   eq(N.splash.ability, 'power_chord'); eq(N.ranged.ability, 'lettuce_wedge'); eq(N.special.ability, 'croc_toss'); eq(N.special2.ability, 'guitar_boost'); eq(N.ultimate.ability, 'pt_cruiser_swarm');
   eq(N.moves.combo.map(c => c.id).join(), 'jab,hook,finisher');
 });
-t('speed and weight unchanged, 8% knockback resistance', () => { eq(N.stats.speed, .14); eq(N.stats.weight, 1.03); eq(N.stats.knockbackResistance, .08); });
+t('speed and weight unchanged (roster reference), 14% knockback resistance (Built Different, roster overhaul)', () => { eq(N.stats.speed, .14); eq(N.stats.weight, 1.03); eq(N.stats.knockbackResistance, .14); });
 t('mandatory ultimate line is exact and uncensored', () => {
   const g = ultRun(); g.tick({ ultimate: true }); let n = 0; while (g.m.cutscene && n++ < 400) g.tick();
   const l = ev(g.log, 'ult_line'); eq(l.length, 1); eq(l[0].text, 'Fuck Crocs, Fuck Lettuce, P.T. Cruisers attack!'); eq(l[0].id, 'neon_ult');

@@ -34,6 +34,22 @@
       'E Tactical Retreat: a slide that also recovers you in the air (once per airtime).',
       'F The Great Sandstorm: he says one line. Then everybody learns to fear the storm.'
     ],
+    combat: { sound: 'gun', charge: false },                 // no charged melee: his depth is positioning, bursts, reloads and disruption
+    profile: {
+      weapon: 'Arcade AK + pocket sand + vape',
+      strengths: ['Strongest ranged pressure in the game', 'Disruption (Pocket Sand, the queue, smoke)', 'Fires while strafing'],
+      weaknesses: ['Weak melee', 'Must manage ammo and reloads', 'No charged attacks'],
+      stats: { melee: 4, ranged: 10, speed: 6, knockback: 6, durability: 5 },
+      moves: [
+        { cat: 'ranged', name: 'Desert Barrage', input: 'attack', text: 'Aimable AK bursts with limited ammo and reloads; usable in the air.' },
+        { cat: 'melee', name: 'Stock Market Crash', input: 'heavy', text: 'Quick rifle-butt swing at close range (no charge).' },
+        { cat: 'ranged', name: 'Cloud Chaser', input: 'ranged', text: 'Vape cloud that hides fighters from distant targeting.' },
+        { cat: 'special', name: 'Back of the Line', input: 'special', text: 'A queue of NPCs that blocks and slows foes (Gold walks through).' },
+        { cat: 'special', name: 'Tactical Retreat', input: 'splash', text: 'Fast escape slide; air recovery.' },
+        { cat: 'special', name: 'Pocket Sand', input: 'shield', text: 'Tap shield: sand interrupts a mistimed attacker.' },
+        { cat: 'special', name: 'Professional Line Waiter', input: 'passive', text: 'The Queue Meter fills while he waits.' }
+      ]
+    },
     ratings: { speed: 7, power: 7, attackSpeed: 8, defense: 6, range: 9, recovery: 7, crowdControl: 9, difficulty: 6 },
     abilityText: [
       { name: 'Golden Burst (click)', text: 'Short AK bursts, aimable, usable in the air. Limited ammo, periodic reloads.' },
@@ -75,8 +91,8 @@
       override: {
         combo: [{ id: 'golden_burst', animation: 'burst', windup: 4, active: 8, recovery: 10, chainFrom: 999, moveMult: .5, advance: null, hit: null, fire: FIRE }],
         heavy: {
-          id: 'stock_market_crash', animation: 'stock', windup: 16, active: 4, recovery: 22, missRecovery: 26, advance: { speed: .08, frames: 6 },
-          hit: { damage: 14.5, knockback: { base: .3, scale: .0052 }, lift: { base: .26, scale: .0026 }, stun: 28, strength: 'heavy', shake: .8, fx: 'stock', range: 2.9 }
+          id: 'stock_market_crash', animation: 'stock', windup: 11, active: 4, recovery: 22, missRecovery: 24, advance: { speed: .08, frames: 6 },
+          hit: { damage: 12, knockback: { base: .3, scale: .0052 }, lift: { base: .26, scale: .0026 }, stun: 28, strength: 'heavy', shake: .8, fx: 'stock', range: 2.9 }
         },
         run: { id: 'run_burst', animation: 'burst_run', windup: 4, active: 8, recovery: 12, cooldown: 50, advance: { speed: .12, frames: 12 }, hit: null, fire: FIRE },
         air: { id: 'air_burst', animation: 'burst_air', windup: 4, active: 8, recovery: 12, cooldown: 26, landingLag: 10, advance: null, hit: null, fire: FIRE }
@@ -124,7 +140,7 @@
       ammo: { mag: 30, reloadFrames: 52, lowFrac: .34, idleReload: 100 },
       burst: {
         speed: .55, life: 27, radius: .9, spread: .05, assistRange: 13, assistCone: .3, pitch: .3,
-        hit: { damage: 1.7, knockback: { base: .025, scale: .0003 }, lift: { base: .02, scale: 0 }, stun: 5, stunCap: 7, meterGain: 0, strength: 'projectile',
+        hit: { damage: 2.0, knockback: { base: .035, scale: .0006 }, lift: { base: .02, scale: 0 }, stun: 5, stunCap: 7, meterGain: 0, strength: 'projectile',
           shield: { damage: 1.6, push: .02, breakStun: 70, meterGain: 0 }, shake: { amount: .04, scope: 'involved', onShield: false } }
       },
       gesture: { after: [300, 560], frames: [90, 140], weights: { vape: .34, phone: .26, watch: .2, stare: .2 }, irritatedAt: 110 },

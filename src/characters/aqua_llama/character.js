@@ -37,6 +37,22 @@
       'E Full Send: toss dynamite down and ride the blast. Aim it; the best recovery in the game, once per airtime. Tap shield: Tire Bounce. Hit in the window and the tire bounces him away and everyone nearby backward.',
       'F Highway to Hell: you steer an aqua stunt car for about 9 seconds: jump (tap jump twice for a barrel roll), click to throw dynamite. Then the car is launched at a marked spot: leave it before it lands.'
     ],
+    combat: { sound: 'explosive' },
+    profile: {
+      weapon: 'Dynamite, tires and a lot of nerve',
+      strengths: ['Best aerial movement in the game', 'Explosives with real physics (bounces, fuses)', 'Huge recovery (Full Send)'],
+      weaknesses: ['Light and fragile', 'Explosives are telegraphed', 'Modest grounded melee'],
+      stats: { melee: 6, ranged: 9, speed: 9, knockback: 8, durability: 5 },
+      moves: [
+        { cat: 'melee', name: 'Backflip Kick (Stunt Combo)', input: 'attack', text: 'Punch, spin kick, backflip kick, heel strike: carries into the air.' },
+        { cat: 'ranged', name: 'Dynamite Toss', input: 'heavy', text: 'Hold: a bouncing stick of dynamite on a visible fuse.' },
+        { cat: 'ranged', name: 'Tire Shop Special', input: 'ranged', text: 'A rolling tire that speeds up and bounces.' },
+        { cat: 'special', name: 'Reckless Launch (Full Send)', input: 'splash', text: 'Rides an explosion: aerial attack and huge recovery.' },
+        { cat: 'special', name: 'Beer Rejection (Light Weight)', input: 'special', text: 'Swigs, retches, hops back and shoves foes away.' },
+        { cat: 'special', name: 'Smoke Break', input: 'special2', text: 'Small smoke screen and a hop back.' },
+        { cat: 'special', name: 'Tire Bounce', input: 'shield', text: 'Tap shield: a tire absorbs a hit and bounces him away.' }
+      ]
+    },
     ratings: { speed: 8, aerial: 10, power: 8, attackSpeed: 8, defense: 4, range: 8, recovery: 10, crowdControl: 8, unpredictability: 10, difficulty: 8 },
     abilityText: [
       { name: 'Stunt Combo (click)', text: 'A four-hit acrobatic combination: a quick punch, a spinning kick, a backflip kick and a powerful heel strike with big knockback. The last hits carry him into the air, so grounded combos flow into aerial ones. Directional, running and airborne attacks too.' },
@@ -57,7 +73,7 @@
     },
 
     stats: {
-      speed: +(NEON.stats.speed * 1.09).toFixed(4),
+      speed: +(NEON.stats.speed * 1.13).toFixed(4),                                         // roster overhaul: speed 9
       accel: { ground: .074, decel: .09, sprint: .038, air: .056, airDecel: .014 },            // the best air control: quick direction changes in midair
       jumpVelocity: .315, doubleJumpVelocity: .315, gravityScale: .96,
       weight: +(NEON.stats.weight * .88).toFixed(3),

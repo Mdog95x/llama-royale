@@ -99,3 +99,12 @@ Tested for the first time in a REAL browser (the owner's desktop app browser pan
 - Balance notes: Gold Llama's headless win rate dropped (3/16, was 8/16); Blue's low win rate is pre-existing. Needs a human balance pass.
 - NOT verified: how the effects look and sound, how charging feels.
 
+## Roster moveset overhaul (Nov 29, 2026)
+- Shared, data-driven per-character mechanics in `src/sim/identity.js`, configured by `def.combat` (sound, charge, momentum, heat, streak, tick); each character also has `def.profile` (weapon, strengths, weaknesses, 5 ratings, moves) which drives the select / roster moveset sheet. `hit.slow` = brief tangle/slow on a melee hit.
+- Per character (new unless noted): Blue Excessive Force charged baton, grab moved to R, slower/heavier. Black Critical Mass, Fallout Wave (Q), Reactor Vent (G, recovery), Meltdown heat, lighter. Orange slower, heaviest, stronger Last Call curve. Gold heavy no longer charges, weaker melee, stronger bullets. Red Turnip Tangle (V), Yarn Whip (run), up/down charged heavies. Green Withdrawal Rage (V), Momentum Strike, no charging. White longer, stronger Table Breaker charge. Aqua faster. Ice Reflex Test (up heavy), injection slow. Grey Five Alarm Smash curve. Neon Final Riff tip sweet spot, Momentum-empowered heavy, more resistance. Clear Rune Scimitar (2 new slashes), Critical Calculation tip sweet spot, Tick Manipulation + Calculated Risk. Fall camera shots (Surveillance Network), Cabin Security (NO TRESPASSING sign: shove + 30% less damage inside).
+- Character impact sound signatures (`LR.audio.signatures`), new mechanic sounds/visuals (momentum, ticks, streak, tangle, camera shot, cabin security).
+- AI: melee specials are used automatically when in reach; Black's Reactor Vent is his recovery.
+- Balance notes (headless bot tournaments, noisy): Black became strong once bots used his vent recovery, so the vent's lift was reduced (h .3, v .24) and Fallout Wave toned to 7.5 dmg / 130 cd. Gold's bot still rarely wins (damage now above the pre-overhaul level). Blue remains the weakest bot (pre-existing).
+- Unchanged by design: all ultimates (Neon's already has 24 cruisers, zoom, squeals, horns, siren, final chord).
+- NOT verified: feel, look and sound of every new move; the select-screen sheet layout on small screens.
+

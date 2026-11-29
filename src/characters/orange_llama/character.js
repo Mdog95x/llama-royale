@@ -9,7 +9,7 @@
 (function () {
   const LR = globalThis.LR, ms = LR.ms, U = LR.util;
   const NEON = LR.characters.get('neon_llama');
-  const rel = { speed: 1.0, weight: 1.12, reach: 1.0, shield: 1.0 };
+  const rel = { speed: .9, weight: 1.2, reach: 1.0, shield: 1.0 };            // roster overhaul: slow, the most durable fighter in the game
   const ORANGE = 0xff8a1f;
   const STD = LR.moveset.standard({ damage: 7 });
 
@@ -34,6 +34,22 @@
       'E Drunken Stumble: a shoulder tackle that is also your recovery in the air (once per airtime).',
       'F Into the Dannyverse: 8-12 Orange Llamas storm the arena. You stay in control the whole time.'
     ],
+    combat: { sound: 'fist', charge: { kb: [[0, 1], [.33, 1.45], [.66, 1.9], [1, 2.4]] } },
+    profile: {
+      weapon: 'Bare knuckles (and a beer mug)',
+      strengths: ['Exceptional melee damage', 'The hardest fighter to launch', 'Liquid Courage absorbs a hit and powers up the next'],
+      weaknesses: ['Slow', 'Poor ranged game', 'Wide open after a missed Last Call'],
+      stats: { melee: 10, ranged: 4, speed: 3, knockback: 10, durability: 10 },
+      moves: [
+        { cat: 'melee', name: 'Barroom Brawler', input: 'attack', text: 'Left hook, heavy right, spinning backhand launcher.' },
+        { cat: 'charged', name: 'Last Call', input: 'heavy', text: 'Charged beer-mug haymaker: up to 2.4x knockback.' },
+        { cat: 'ranged', name: 'Beer Barrage', input: 'ranged', text: 'Five cans that bounce across the arena and burst into foam.' },
+        { cat: 'special', name: 'Drunken Stumble', input: 'splash', text: 'Lurching, steerable shoulder charge; also a recovery.' },
+        { cat: 'special', name: 'Crack a Cold One', input: 'special', text: '+25% Buzz, armoured against light hits.' },
+        { cat: 'special', name: 'Liquid Courage', input: 'shield', text: 'Absorb a hit; your next strike hits 35% harder.' },
+        { cat: 'special', name: 'The Chuckle', input: 'passive', text: 'Buzz builds with combos and makes him wilder.' }
+      ]
+    },
     ratings: { speed: 7, power: 8, attackSpeed: 7, defense: 8, range: 7, recovery: 7, crowdControl: 9, unpredictability: 10, difficulty: 5 },
     abilityText: [
       { name: 'Barroom Brawler', text: 'Left hook, heavy right, spinning backhand launcher. Wilder with more Buzz.' },

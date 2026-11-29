@@ -109,11 +109,34 @@
     /* G: Emergency Beer. Chug (punishable), Rage -35, a brief damage + knockback buff, and the empty can is thrown. */
     special: {
       ability: 'emergency_beer', label: 'beer', cooldown: 420, animation: 'beer', windup: 30, fireAt: 27, recovery: 12, armorRank: 1, armorDmg: .75,
-      drop: 35, buffFrames: 300, res: .3, dmgTaken: .78, rateMult: .3, relaxFrames: 150,
+      drop: 35, buffFrames: 300, fuelSpeed: .1, res: .3, dmgTaken: .78, rateMult: .3, relaxFrames: 150,
       can: { speed: .56, life: 46, radius: .6, gravity: .006, vy: .02,
         hit: { damage: 2.6, knockback: { base: .06, scale: .0016 }, lift: { base: .05, scale: 0 }, stun: 11, strength: 'projectile', fx: 'can',
           shield: { damage: 3, push: .02, breakStun: 70, meterGain: 0 }, shake: { amount: .05, scope: 'involved', onShield: false } } },
       audio: { cast: 'green_beer', hit: null }
+    },
+
+    /* V: Withdrawal Rage — a frantic flurry of punches (an intentional multi-hit: 6 quick hits, the last one shoves) */
+    special2: {
+      ability: 'melee_move', label: 'withdrawal rage', cooldown: 170, event: 'withdrawal_rage', air: false,
+      move: LR.moveset.melee({ id: 'withdrawal_rage', animation: 'gm2', windup: 4, active: 26, recovery: 16, advance: { speed: .07, frames: 26 },
+        hit: { damage: 1.7, range: 2.4, facingDot: .1, close: 1, knockback: { base: .05, scale: .0012 }, lift: { base: .03, scale: 0 }, stun: 10, strength: 'light', shake: .12, fx: 'rush', multi: { every: 4, max: 6 } } })
+    },
+    combat: { sound: 'fist', charge: false, momentum: { dmg: .35, kb: .45, min: .45 } },   // no stationary charging: speed is his power (Momentum Strike)
+    profile: {
+      weapon: 'Fists (fast ones)',
+      strengths: ['The fastest fighter in the game', 'Momentum Strike: attacks at full sprint hit much harder', 'Relentless multi-hit pressure'],
+      weaknesses: ['Light: easy to launch', 'Short reach', 'Rage makes him reckless'],
+      stats: { melee: 8, ranged: 5, speed: 10, knockback: 6, durability: 4 },
+      moves: [
+        { cat: 'melee', name: 'Goy Rush', input: 'attack', text: 'Lightning-fast four-hit combo ending in a launcher.' },
+        { cat: 'melee', name: 'Withdrawal Rage', input: 'special2', text: 'A frantic six-hit flurry of punches.' },
+        { cat: 'melee', name: 'Beerless Breakdown', input: 'heavy', text: 'Hold: a two-handed rage strike with a shockwave (no charge; faster at speed).' },
+        { cat: 'special', name: 'Momentum Strike', input: 'passive', text: 'Attacks started at a sprint gain up to +35% damage and +45% knockback.' },
+        { cat: 'ranged', name: 'Beer Bullet', input: 'special', text: 'Emergency Beer: chug for Liquid Fuel (speed, toughness), then throw the can.' },
+        { cat: 'ranged', name: 'Crop Duster', input: 'ranged', text: 'A fast dash that leaves gas clouds behind.' },
+        { cat: 'special', name: 'Fart Propulsion', input: 'splash', text: 'Rocket dash; recovery once per airtime.' }
+      ]
     },
 
     /* E: Fart Propulsion. A rocket dash on the ground or in the air (aim up to recover); a blast behind him; once per airtime. */

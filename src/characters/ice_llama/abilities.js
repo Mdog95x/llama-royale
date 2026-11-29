@@ -264,6 +264,7 @@
     fire(m, f, a) {
       const c = defOf(f).special, p = f.p, dx = Math.sin(f.atkAng), dz = Math.cos(f.atkAng), x = f.x + dx * c.dist, z = f.z + dz * c.dist, emp = empowered(f);
       if (emp) spend(m, f, 'surgery');
+      if (c.selfHeal && f.dmg > 0) { const h = Math.min(f.dmg, c.selfHeal); f.dmg -= h; evAt(m, f, 'self_heal', { amount: h }); }   // Emergency Treatment
       const y = floorAt(m, x, f.y, z);
       sim.spawnEntity(m, { type: 'linear', owner: f.id, x, y, z, vx: 0, vz: 0, yaw: f.atkAng, life: c.tableLife, shape: null, bounds: { type: 'none' }, despawnOnHit: false, hit: null, visual: { id: 'ice_table', life: c.tableLife, yaw: f.atkAng } });
       sim.spawnZone(m, f.id, x, y, z, { kind: 'icelamp', radius: c.lamp.radius, noSlip: true }, c.lamp.life, c.lamp.max, { id: 'ice_lamp', radius: c.lamp.radius, life: c.lamp.life });

@@ -53,13 +53,34 @@
     archetype: 'Precision-based tactical fighter',
     color: 0xc7ccd1,                                                                      // neutral placeholder until the colour is finalised
     accent: 0xe8ecef,
-    tips: ['Landing different abilities in one combination, countering and dodging build Optimization quickly; waiting does not.', 'At Fully Optimized (75%+) his specials are empowered and spend some Optimization.',
+    /* Tick Manipulation + Calculated Risk: press the next combo hit within 5 frames of the chain opening (no mashing) for a PERFECT TICK:
+       it skips 3 windup frames and stacks Calculated Risk (+7% damage / +8% knockback per stack, max 3). A whiffed combo hit, getting hit,
+       or 2.5 s without a perfect tick drops the stacks. */
+    combat: { sound: 'rune', tick: { window: 5, skip: 3, max: 3, dmg: .07, kb: .08, keep: 150 } },
+    profile: {
+      weapon: 'Rune scimitar, fantasy greatsword, laptop + calculator',
+      strengths: ['Fastest blade combo in the roster', 'Perfect timing makes every hit faster and stronger', 'Huge sweet spot on Critical Calculation', 'Versatile ranged kit'],
+      weaknesses: ['Rewards precision: mashing gets nothing extra', 'Average weight and power without stacks', 'Failed counters leave him wide open'],
+      stats: { melee: 7, ranged: 7, speed: 7, knockback: 6, durability: 6 },
+      moves: [
+        { cat: 'melee', name: 'Rune Scimitar', input: 'attack', text: 'Two lightning-fast slashes, a calculator strike, then a laptop launcher.' },
+        { cat: 'charged', name: 'Critical Calculation', input: 'heavy', text: 'Charged fantasy greatsword: the blade TIP is a precise, much stronger sweet spot.' },
+        { cat: 'ranged', name: 'Spreadsheet Error', input: 'ranged', text: 'A row of spreadsheet cells; more cells when optimized.' },
+        { cat: 'ranged', name: 'Grand Exchange', input: 'special', text: 'Launches a fictional RPG item; the next one is always shown.' },
+        { cat: 'special', name: 'Tick Manipulation', input: 'passive', text: 'Time the next combo hit right as it opens: a PERFECT TICK skips windup.' },
+        { cat: 'special', name: 'Calculated Risk', input: 'passive', text: 'Perfect ticks stack up to +21% damage / +24% knockback; a whiff or a hit resets it.' },
+        { cat: 'special', name: 'Heineken Break', input: 'special2', text: '+Optimization and a brief power bonus, then the bottle is thrown.' },
+        { cat: 'special', name: 'Teleport Tablet', input: 'splash', text: 'Short aimable teleport; air recovery once per airtime.' },
+        { cat: 'special', name: 'Perfectly Calculated', input: 'shield', text: 'Tap shield: a counter. A wrong read shows #ERROR!' }
+      ]
+    },
+    tips: ['Rune Scimitar: press the next hit right as the previous one can chain (not before). A PERFECT TICK is faster and stacks Calculated Risk.', 'Critical Calculation: hit with the TIP of the greatsword for a much stronger sweet spot.', 'Landing different abilities in one combination, countering and dodging build Optimization quickly; waiting does not.', 'At Fully Optimized (75%+) his specials are empowered and spend some Optimization.',
       'A failed Perfectly Calculated shows #ERROR! and leaves him open: use it as a read, not a habit.', 'During The Shelving Incident the final collapse is always WARNED: get out of the marked circle.'],
     ratings: { speed: 7, power: 7, attackSpeed: 8, defense: 7, range: 8, recovery: 8, crowdControl: 8, unpredictability: 9, difficulty: 7 },
     abilityText: [
-      { name: 'Calculated Assault (click)', text: 'A quick punch, a calculator strike, then a laptop swing that launches. Floating damage numbers.' },
-      { name: 'Critical Hit (hold)', text: 'An oversized fantasy sword sweeps everyone nearby. Stronger with Optimization; readable windup.' },
-      { name: 'Spreadsheet Warfare (Q)', text: 'Opens the laptop and launches a row of spreadsheet cells. More cells and knockback when optimized.' },
+      { name: 'Rune Scimitar (click)', text: 'Two fast scimitar slashes, a calculator strike, then a laptop swing that launches. Time each press for a PERFECT TICK.' },
+      { name: 'Critical Calculation (hold)', text: 'A charged fantasy greatsword sweep. The blade TIP is a precise sweet spot. Stronger with Optimization.' },
+      { name: 'Spreadsheet Error (Q)', text: 'Opens the laptop and launches a row of spreadsheet cells. More cells and knockback when optimized.' },
       { name: 'Grand Exchange (G)', text: 'Launches a fictional RPG item. The next item is always shown: rune, sword, rod, coins, potion, lobster.' },
       { name: 'Heineken Break (V)', text: '+20% Optimization, a brief attack and knockback-resistance bonus, then the empty bottle is thrown.' },
       { name: 'Teleport Tablet (E)', text: 'A short aimable teleport (recovery, once per airtime) that leaves glowing symbols behind.' },
@@ -68,7 +89,7 @@
     ultimateText: 'The Shelving Incident: he sits at a desk with a perfect spreadsheet… and a few Heineken. The formulas break, the laptop slams shut, and a section of Red Llama’s parents’ bathroom appears. Shelves are torn off the wall, accessories fly, a vanity is thrown, and one last crooked shelf ends it all in a warned, spectacular collapse. Then he starts a new spreadsheet.',
     appearance: {
       model: 'humanoid', scale: 1.0, widthMul: 1.02,
-      hair: 0x5b4a3a, beard: false, tattoo: false, faceTexture: null, glow: null, props: ['blank_laptop', 'blank_sword', 'blank_bottle_held', 'blank_calc', 'blank_tablet', 'blank_shelfhold'],
+      hair: 0x5b4a3a, beard: false, tattoo: false, faceTexture: null, glow: null, props: ['blank_laptop', 'blank_sword', 'blank_scim', 'blank_bottle_held', 'blank_calc', 'blank_tablet', 'blank_shelfhold'],
       held: null, shieldColor: GREY
     },
     beverage: { id: 'heineken', name: 'Heineken', fictional: { id: 'green_lager', name: 'Green Lager' }, useFictional: false },    // swap in a fictional green-bottle beer for a commercial release
@@ -91,8 +112,11 @@
       damage: 5.2,
       override: {
         combo: [
-          { id: 'calc_punch', animation: 'bpunch', windup: 5, active: 2, recovery: 9, chainFrom: 7, advance: { speed: .06, frames: 3 },
-            hit: Object.assign({ damage: 3.4, range: 2.3, knockback: { base: .05, scale: .0016 }, lift: { base: .04, scale: 0 }, stun: 12, strength: 'light', shake: .1, fx: 'blank_1' }, arc) },
+          /* Rune Scimitar: two fast slashes (the quickest blade in the roster), then the original calculator strike and laptop launcher */
+          { id: 'rune_slash', animation: 'bslash1', windup: 4, active: 3, recovery: 8, chainFrom: 6, advance: { speed: .07, frames: 3 },
+            hit: Object.assign({ damage: 3.2, range: 2.7, knockback: { base: .05, scale: .0014 }, lift: { base: .04, scale: 0 }, stun: 12, strength: 'light', shake: .1, fx: 'blank_slash' }, arc) },
+          { id: 'rune_slash_2', animation: 'bslash2', windup: 4, active: 3, recovery: 9, chainFrom: 7, advance: { speed: .07, frames: 3 },
+            hit: Object.assign({ damage: 3.4, range: 2.7, knockback: { base: .06, scale: .0016 }, lift: { base: .04, scale: 0 }, stun: 12, strength: 'light', shake: .12, fx: 'blank_slash' }, arc) },
           { id: 'calculator_strike', animation: 'bcalc', windup: 8, active: 3, recovery: 12, chainFrom: 10, advance: { speed: .05, frames: 3 },
             hit: Object.assign({ damage: 5.0, range: 2.4, knockback: { base: .1, scale: .0028 }, lift: { base: .06, scale: .0006 }, stun: 16, strength: 'medium', shake: .22, fx: 'blank_2' }, arc) },
           { id: 'laptop_swing', animation: 'blaptop', windup: 11, active: 4, recovery: 23, advance: { speed: .08, frames: 5 },
@@ -100,7 +124,8 @@
         ],
         heavy: {
           id: 'critical_hit', animation: 'bsword', windup: 26, active: 6, recovery: 26, advance: null, armorRank: 0, missRecovery: 24,
-          hit: Object.assign({ damage: 11.4, range: 3.9, knockback: { base: .27, scale: .0048 }, lift: { base: .14, scale: .0016 }, stun: 26, strength: 'heavy', shake: .6, fx: 'blank_sword' }, wide)
+          /* Critical Calculation: the blade TIP is a precise sweet spot (much stronger); too close is a sour hit */
+          hit: Object.assign({ damage: 11.4, range: 3.9, knockback: { base: .27, scale: .0048 }, lift: { base: .14, scale: .0016 }, stun: 26, strength: 'heavy', shake: .6, fx: 'blank_sword', sweet: { tip: true, within: .22, dmg: 1.3, kb: 1.45 } }, wide)
         },
         run: { id: 'quick_calc', animation: 'run_attack', windup: 5, active: 6, recovery: 18, cooldown: 52, advance: { speed: .26, frames: 10 },
           hit: Object.assign({ damage: 5.4, range: 2.6, knockback: { base: .16, scale: .0034 }, lift: { base: .14, scale: .0016 }, stun: 17, strength: 'medium', shake: .28, fx: 'blank_2' }, arc) },

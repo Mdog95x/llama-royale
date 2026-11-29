@@ -62,7 +62,7 @@ t('elimination feed: kill / self / environmental / assist, newest last, capped, 
   for (let i = 0; i < 8; i++) evs([{ type: 'ko', id: 1, stocksLeft: 1, by: 0 }]); ok(h.feed.length <= C.feed.max, 'limited entries (' + h.feed.length + ')');
   m.frame += C.feed.lifeFrames + 5; H.sync(h, m); eq(h.feed.length, 0, 'entries fade after ~4 s');
 });
-t('resource meter: exists exactly for characters whose config defines hudMeter (Black and Blue have none); values, thresholds and empowered state read from config', () => {
+t('resource meter: exists exactly for characters whose config defines hudMeter (Blue has none; Black shows HEAT); values, thresholds and empowered state read from config', () => {
   for (const id of IDS) {
     const g = rig([id, 'training_dummy'], 3), def = LR.characters.get(id), p = P(g); g.calm();
     if (!def.hudMeter) { eq(p.resource, null, id + ' must not show an invented resource'); continue; }
@@ -70,7 +70,7 @@ t('resource meter: exists exactly for characters whose config defines hudMeter (
     f.p[hm.key] = 30; g.tick(); eq(Math.round(P(g).resource.value), 30); { const q = P(g).resource, v = q.value / hm.max; ok(Math.abs(q.pct - (hm.invert ? 1 - v : v)) < 1e-6, id + ' pct'); }
     if (hm.empowerAt != null) { f.p[hm.key] = hm.empowerAt; H.sync(g.h, g.m); eq(P(g).resource.empowered, true, id + ' empowered at threshold'); f.p[hm.key] = hm.empowerAt - 1; H.sync(g.h, g.m); eq(P(g).resource.empowered, false); }
   }
-  ok(!LR.characters.get('black_llama').hudMeter && !LR.characters.get('blue_llama').hudMeter, 'Black and Blue define no resource');
+  ok(LR.characters.get('black_llama').hudMeter.key === 'heat' && !LR.characters.get('blue_llama').hudMeter, 'Black shows HEAT (Meltdown); Blue defines no resource');
 });
 t('resource meter: alternate form (Grey rage / Clear drunk / Fall reich) switches label and marks transformed', () => {
   for (const [id, key] of [['grey_llama', 'rage'], ['blank_llama', 'drunk'], ['fall_llama', 'reich']]) {

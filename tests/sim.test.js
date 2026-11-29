@@ -35,9 +35,9 @@ t('timings are converted from milliseconds at 60 Hz', () => {
   eq(LR.ms(100), 6); eq(LR.ms(120), 7); eq(LR.ms(150), 9); eq(LR.ms(1200), 72); eq(LR.ms(1500), 90);
   eq(B.movement.coyote, 6); eq(B.buffer.jump, 7); eq(B.shield.perfect, 6); eq(B.charge.max, 90);
 });
-t('Neon values preserved (weight 1.03, speed .14, scale .97; resistance .08 = Built Different)', () => {
+t('Neon values preserved (weight 1.03, speed .14, scale .97; resistance .14 = Built Different, raised in the roster overhaul)', () => {
   const d = LR.characters.get('neon_llama');
-  eq(d.stats.speed, .14); eq(d.stats.weight, 1.03); eq(d.stats.knockbackResistance, .08); eq(d.appearance.scale, .97);
+  eq(d.stats.speed, .14); eq(d.stats.weight, 1.03); eq(d.stats.knockbackResistance, .14); eq(d.appearance.scale, .97);
   eq(d.body.heightIn, 67); eq(d.body.weightLb, 170); eq(d.appearance.widthMul, 1.05);
 });
 t('responsive acceleration: top speed within ~6 frames, stops exactly (no drift)', () => {

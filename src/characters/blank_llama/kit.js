@@ -73,6 +73,12 @@
       ['box', C.GOLD, .5, .07, .08, 0, .08, 0, 0, 0, 0, { metalness: .6 }], ['cyl', C.WOOD2, .045, .34, .045, 0, -.12, 0], ['sph', C.GOLD, .07, .07, .07, 0, -.32, 0], ['sph', C.RUNE, .06, .06, .05, 0, .08, .05, 0, 0, 0, EM(C.RUNE, .9)]], g);
     g.scale.setScalar(s || 1); return g;
   };
+  K.scimitar = function (s) {                                                                        // a light curved one-handed blade (original design): three angled segments, a rune-blue edge, a simple guard
+    const g = new THREE.Group(), M = { metalness: .8, roughness: .25 };
+    K.parts([['box', C.STEEL, .1, .5, .025, 0, .35, 0, 0, 0, 0, M], ['box', C.STEEL, .1, .42, .025, .05, .78, 0, 0, 0, -.22, M], ['box', C.STEEL, .085, .32, .025, .14, 1.12, 0, 0, 0, -.5, M],
+      ['box', C.WHITE, .014, 1.1, .03, -.04, .7, 0, 0, 0, -.12, EM(C.RUNE, .7)], ['box', C.GOLD, .3, .05, .06, 0, .08, 0, 0, 0, 0, { metalness: .6 }], ['cyl', C.WOOD2, .04, .26, .04, 0, -.08, 0]], g);
+    g.scale.setScalar(s || 1); return g;
+  };
   K.bottle = function (empty, s) {                                                                   // a generic green longneck (no label art in the texture; the name is only ever text)
     const g = new THREE.Group(); const glass = { roughness: .15, metalness: .1, transparent: true, opacity: .9 };
     K.parts([['cyl', C.BOTTLE, .09, .24, .09, 0, 0, 0, 0, 0, 0, glass], ['cyl', C.BOTTLE, .045, .16, .045, 0, .2, 0, 0, 0, 0, glass], ['cyl', C.GOLD, .05, .02, .05, 0, .29, 0], ['box', C.PAPER, .095, .09, .095, 0, .0, 0, 0, 0, 0], ['sph', C.RED, .035, .035, .005, 0, .0, .1]], g);

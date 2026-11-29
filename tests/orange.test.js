@@ -34,7 +34,7 @@ t('registered, valid, named "Orange Llama" (no other name anywhere but the ultim
 });
 t('ratings follow the brief; unpredictability 10; medium-heavy (weight > Neon, speed ~ Neon)', () => {
   const r = OR.ratings; eq(r.speed, 7); eq(r.power, 8); eq(r.attackSpeed, 7); eq(r.defense, 8); eq(r.range, 7); eq(r.recovery, 7); eq(r.crowdControl, 9); eq(r.unpredictability, 10); eq(r.difficulty, 5);
-  ok(OR.stats.weight > N.stats.weight * 1.05 && OR.stats.weight < N.stats.weight * 1.25); near(OR.stats.speed / N.stats.speed, 1, .02);
+  ok(OR.stats.weight > N.stats.weight * 1.15 && OR.stats.weight < N.stats.weight * 1.25, 'heaviest build'); ok(OR.stats.speed < N.stats.speed * .95, 'slow (roster overhaul)');
 });
 t('every Buzz level matches the brief and never costs more than 5% speed', () => {
   const L = OR.passive.levels; eq(L.length, 4);
@@ -56,9 +56,9 @@ function topSpeed(buzz, ch) {
   for (let i = 0; i < 90; i++) { step(m, { mx: 1, mz: 0 }); if (ch !== 'neon_llama') setBuzz(a, buzz); best = Math.max(best, Math.hypot(a.vx, a.vz)); }
   return best;
 }
-t('top speed: obliterated >= 95% of sober; vs Neon within the roster band', () => {
+t('top speed: obliterated >= 95% of sober; slower than Neon (roster overhaul)', () => {
   const sober = topSpeed(0), drunk = topSpeed(100); ok(drunk / sober >= .949 && drunk / sober <= 1.0001, 'ratio ' + (drunk / sober).toFixed(3));
-  const neon = topSpeed(0, 'neon_llama'); ok(sober / neon > .93 && sober / neon < 1.07, 'sober vs neon ' + (sober / neon).toFixed(3));
+  const neon = topSpeed(0, 'neon_llama'); ok(sober / neon > .85 && sober / neon < .95, 'sober vs neon ' + (sober / neon).toFixed(3) + ' (roster overhaul: Orange is slow)');
 });
 t('inputs are never delayed or altered by Buzz: the first frame of a stick press and a jump act identically', () => {
   const r = b => { const { m, a } = duel('training_dummy', 3); m.fighters[1].x = 40; setBuzz(a, b); a.x = -6; step(m, { mx: 1, mz: 0 }); const vx1 = a.vx; step(m, { jump: true }); return [vx1, a.vy, a.ground]; };

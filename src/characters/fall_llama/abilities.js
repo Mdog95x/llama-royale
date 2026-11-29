@@ -115,7 +115,20 @@
       }
       /* ---- cameras scan, mark and feed Authority (never faster than the per-foe detect interval) ---- */
       for (const e of cams) {
-        const r = e.zr; for (const o of foesOf(m, f)) {
+        const r = e.zr;
+        /* Surveillance Network (roster overhaul): a camera fires a small, slow, dodgeable energy shot at the nearest foe in its area every `shot.every` frames */
+        const SH = base(f).ranged.camera.shot;
+        if (SH && !e.decoy.ult && (e.camera.shotAt == null || m.frame - e.camera.shotAt >= SH.every)) {
+          let tgt = null, td = 1e9; for (const o of foesOf(m, f)) { if (!inside(e, o, r) || o.inv > 0) continue; const dd = Math.hypot(o.x - e.x, o.z - e.z); if (dd < td) { td = dd; tgt = o; } }
+          if (tgt) {
+            e.camera.shotAt = m.frame; const dx = (tgt.x - e.x) / (td || 1), dz = (tgt.z - e.z) / (td || 1);
+            sim.spawnEntity(m, { type: 'linear', owner: f.id, x: e.x + dx * .4, y: e.y + 1.6, z: e.z + dz * .4, vx: dx * SH.speed, vz: dz * SH.speed, vy: ((tgt.y + 1) - (e.y + 1.6)) / Math.max(4, td / SH.speed), yaw: Math.atan2(dx, dz), life: SH.life,
+              shape: { type: 'cylinder', radius: .45, yMin: -.6, yMax: 1.6 }, bounds: { type: 'radial', margin: 4 }, despawnOnHit: true, visual: { id: 'orb', color: 0xff3a3a },
+              hit: sim.makeHit(SH.hit, { fx: 'fall_citation', camShot: true }) });
+            sim.emit(m, { type: 'camera_shot', id: f.id, target: tgt.id, x: e.x, y: e.y + 1.6, z: e.z });
+          }
+        }
+        for (const o of foesOf(m, f)) {
           if (!inside(e, o, r)) { e.camera.inside[o.id] = false; continue; }
           if (!e.camera.inside[o.id]) { e.camera.inside[o.id] = true; evAt(m, f, 'rule_enter', { target: o.id, rule: 'camera', text: 'ON CAMERA: you are marked', x: o.x, y: o.y, z: o.z }); }
           const last = e.camera.seen[o.id]; if (last != null && m.frame - last < base(f).ranged.camera.detectEvery) continue;
@@ -159,7 +172,7 @@
     beforeHit(m, f, tgt, h) {
       const p = f.p; if (p.auth == null || tgt === f) return h;
       let dmg = h.damage, kb = h.knockback, out = h, changed = false;
-      const mk = p.marks[tgt.id]; if (mk && mk.t > 0) { dmg *= 1 + mk.b; delete p.marks[tgt.id]; changed = true; evAt(m, f, 'mark_hit', { target: tgt.id, x: tgt.x, y: tgt.y + 2, z: tgt.z }); }
+      const mk = h.camShot ? null : p.marks[tgt.id]; if (mk && mk.t > 0) { dmg *= 1 + mk.b; delete p.marks[tgt.id]; changed = true; evAt(m, f, 'mark_hit', { target: tgt.id, x: tgt.x, y: tgt.y + 2, z: tgt.z }); }
       const z = inZones(m, f, tgt); if (z && !p.reich) { dmg *= 1 + base(f).passive.auth.zoneBonus; changed = true; p.zoneBonus = tgt.id; } else p.zoneBonus = 0;
       for (const e of decoysOf(m, f, 'sign')) if (e.rule && e.rule.kind === 'vuln' && inside(e, tgt, e.zr)) { kb = { base: kb.base * e.rule.mult, scale: kb.scale * e.rule.mult }; changed = true; break; }
       if (h.fx === 'fall_shout' && p.shoutEmp) { dmg *= 1.2; kb = { base: kb.base * 1.15, scale: kb.scale * 1.15 }; changed = true; }
@@ -175,12 +188,17 @@
         if (g.t <= C.perfect) { g.done = true; wrongCounter(m, f, att, C); return false; }
         return;
       }
+      for (const e of decoysOf(m, f, 'sign')) if (e.rule && e.rule.guard && inside(e, f, e.zr)) {                                                     // Cabin Security: a sturdier Fall inside his NO TRESPASSING zone
+        const k = 1 - e.rule.guard; h = Object.assign({}, h, { damage: h.damage * k, knockback: h.knockback && { base: h.knockback.base * k, scale: h.knockback.scale * k } });
+        if (!(p.secAt > m.frame)) { p.secAt = m.frame + 30; evAt(m, f, 'cabin_security', { x: f.x, y: f.y + 1.2, z: f.z }); } break;
+      }
       if (p.detail && p.detail.hp > 0 && h.damage > 0) {                                                                                           // Personal Security Detail
         const C = defOf(f).shield.tapMove, soak = h.damage * C.absorb; p.detail.hp -= soak; evAt(m, f, 'detail_hit', { hp: Math.max(0, p.detail.hp), max: C.hp });
         if (p.detail.hp <= 0) { p.detail = null; evAt(m, f, 'detail_off', { broke: true }); }
         return Object.assign({}, h, { damage: h.damage - soak });
       }
       if (!p.reich && m.rng() < .06) say(m, f, 'hurt');
+      return h;
     },
     onDealt(m, f, tgt, h) {
       const O = base(f).passive.auth, p = f.p; if (p.auth == null) return;

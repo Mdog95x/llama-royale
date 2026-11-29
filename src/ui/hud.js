@@ -150,7 +150,7 @@
         meter.style.setProperty('--mc', hex(LR.accentOf(def)));
         meter.classList.toggle('full', ready); meter.classList.toggle('locked', !off && !ready && !active && full); meter.classList.toggle('active', active); meter.classList.toggle('off', off);
         /* character-specific bar (Orange Llama's Buzz Meter); never replaces the ultimate meter */
-        const ICONS = { beer: '\uD83C\uDF7A', queue: '\uD83D\uDEA7', yarn: '\uD83E\uDDF6', can: '\uD83C\uDF7A', table: '\uD83E\uDE91', speedo: '\uD83C\uDFCE\uFE0F', calendar: '\uD83D\uDCC5', face: '\uD83D\uDE10', amp: '\uD83C\uDFB8', sheet: '\uD83D\uDCCA', panel: '\uD83D\uDCF9' }, hm0 = def.hudMeter, alt = hm0 && hm0.alt && p.p[hm0.alt.when] ? hm0.alt : null, hm = hm0;
+        const ICONS = { beer: '\uD83C\uDF7A', queue: '\uD83D\uDEA7', yarn: '\uD83E\uDDF6', can: '\uD83C\uDF7A', table: '\uD83E\uDE91', speedo: '\uD83C\uDFCE\uFE0F', calendar: '\uD83D\uDCC5', face: '\uD83D\uDE10', amp: '\uD83C\uDFB8', atom: '\u2622\uFE0F', sheet: '\uD83D\uDCCA', panel: '\uD83D\uDCF9' }, hm0 = def.hudMeter, alt = hm0 && hm0.alt && p.p[hm0.alt.when] ? hm0.alt : null, hm = hm0;
         buzz.classList.toggle('off', !hm); if (hm) buzz.style.setProperty('--rc', alt && alt.color || hm.color || hex(LR.accentOf(def)));
         if (hm) {
           const v = alt ? (p.p[alt.key] || 0) : (p.p[hm.key] || 0), lvl = alt ? 3 : (p.p.lvl || 0), L = hm.levels[lvl], am = hm.ammo, rl = am ? (p.p[am.reload] || 0) : 0, left = am ? (p.p[am.key] || 0) : 0;

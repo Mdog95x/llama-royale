@@ -26,7 +26,7 @@
   const dirOf = (f, n) => (n && n.aim && (n.aim.x || n.aim.z)) ? (() => { const l = Math.hypot(n.aim.x, n.aim.z); return { x: n.aim.x / l, z: n.aim.z / l }; })() : { x: Math.sin(f.atkAng), z: Math.cos(f.atkAng) };
   const foesOf = (m, f) => sim.foesOf(m, f);
   const ultEnts = (m, f) => m.entities.filter(e => e.ultOf === f.id);
-  const SRC = { blank_1: 'melee', blank_2: 'melee', blank_3: 'melee', blank_sword: 'sword', blank_cell: 'sheet', blank_rune: 'exchange', blank_item: 'exchange', blank_coin: 'exchange', blank_potion: 'exchange', blank_lobster: 'exchange', blank_bottle: 'bottle', blank_counter: 'counter' };
+  const SRC = { blank_slash: 'melee', blank_1: 'melee', blank_2: 'melee', blank_3: 'melee', blank_sword: 'sword', blank_cell: 'sheet', blank_rune: 'exchange', blank_item: 'exchange', blank_coin: 'exchange', blank_potion: 'exchange', blank_lobster: 'exchange', blank_bottle: 'bottle', blank_counter: 'counter' };
   const PROJ = { blank_cell: 1, blank_rune: 1, blank_item: 1, blank_coin: 1, blank_potion: 1, blank_lobster: 1, blank_bottle: 1 };
   const drunk = f => !!(f.p && f.p.drunk);
   const empowered = f => !drunk(f) && !f.p.ultOn && (f.p.opt || 0) >= base(f).passive.opt.empowerAt;
