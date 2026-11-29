@@ -1,10 +1,10 @@
 /* ==== characters/green_llama/visuals.js — Green Llama's body, poses and per-fighter effects (BROWSER) ====
    Plugs into the shared registries (nothing in the shared renderer mentions Green Llama):
-     attackPoses  gm1 / gm2 (jabs) / gm3 (spin kick) / gm4 (finisher), breakdown (huge scream wind-up), duster (dash), beer (chug + throw), propel, brace (Gas Counter)
-     animations   goy_blast (cutscene: pause, cracks + chugs a beer, crushes the can, rumble, turn, bend)
+     attackPoses  gm1 / gm2 (jabs) / gm3 (spin kick) / gm4 (finisher), dropkick, slide, propel (Gas Boost) ( throw), propel, brace (Gas Counter)
+     animations   goy_blast (cutscene: pause, a big stretch + knuckle cracks, the grin, rumble, turn, bend)
      poseHooks    idle (relaxed, tenser as Rage builds), taunt (green_taunt), victory, the blast (bent over, aimed), relief
      posePost     fast loping stride (no shaking or trembling of any kind)
-     charFx       green shirt + jeans + sneakers, a beer can in hand, face states (relaxed -> twitching -> screaming), rage glow + sweat,
+     charFx       green shirt + jeans + sneakers, face states (relaxed -> twitching -> screaming), rage glow + sweat,
                   lightning around him in the ultimate, the exhaust flame while propelling, the green concert lighting, defeat pose
    Everything here is COSMETIC: poses never change what he does. His hit-capsule is the same as every fighter's.
    Visual look is UNVERIFIED by execution (no GPU / browser in the build environment). */
@@ -38,7 +38,7 @@
     else if (ph === 'a') { P.rR = lerp(3.0, H, out(p)); P.rS = lerp(.2, .8, p); P.lR = 1.0; P.lean = lerp(-.3, .5, out(p)); P.twist = lerp(.5, -.7, out(p)); P.hip = -.2; }
     else { P.rR = lerp(H, .3, ease(p)); P.lean = lerp(.5, .1, ease(p)); P.twist = lerp(-.7, 0, p); P.hip = lerp(-.2, 0, p); P.lR = .5; }
   };
-  A.breakdown = function (P, ph, p, a) {          // Turbo Smash: fists raised overhead, a shout, then the slam
+  A.breakdown = function (P, ph, p, a) {          // (legacy pose, unused by the current kit)
     P.rate = .7; P.legA = .3; P.legB = -.3;
     if (ph === 'w') { const q = ease(p); P.lR = P.rR = lerp(.5, 3.1, q); P.lS = P.rS = .3; P.lean = -.3 * q; P.headX = -.45 * q; P.hip = -.1 * q; }
     else if (ph === 'a') { P.lR = P.rR = lerp(3.1, .9, out(p)); P.lean = lerp(-.3, .8, out(p)); P.headX = .25; P.hip = -.35; P.legA = .6; P.legB = -.5; }
@@ -47,14 +47,12 @@
   A.duster = function (P, ph, p, a) {             // Crop Duster: a low sprinting lean, arms back
     P.rate = 1.1; P.lean = .6; P.hip = -.2; P.lR = P.rR = -1.0; P.lS = P.rS = .3; P.legA = .9 * Math.sin(a.t * .7); P.legB = -P.legA; P.headX = .15;
   };
+  A.dropkick = function (P, ph, p) {             // Running Dropkick: a crouched run-up, then both feet out
+    P.rate = .9; if (ph === 'w') { P.lean = .35; P.hip = -.15; P.legA = .6; P.legB = -.6; P.lR = P.rR = .4; P.lS = P.rS = .3; } else if (ph === 'a') { P.lean = -.9; P.hip = .1; P.legA = P.legB = 1.5; P.lR = P.rR = 1.2; P.lS = .8; P.rS = -.8; P.headX = .2; } else { P.lean = lerp(-.9, 0, ease(p)); P.legA = P.legB = lerp(1.5, 0, ease(p)); P.lR = P.rR = .6; } };
+  A.slide = function (P, ph, p) {                // Slip 'N Slide: low on the ground, one leg out front
+    P.rate = .9; P.lean = -.7; P.hip = -.35; P.legA = 1.3; P.legB = .2; P.lR = .9; P.rR = -.4; P.lS = .5; P.rS = -.2; P.headX = .25; if (ph === 'r') { const q = ease(p); P.lean = lerp(-.7, 0, q); P.hip = lerp(-.35, 0, q); P.legA = lerp(1.3, 0, q); P.legB = lerp(.2, 0, q); } };
   A.propel = function (P, ph, p, a) {             // Fart Propulsion: a rocket pose, bent forward, arms swept back
     P.rate = 1; P.lean = .85; P.hip = -.3; P.lR = P.rR = -1.3; P.lS = P.rS = .15; P.legA = -.3; P.legB = -.45; P.headX = -.1; P.sway = Math.sin(a.t * 1.6) * .03;
-  };
-  A.beer = function (P, ph, p, a) {               // Emergency Beer: crack, chug (head back), then throw the can
-    const t = a.t; P.rate = .7; P.legA = .15; P.legB = -.15;
-    if (t < 8) { P.lR = lerp(.3, 1.2, t / 8); P.rR = .4; }
-    else if (t < 24) { const q = ease(clamp((t - 8) / 6, 0, 1)); P.lR = lerp(1.2, 2.5, q); P.headX = -.7 * q + Math.sin(t * .6) * .04; P.lean = -.22 * q; P.rR = .5; }
-    else { const q = clamp((t - 24) / 5, 0, 1); P.lR = lerp(2.5, H, out(q)); P.headX = lerp(-.7, .1, q); P.lean = lerp(-.22, .25, q); P.twist = lerp(0, -.3, q); }
   };
   A.brace = function (P, ph, p, a) {              // Gas Counter: a brace, crouched with a tight face; the fizzle is a shrug
     const t = a.t, win = (a.move && a.move.windup) || 22; P.rate = .7; P.hip = -.18; P.lean = .12; P.legA = .5; P.legB = -.5; P.lR = P.rR = 1.0; P.lS = P.rS = .45; P.headX = .1;
@@ -65,9 +63,9 @@
   R.animations.register('goy_blast', (t, def) => {
     const c = def.ultimate.cutscene, P = { rate: .5, legA: .1, legB: -.1, rR: .3, rS: .12, lR: .3, lS: .12, hideHeld: false };
     P.sway = 0;                                     // no trembling: Green Llama does not get 'the shakes'
-    if (t < c.chugAt) { P.lR = P.rR = .5; P.lean = .05; }
-    else if (t < c.crushAt) { const q = ease(clamp((t - c.chugAt) / 14, 0, 1)); P.rR = lerp(.3, 2.9, q); P.rS = -.35; P.headX = -.5 * q; P.lean = -.12 * q; P.lR = .4; }   // cracks a cold one and chugs it, head back
-    else if (t < c.turnAt) { const q = ease(clamp((t - c.crushAt) / 10, 0, 1)); P.rR = lerp(2.9, 1.2, q); P.rS = .3; P.lR = lerp(.4, 1.6, q); P.headX = .05; P.lean = .06 * Math.sin((t - c.crushAt) * .4); P.hip = .03 * Math.sin((t - c.crushAt) * .5); }   // crushes the can, a big grin, a satisfied little bounce as the rumble builds
+    if (t < c.warmAt) { P.lR = P.rR = .5; P.lean = .05; }
+    else if (t < c.grinAt) { const k = (t - c.warmAt) * .25; P.lR = P.rR = 2.6 + Math.sin(k) * .3; P.lS = .6; P.rS = -.6; P.lean = -.08; P.twist = Math.sin(k * .5) * .3; P.legA = Math.sin(k) * .15; P.legB = -P.legA; }   // a big stretch, cracking his knuckles overhead
+    else if (t < c.turnAt) { const q = ease(clamp((t - c.grinAt) / 10, 0, 1)); P.rR = P.lR = lerp(2.6, 1.0, q); P.rS = .3; P.lS = -.3; P.headX = .05; P.lean = .06 * Math.sin((t - c.grinAt) * .4); P.hip = .03 * Math.sin((t - c.grinAt) * .5); }   // the grin, bouncing on his toes as the rumble builds
     else if (t < c.bendAt) { const q = ease(clamp((t - c.turnAt) / 36, 0, 1)); P.spin = q * PI; P.lR = P.rR = lerp(2.6, .6, q); P.lean = .1 * q; P.headX = lerp(-.45, .1, q); }              // turns around
     else { const q = ease(clamp((t - c.bendAt) / 30, 0, 1)); P.spin = PI; P.lean = lerp(.1, 1.0, q); P.hip = -.25 * q; P.lR = P.rR = lerp(.6, -.6, q); P.lS = P.rS = .2; P.headX = -.35 * q; P.legA = .2 * q; P.legB = -.3 * q; }     // bends over (the camera stays tasteful)
     return P;
@@ -147,7 +145,6 @@
       const info = mine ? {} : (S.pose || {}), mv = f.state === 'attack' && f.act && f.act.move, mid = mv ? mv.id : '', blast = f.state === 'ult' && f.ultActive;
       for (const ev of evs) if (ev.id === f.id || ev.owner === f.id) {
         switch (ev.type) {
-          case 'beer_open': S.can = ev.frames + 6; break;
           case 'spawn': case 'respawn': S.def = { t: -1 }; S.spawnT = 60; rig.bodyMat.color.copy(S.bodyBase); break;
           case 'eliminated': S.def = { t: 0 }; break;
           case 'ko': if (f.stocks > 0) S.def = { t: -1 }; break;
@@ -156,7 +153,7 @@
       }
       if (alive && f.y > -2.5) { S.last.x = x; S.last.y = y; S.last.z = z; S.last.ang = ang; }
       /* ---- face: relaxed smile -> big grin with Gas; a shout in the smash and the cutscene ---- */
-      const ct = mine ? cut.t : -1, scream = mid === 'beerless_breakdown' || (mine && ct >= cfg.rumbleAt && ct < cfg.turnAt) || (blast && (p.gPh || 0) >= 2);
+      const ct = mine ? cut.t : -1, scream = mid === 'running_dropkick' || (mine && ct >= cfg.rumbleAt && ct < cfg.turnAt) || (blast && (p.gPh || 0) >= 2);
       if (scream) S.mouth.scale.set(.08, .06 + Math.abs(Math.sin(t * .6)) * .04, .02);
       else if (f.state === 'hitstun') S.mouth.scale.set(.04, .035, .016);
       else if (blast) S.mouth.scale.set(.065, .03 + Math.abs(Math.sin(t * .5)) * .02, .016);
@@ -169,7 +166,7 @@
       if (alive && lvl >= 3 && t % 8 === 0) fx.burst(x, y + 1.9 * scl, z, 1, { color: [C.BOLT, 0xff6a2a], speed: .8, up: 1, size: .06, life: .4, grav: 0, spread: .6 });
       /* ---- the can in his hand: Liquid Fuel, the celebration, and the cutscene's cold one ---- */
       if (S.can > 0) S.can--;
-      S.canMesh.visible = alive && (S.can > 0 || (p.celT > 0) || mid === 'emergency_beer' || (mine && ct >= cfg.chugAt && ct < cfg.crushAt + 8));   // the cutscene's cold one
+      S.canMesh.visible = false;                                                                               // no drinking (character revisions)   // the cutscene's cold one
       /* ---- the exhaust flame while propelling (a cartoon jet, cosmetic) ---- */
       const prop = alive && (mid === 'fart_propulsion' || (S.flameT > 0 && f.state === 'attack')); if (S.flameT > 0) S.flameT--;
       S.flame.visible = !!prop; S.flame.material.opacity = prop ? .5 + Math.sin(t * 1.3) * .15 : 0;

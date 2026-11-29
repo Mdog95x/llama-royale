@@ -1,7 +1,7 @@
 /* ==== characters/green_llama/character.js — Green Llama (PURE data) ====
-   The fastest llama alive: laid-back, friendly, beer-loving, funny. A high-speed RUSHDOWN fighter whose GAS meter builds while he moves fast and fights.
-   LORE (owner correction, Nov 29 2026): no shaking, trembling or withdrawal of any kind; beer never 'runs out' and going without it never causes rage.
-   Signature beverage: beer.  Music: heavy metal.  Flatulence-based combat is EXCLUSIVE to him (a cartoon gimmick, never graphic).
+   The fastest llama alive: laid-back, friendly, funny. A high-speed RUSHDOWN fighter whose GAS meter builds while he moves fast and fights.
+   LORE (owner correction, Nov 29 2026): no shaking, trembling or withdrawal of any kind; no drinking at all (character revisions); going without it never causes rage.
+   Music: heavy metal.  Flatulence-based combat is EXCLUSIVE to him (a cartoon gimmick, never graphic).
    Ratings (1..10): speed 10, attack power 7, attack speed 10, defense 5, range 5, recovery 9, crowd control 8, unpredictability 9, difficulty 7.
    Relative to Neon Llama: speed 117% (the fastest of the roster; rage adds at most +5%), weight 86% (light), knockback resistance -6%, melee reach short.
    DESIGN RULES
@@ -19,7 +19,7 @@
     id: 'green_llama',
     name: 'Green Llama',
     title: 'The Fastest Llama Alive',
-    description: 'The fastest Llama alive is laid-back, friendly and always up for a cold beer. The faster he moves, the more the gas builds. Crank the heavy metal and the battlefield had better brace for the most ridiculous propulsion in history: the Goy Blast.',
+    description: 'The fastest Llama alive is laid-back, friendly and impossible to catch. The longer he keeps moving, the harder he hits. Crank the heavy metal and the battlefield had better brace for the most ridiculous propulsion in history: the Goy Blast.',
     archetype: 'High-speed rushdown fighter',
     color: GREEN,
     accent: 0xf2e03a,
@@ -27,25 +27,25 @@
     body: { heightIn: 73, weightLb: 160 },
     tips: [
       'Click x4: Green Machine. Two quick punches, a spinning kick, then a finisher that launches. Short reach: stay on them.',
-      'Hold click: Turbo Smash. A readable two-handed smash with an expanding shockwave. Stronger with more Gas, wide open if it misses.',
-      'Gas builds while you run fast, finish combos and dodge (it settles if you stand around): 25 Warmed Up (+5% power), 50 Full Throttle (+10% power, +5% attack speed), 75 Overdrive (+15% power, +10% attack speed, +5% speed, a little less knockback resistance).',
-      'G Liquid Fuel: chug a beer for +25 Gas, a burst of speed and a short defensive buff, then throw the can (Beer Bullet). A strong hit still interrupts the chug.',
-      'Q Crop Duster: a fast dash that leaves green gas clouds. Jump or dodge around them.',
-      'E Fart Propulsion: a rocket dash (aim up in the air to recover). Once per airtime, shared with Crop Duster.',
+      'Hold click: Running Dropkick. Charge it, then he lunges feet-first: more damage and knockback with the charge AND with Momentum.',
+      'Momentum builds while you keep moving fast, finish combos and dodge, and fades if you stand still: 25 Warmed Up (+5% power), 50 Full Throttle (+10% power, +5% attack speed), 75 Overdrive (+15% power, +10% attack speed, +5% speed, a little less knockback resistance).',
+      'Q Gas Cannon: a green gas ball that bursts on impact. G Full Sprint: rocket across the arena, knocking people aside. V Slip \'N Slide: a fast low slide that launches.',
+      'E Gas Boost: fart propulsion launches you upward (and back toward the stage when you are off it). Once per airtime.',
       'Tap shield: Gas Counter. If you are hit in the window you blast everything away; if not, you shrug and smile.',
       'F Goy Blast: he rockets across the arena. Steer with the move keys; every run rams whoever is in the way, the edge bounces him back. Dodge during the short re-aim pauses. Then the squeak: get out of the warned circle.'
     ],
     ratings: { speed: 10, power: 7, attackSpeed: 10, defense: 5, range: 5, recovery: 9, crowdControl: 8, unpredictability: 9, difficulty: 7 },
     abilityText: [
-      { name: 'Green Machine (click)', text: 'A lightning-fast four-hit combo: left punch, right punch, spinning kick and a launching finisher. Also running and airborne attacks. Faster and meaner with more Gas.' },
-      { name: 'Turbo Smash (hold)', text: 'He winds up both fists, then delivers a two-handed strike with an expanding green shockwave. Stronger with more Gas. A readable windup; if it misses he is vulnerable.' },
-      { name: 'Liquid Fuel (G)', text: 'Cracks a beer and chugs it: +25 Gas, a burst of speed, brief damage reduction and knockback resistance, then the empty can is thrown (Beer Bullet). Short and punishable.' },
-      { name: 'Crop Duster (Q)', text: 'A fast dash that leaves a trail of green gas clouds: minor periodic damage and a small shove. His speed is kept. Jump or dodge around the clouds; they fade on their own.' },
-      { name: 'Fart Propulsion (E)', text: 'A concentrated fart that rockets him in the chosen direction (aim upward in the air to recover). Damages opponents caught behind him, leaves an exhaust trail. Once per airtime.' },
+      { name: 'Green Machine (click)', text: 'A lightning-fast four-hit combo: left punch, right punch, spinning kick and a launching finisher. Also running and airborne attacks. Faster and meaner with more Momentum.' },
+      { name: 'Running Dropkick (hold)', text: 'A charged, lunging two-footed dropkick. Damage and knockback grow with the charge and with his Momentum. If it misses he is open.' },
+      { name: 'Gas Cannon (Q)', text: 'Fires a concentrated ball of green gas that bursts on impact, hitting everyone in a small area.' },
+      { name: 'Full Sprint (G)', text: 'Rockets forward at full speed for a moment, knocking every opponent in the way aside.' },
+      { name: "Slip 'N Slide (V)", text: 'A fast, low sliding sweep that launches and displaces opponents.' },
+      { name: 'Gas Boost (E)', text: 'Exaggerated fart propulsion launches him upward (toward the stage when he is off it) and blasts anyone underneath. His recovery, once per airtime.' },
       { name: 'Gas Counter (tap shield)', text: 'He braces. If an opponent hits him in the window, a sudden fart explosion interrupts the attack and launches everyone nearby. If not: a small disappointing fart, a shrug and a smile.' },
-      { name: 'Natural Speed (passive)', text: 'Running fast, dodging and finishing combos build Gas; movement-based hits give a short, capped momentum bonus. Casual cosmetics: beer sips, laughter and accidental toots.' }
+      { name: 'Momentum (passive)', text: 'Sustained movement gradually raises his offensive power (up to +15% damage, +10% attack speed); it fades when he stands still. Casual cosmetics: laughter and accidental toots.' }
     ],
-    ultimateText: 'He cracks a cold one, chugs it, crushes the can and grins. A deep rumble, the arena goes quiet, heavy metal kicks in, green lightning crackles, and he takes off: about seven seconds of steerable ROCKET RUNS across the whole arena on a column of green propulsion. Every run rams whoever is in his path; the arena edge bounces him back in; short re-aim pauses give everyone a chance to dodge. Then a tiny squeak, a clearly warned delay, and one huge green explosion.',
+    ultimateText: 'He stretches, cracks his knuckles and grins. A deep rumble, the arena goes quiet, heavy metal kicks in, green lightning crackles, and he takes off on a column of green propulsion: about seven seconds of steerable ROCKET RUNS across the whole arena. Every run rams whoever is in his path; the arena edge bounces him back in; short re-aim pauses give everyone a chance to dodge. Then a tiny squeak, a clearly warned delay, and an ENORMOUS green blast that covers a big part of the arena.',
 
     appearance: {
       model: 'humanoid', scale: 1.0, widthMul: .92,
@@ -70,7 +70,7 @@
         guard: 10 }                                              // invulnerable frames after a successful counter (the cancelled hit cannot repeat)
     }),
 
-    /* LEFT CLICK x4: Green Machine. HOLD: Beerless Breakdown. Light hits are short-stun chip hits; the 4th launches. */
+    /* LEFT CLICK x4: Green Machine. HOLD: Running Dropkick (charged). Light hits are short-stun chip hits; the 4th launches. */
     moves: LR.moveset.standard({
       damage: 5.6,
       override: {
@@ -84,10 +84,10 @@
           { id: 'green_finisher', animation: 'gm4', windup: 7, active: 4, recovery: 19, advance: { speed: .1, frames: 6 },
             hit: Object.assign({ damage: 7.8, range: 2.35, knockback: { base: .2, scale: .0036 }, lift: { base: .2, scale: .0022 }, stun: 22, strength: 'finisher', shake: .5, fx: 'green_4' }, arc) }
         ],
+        /* HOLD: Running Dropkick — a charged, lunging two-footed dropkick (character revisions): damage + knockback grow with the charge and with Momentum */
         heavy: {
-          id: 'beerless_breakdown', animation: 'breakdown', windup: 24, active: 3, recovery: 22, missRecovery: 18, advance: null, armorRank: 0,
-          fire: { ability: 'beerless_breakdown', at: [25] },
-          hit: Object.assign({ damage: 12.5, range: 2.5, knockback: { base: .2, scale: .0038 }, lift: { base: .2, scale: .0022 }, stun: 22, strength: 'heavy', shake: .5, fx: 'breakdown' }, arc)
+          id: 'running_dropkick', animation: 'dropkick', windup: 9, active: 6, recovery: 24, missRecovery: 16, advance: { speed: .36, frames: 12 },
+          hit: Object.assign({ damage: 11.5, range: 2.5, knockback: { base: .24, scale: .0044 }, lift: { base: .2, scale: .0022 }, stun: 22, strength: 'heavy', shake: .5, fx: 'dropkick', sweet: false }, arc)
         },
         run: { id: 'run_rush', animation: 'run_attack', windup: 4, active: 6, recovery: 18, cooldown: 45, advance: { speed: .33, frames: 10 },
           hit: Object.assign({ damage: 5.2, range: 2.4, knockback: { base: .13, scale: .003 }, lift: { base: .12, scale: .0016 }, stun: 16, strength: 'medium', shake: .25, fx: 'rush' }, arc) },
@@ -98,63 +98,60 @@
       }
     }),
 
-    /* Q: Crop Duster. A fast dash (faster than his sprint) leaving gas clouds. Shares the once-per-airtime air ability with Fart Propulsion. */
+    /* Q: Gas Cannon — a concentrated ball of green gas that BURSTS on impact (a small area blast). */
     ranged: {
-      ability: 'crop_duster', label: 'duster', cooldown: 300, animation: 'duster', windup: 5, active: 17, recovery: 10, landingLag: 6, speed: .33, steer: .05, floatVy: .012,
-      cloudEvery: 3, cloudRadius: 1.6, cloudLife: 170, maxClouds: 9, vertical: 2.4, tickEvery: 8, hitGap: 18, maxHitsPerVictim: 4,
-      hit: { damage: 1.1, knockback: { base: .06, scale: .0011 }, lift: { base: .0, scale: 0 }, stun: 8, strength: 'light', fx: 'gas',
-        shield: { damage: 2, push: .02, breakStun: 70, meterGain: 0 }, shake: { amount: .04, scope: 'involved', onShield: false } },
+      ability: 'volley', id: 'gas_cannon', label: 'gas cannon', cooldown: 95, animation: 'propel', windup: 8, recovery: 14, moveMult: .3, kind: 'ranged', fireEvent: 'gas_cannon_fire',
+      origin: { forward: .8, height: 1.0 },
+      shot: { visual: 'gas_ball', speed: .62, life: 42, radius: .6, gravity: .004, vy: .03,
+        explode: { radius: 2.4, vertical: 2.4, damage: 7, knockback: { base: .2, scale: .0038 }, lift: { base: .14, scale: .0016 }, stun: 18, strength: 'splash', fx: 'gas_burst', hitstop: 4, onExpire: true,
+          shield: { damage: 9, push: .06, breakStun: 70, meterGain: 0 }, shake: { amount: .2, scope: 'involved', onShield: false } } },
       audio: { cast: 'green_duster', hit: null }
     },
 
-    /* G: Emergency Beer. Chug (punishable), Rage -35, a brief damage + knockback buff, and the empty can is thrown. */
+    /* G: Full Sprint — he rockets forward at top speed for ~0.6 s, knocking everyone in the way aside (each once). */
     special: {
-      ability: 'emergency_beer', label: 'beer', cooldown: 420, animation: 'beer', windup: 30, fireAt: 27, recovery: 12, armorRank: 1, armorDmg: .75,
-      gain: 25, buffFrames: 300, fuelSpeed: .1, res: .3, dmgTaken: .78, rateMult: 1.6, relaxFrames: 150,      // Liquid Fuel: +25 Gas, faster, tougher; Gas builds faster while fuelled
-      can: { speed: .56, life: 46, radius: .6, gravity: .006, vy: .02,
-        hit: { damage: 2.6, knockback: { base: .06, scale: .0016 }, lift: { base: .05, scale: 0 }, stun: 11, strength: 'projectile', fx: 'can',
-          shield: { damage: 3, push: .02, breakStun: 70, meterGain: 0 }, shake: { amount: .05, scope: 'involved', onShield: false } } },
-      audio: { cast: 'green_beer', hit: null }
+      ability: 'melee_move', label: 'full sprint', cooldown: 210, event: 'full_sprint', air: false, assist: 0,
+      move: LR.moveset.melee({ id: 'full_sprint', animation: 'run_attack', windup: 4, active: 34, recovery: 14, advance: { speed: .48, frames: 38 },
+        hit: { damage: 6.5, shape: 'sphere', range: 1.8, vertical: 2, facingDot: -.2, close: 0, knockback: { base: .2, scale: .0036 }, lift: { base: .16, scale: .0016 }, angle: 25, stun: 18, strength: 'medium', shake: .3, fx: 'rush' } })
     },
 
-    /* V: Turbo Flurry — a blur of punches (an intentional multi-hit: 6 quick hits, the last one shoves) */
+    /* V: Slip 'N Slide — a fast low slide that sweeps foes off their feet and shoves them aside. */
     special2: {
-      ability: 'melee_move', label: 'turbo flurry', cooldown: 170, event: 'turbo_flurry', air: false,
-      move: LR.moveset.melee({ id: 'turbo_flurry', animation: 'gm2', windup: 4, active: 26, recovery: 16, advance: { speed: .07, frames: 26 },
-        hit: { damage: 1.7, range: 2.4, facingDot: .1, close: 1, knockback: { base: .05, scale: .0012 }, lift: { base: .03, scale: 0 }, stun: 10, strength: 'light', shake: .12, fx: 'rush', multi: { every: 4, max: 6 } } })
+      ability: 'melee_move', label: "slip 'n slide", cooldown: 160, event: 'slip_slide', air: false, assist: 0,
+      move: LR.moveset.melee({ id: 'slip_slide', animation: 'slide', windup: 3, active: 20, recovery: 16, advance: { speed: .42, frames: 22 },
+        hit: { damage: 7, shape: 'sphere', range: 1.7, vertical: 1.1, facingDot: -.1, close: 0, knockback: { base: .18, scale: .0034 }, lift: { base: .26, scale: .0024 }, angle: 55, stun: 20, strength: 'medium', shake: .3, fx: 'slide' } })
     },
-    combat: { sound: 'fist', charge: false, momentum: { dmg: .35, kb: .45, min: .45 } },   // no stationary charging: speed is his power (Momentum Strike)
+    combat: { sound: 'fist', momentum: { dmg: .35, kb: .45, min: .45 } },   // Momentum Strike: attacks started at speed hit harder; the dropkick also charges
     profile: {
-      weapon: 'Fists (fast ones)',
-      strengths: ['The fastest fighter in the game', 'Momentum Strike: attacks at full sprint hit much harder', 'Relentless multi-hit pressure'],
-      weaknesses: ['Light: easy to launch', 'Short reach', 'Rage makes him reckless'],
+      weapon: 'Fists, feet and fart propulsion',
+      strengths: ['The fastest fighter in the game', 'Momentum: keep moving and every hit gets stronger', 'Gap-closers everywhere (sprint, slide, dropkick)'],
+      weaknesses: ['Light: easy to launch', 'Short reach', 'Loses Momentum if he stands still'],
       stats: { melee: 8, ranged: 5, speed: 10, knockback: 6, durability: 4 },
       moves: [
         { cat: 'melee', name: 'Goy Rush', input: 'attack', text: 'Lightning-fast four-hit combo ending in a launcher.' },
-        { cat: 'melee', name: 'Turbo Flurry', input: 'special2', text: 'A blur of six quick punches.' },
-        { cat: 'melee', name: 'Turbo Smash', input: 'heavy', text: 'Hold: a two-handed strike with a shockwave (no charge; stronger with Gas).' },
-        { cat: 'special', name: 'Momentum Strike', input: 'passive', text: 'Attacks started at a sprint gain up to +35% damage and +45% knockback.' },
-        { cat: 'ranged', name: 'Beer Bullet', input: 'special', text: 'Emergency Beer: chug for Liquid Fuel (speed, toughness), then throw the can.' },
-        { cat: 'ranged', name: 'Crop Duster', input: 'ranged', text: 'A fast dash that leaves gas clouds behind.' },
-        { cat: 'special', name: 'Fart Propulsion', input: 'splash', text: 'Rocket dash; recovery once per airtime.' }
+        { cat: 'charged', name: 'Running Dropkick', input: 'heavy', text: 'Hold to charge a lunging dropkick: more damage and knockback with charge and Momentum.' },
+        { cat: 'ranged', name: 'Gas Cannon', input: 'ranged', text: 'A concentrated green gas ball that bursts on impact.' },
+        { cat: 'special', name: 'Full Sprint', input: 'special', text: 'Rockets across the arena, knocking opponents aside.' },
+        { cat: 'special', name: "Slip 'N Slide", input: 'special2', text: 'A fast sliding sweep that launches and displaces.' },
+        { cat: 'special', name: 'Momentum', input: 'passive', text: 'Sustained movement builds offensive power; it fades if he stands still.' },
+        { cat: 'special', name: 'Gas Boost', input: 'splash', text: 'Fart propulsion launches him upward (toward the stage when off it): his recovery.' },
+        { cat: 'special', name: 'Gas Counter', input: 'shield', text: 'Tap shield: a counter that blasts attackers away.' }
       ]
     },
 
-    /* E: Fart Propulsion. A rocket dash on the ground or in the air (aim up to recover); a blast behind him; once per airtime. */
+    /* E: Gas Boost — exaggerated fart propulsion launches him UPWARD (and toward the stage when he is off it); a blast hits anyone underneath. Once per airtime. */
     splash: {
-      ability: 'fart_propulsion', label: 'propel', animation: 'propel', recovery: true, cooldown: 150, animFrames: 0, landingLag: 6, steer: .06, inv: 0,
-      ground: { windup: 5, active: 20, recovery: 10, speed: .42 },
-      air: { windup: 4, active: 22, recovery: 8, speed: .38, floatVy: .012, up: .2 },
-      blast: { radius: 2.4, vertical: 2.4, behind: 1.5, damage: 5.5, knockback: { base: .2, scale: .0036 }, lift: { base: .14, scale: .0014 }, stun: 16, strength: 'medium', fx: 'propulsion', hitstop: 3,
-        shield: { damage: 8, push: .05, breakStun: 70, meterGain: 0 }, shake: { amount: .2, scope: 'involved', onShield: false } },
-      audio: { cast: 'green_prop', hit: null }
+      ability: 'melee_move', label: 'gas boost', recovery: true, cooldown: 150, air: 'once', event: 'gas_boost', assist: 0,
+      boost: { h: .16, v: .5, home: true },
+      move: LR.moveset.melee({ id: 'fart_propulsion', animation: 'propel', windup: 3, active: 8, recovery: 10, landingLag: 6,
+        hit: { damage: 5, shape: 'sphere', range: 2.2, vertical: 2.6, facingDot: -1, close: 0, knockback: { base: .2, scale: .0034 }, lift: { base: -.05, scale: 0 }, angle: -40, stun: 16, strength: 'medium', shake: .25, fx: 'propulsion' } })
     },
 
-    /* PASSIVE: Natural Speed (+ the Rage Meter, momentum, the voice) */
+    /* PASSIVE: Momentum (internal names: natural_speed / rage; builds while he moves, fades while he stands still) + the voice */
     passive: {
       ability: 'natural_speed',
       rage: {
-        max: 100, start: 8, perSecond: 7, moveFrac: .55, idleDecay: 2, speedCap: .08,      // Gas builds while moving faster than 55% of his top speed; settles 2/s while standing still
+        max: 100, start: 8, perSecond: 7, moveFrac: .55, idleDecay: 8, speedCap: .08,      // Momentum builds while moving faster than 55% of his top speed; dissipates 8/s while standing still
         gain: { dodge: 4, comboEnd: 4, hurt: 0, ko: 8 },
         momentum: { frames: 80, speed: .035 }
       },
@@ -168,19 +165,19 @@
       voice: {
         cd: [300, 600], rageCd: [240, 420], rageFrom: 62,
         lines: {
-          anyone: 'Anyone got a beer?', goodone: "That's a good one.", another: 'Here comes another.', cheers: 'Cheers.', bad: "Oh, that's a bad one.", better: 'Much better.',
+          easy: 'Easy does it.', goodone: "That's a good one.", another: 'Here comes another.', chill: 'Too easy.', bad: "Oh, that's a bad one.", better: 'Much better.',
           long: 'That was a long one.', metal: 'Put some metal on.', inme: "I've got another one in me.", impressive: "That's impressive.",
           catchme: 'Catch me if you can!', toofast: 'Too fast!', letsgo: "Let's go!", turnup: 'TURN THAT SHIT UP!', comes: 'HERE IT COMES!',
           goy: 'GOY BLAST!', more: "There's still more!", notdone: "I'm not done yet!"
         },
-        groups: { idle: ['anyone', 'cheers', 'inme', 'metal'], combo: ['goodone', 'impressive', 'another'], ko: ['impressive', 'goodone'], toot: ['bad', 'long'], beer: ['better', 'cheers'],
+        groups: { idle: ['easy', 'chill', 'inme', 'metal'], combo: ['goodone', 'impressive', 'another'], ko: ['impressive', 'goodone', 'better'], toot: ['bad', 'long'],
           rage: ['catchme', 'toofast', 'letsgo', 'turnup'], heavy: ['comes'], counter: ['impressive'], prop: ['another'] }
       },
       celebrate: { idleAfter: [360, 720], idleFrames: [90, 150], celebrate: 150 }
     },
 
     hudMeter: {
-      label: 'GAS', key: 'rage', max: 100, icon: 'can', color: '#4cc36b', empowerAt: 75,
+      label: 'MOMENTUM', key: 'rage', max: 100, icon: 'can', color: '#4cc36b', empowerAt: 75,
       levels: [{ at: 0, name: 'Cruising' }, { at: 25, name: 'Warmed Up' }, { at: 50, name: 'Full Throttle' }, { at: 75, name: 'Overdrive' }]
     },
 
@@ -193,7 +190,7 @@
       cutscene: {
         frames: 240, title: 'GREEN LLAMA', accent: '#4cc36b', lights: true, lightsFrom: 100, lightsTheme: 'green',
         dialogue: 'GOY BLAST!', typeStart: 214, typeFrames: 16,
-        animation: 'goy_blast', pauseAt: 10, chugAt: 34, crushAt: 96, rumbleAt: 104, hushAt: 108, turnAt: 146, bendAt: 184, musicAt: 204,
+        animation: 'goy_blast', pauseAt: 10, warmAt: 34, grinAt: 96, rumbleAt: 104, hushAt: 108, turnAt: 146, bendAt: 184, musicAt: 204,
         camera: { startDist: 6.2, endDist: 4.4, lateral: .6, height: 1.7, zoomFrames: 200, fovFrom: 60, fovTo: 46 }
       },
       blast: {
@@ -209,7 +206,7 @@
       },
       relief: 72,                                           // the music stops; he looks around, relieved
       finale: {
-        warn: 54, radius: 8.6, expand: 20, damage: 12, knockback: { base: .38, scale: .0058 }, lift: { base: .36, scale: .0036 }, stun: 30, shake: .9, vertical: 5.5, celebrate: 150, endRage: 12
+        warn: 54, radius: 12, expand: 26, damage: 12, knockback: { base: .38, scale: .0058 }, lift: { base: .36, scale: .0036 }, stun: 30, shake: .9, vertical: 5.5, celebrate: 150, endRage: 12
       },
       audio: { cast: null, dialogue: 'green_ult', music: 'green_ult' }
     },

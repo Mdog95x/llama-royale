@@ -221,12 +221,12 @@
 
         const c = LR.render.animate(rig, f, def, m, dt, cut);
         const cf = def.ultimate.chargeFrames;           // only the generic charge-burst ultimate swells the body; custom 'ult' states (cannon) don't
-        const scl = def.appearance.scale * (f.state === 'ult' && cf ? 1 + (cf - f.ult) / cf * .4 : 1);
+        const scl = def.appearance.scale * (f.state === 'ult' && cf ? 1 + (cf - f.ult) / cf * .4 : 1) * ((f.p && f.p.giant) || 1);   // f.p.giant: an ultimate's cosmetic growth (White's Poopocalypse)
         rig.group.scale.setScalar(scl);
         rig.group.rotation.set(c.tumble - c.lie * PI / 2, ang + c.spin, 0);
         /* tumble / flips rotate around the body centre, not the feet */
         const ox = c.tumble ? -Math.sin(c.tumble) * Math.sin(ang) * scl : 0, oz = c.tumble ? -Math.sin(c.tumble) * Math.cos(ang) * scl : 0, oy = c.tumble ? (1 - Math.cos(c.tumble)) * scl : 0;
-        rig.group.position.set(x + ox + Math.sin(ang) * c.slide * scl, y + oy + c.drop * scl, z + oz + Math.cos(ang) * c.slide * scl);
+        rig.group.position.set(x + ox + Math.sin(ang) * c.slide * scl, y + oy + c.drop * scl + ((f.p && f.p.lift) || 0), z + oz + Math.cos(ang) * c.slide * scl);   // f.p.lift: a cosmetic hover (Red's 'Higher')
 
         /* body colour feedback: hit flash, charge heat, ultimate, dodge */
         const CC = f.state === 'charge' && LR.sim.chargeCfg ? LR.sim.chargeCfg(def, !!f.chargeAir) : LR.balance.charge;

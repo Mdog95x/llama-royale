@@ -13,6 +13,10 @@
   pr('fall_clipboard', () => { const g = new THREE.Group(), c = K.clipboard(1.2); c.rotation.x = -.3; g.add(c); g.position.set(-.1, .9, .35); return g; });
   pr('fall_megaphone', () => { const g = new THREE.Group(), c = K.megaphone(1.4); g.add(c); g.position.set(.1, .95, .4); return g; });
   pr('fall_monitor', () => { const g = new THREE.Group(), c = K.monitor(1.5); c.rotation.x = -.3; g.add(c); g.position.set(0, .9, .38); return g; });
+  pr('fall_club', () => { const g = new THREE.Group(), c = new THREE.Group();                                       // a golf driver: grip, long steel shaft, a big black club head
+    c.add(K.part(['cyl', 0x1a1a1a, .05, .3, .05, 0, -.15, 0])); c.add(K.part(['cyl', 0xc9ced6, .025, 1.25, .025, 0, -.9, 0, 0, 0, 0, { metalness: .8, roughness: .3 }]));
+    c.add(K.part(['box', 0x16181c, .14, .12, .26, 0, -1.55, .08, 0, 0, 0, { metalness: .5, roughness: .4 }])); c.add(K.part(['box', 0xc9ced6, .145, .02, .27, 0, -1.6, .08, 0, 0, 0, { metalness: .9 }]));
+    g.add(c); g.position.set(0, .95, .3); return g; });
   pr('fall_pointer', () => { const g = new THREE.Group(), c = K.pointer(1.5); g.add(c); g.position.set(.1, .95, .35); return g; });
 
   /* ---------------------------------------------------------------- attack poses */
@@ -20,6 +24,9 @@
   A.fclip = function (P, ph, p) { P.rate = .9; P.prop = 'fall_clipboard'; P.legA = .4; P.legB = -.35; P.lR = .5; if (ph === 'w') { P.rR = lerp(.6, 3.0, ease(p)); P.lean = -.15 * p; P.twist = .3 * p; } else if (ph === 'a') { P.rR = lerp(3.0, .4, out(p)); P.lean = lerp(-.15, .3, out(p)); P.twist = lerp(.3, -.4, out(p)); } else { P.rR = lerp(.4, .6, p); } };
   A.fmega = function (P, ph, p) { P.rate = .85; P.prop = 'fall_megaphone'; P.legA = .5; P.legB = -.5; P.lR = .6; if (ph === 'w') { P.rR = lerp(1.0, 3.0, ease(p)); P.twist = .6 * p; P.lean = -.2 * p; } else if (ph === 'a') { P.rR = 2.4; P.twist = lerp(.6, -.9, out(p)); P.lean = .3; } else { P.twist = lerp(-.9, 0, p); P.rR = 1.2; } };
   A.fshout = function (P, ph, p, a) { P.rate = .8; P.prop = 'fall_megaphone'; P.legA = .45; P.legB = -.45; const t = a ? a.t : 0, w = (a && a.move && a.move.windup) || 28; P.rR = P.lR = t < w ? lerp(.8, 2.2, ease(t / w)) : 2.0; P.lean = t < w ? -.2 * (t / w) : .35; P.headX = t < w ? -.25 * (t / w) : .1; P.sway = t >= w ? Math.sin(t * 3) * .03 : 0; };
+  /* FORE!: the backswing (held while charging: the club rises behind his shoulder, a little wobble at full), then the swing and follow-through */
+  A.fgolf_back = function (P, ph, p, a) { P.rate = .8; P.prop = 'fall_club'; P.legA = .45; P.legB = -.45; const t = a ? a.t : 0, k = ease(Math.min(1, t / 40)); P.lR = P.rR = lerp(.4, 2.9, k); P.lS = .35; P.rS = -.1; P.twist = .9 * k; P.lean = .08; P.hip = -.06 * k; if (t >= 58) P.twist += Math.sin(t * .9) * .03; };
+  A.fgolf = function (P, ph, p) { P.rate = .9; P.prop = 'fall_club'; P.legA = .45; P.legB = -.45; P.lS = .35; P.rS = -.1; if (ph === 'w') { P.lR = P.rR = lerp(2.9, .2, ease(p)); P.twist = lerp(.9, -.2, ease(p)); P.lean = .12; } else { P.lR = P.rR = lerp(.2, 2.6, out(p)); P.twist = lerp(-.2, -1.0, out(p)); P.lean = -.05; P.headX = -.1; } };
   A.fcamera = function (P, ph, p, a) { P.rate = .85; P.prop = 'fall_monitor'; P.legA = .25; P.legB = -.25; P.lR = 1.6; P.lS = .2; P.rR = ph === 'w' ? lerp(.6, 2.6, ease(p)) : lerp(2.6, 1.2, out(p)); P.lean = ph === 'w' ? -.05 : .15; P.headX = .1; };
   A.fsign = function (P, ph, p) { P.rate = .8; P.prop = 'fall_clipboard'; P.legA = .3; P.legB = -.3; P.lR = P.rR = ph === 'w' ? lerp(.8, 3.0, ease(p)) : lerp(3.0, 1.2, out(p)); P.lean = ph === 'w' ? -.15 * p : .35; };
   A.fmeeting = function (P, ph, p) { P.rate = .8; P.prop = 'fall_megaphone'; P.legA = .3; P.legB = -.3; P.rR = ph === 'w' ? lerp(.8, 2.6, ease(p)) : 2.4; P.lR = 2.0; P.lS = .3; P.lean = ph === 'w' ? -.1 * p : .2; P.headX = -.1; };

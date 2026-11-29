@@ -3,7 +3,7 @@
      * AUTHORITY METER (f.p.auth, 0-100, separate from the ultimate meter): earned by cameras DETECTING foes (capped, so hiding behind cameras never maxes it), landing command attacks, hitting foes inside his
        zones, counters, interrupting enemy attacks and enforcing cabin regulations. Levels: Nobody's Listening / Cabin Supervisor (+5%, better cameras) / Self-Appointed Leader (+10%, 5% faster cooldowns,
        stronger commands) / Supreme Llama (+15%, +10% knockback resistance, EMPOWERED surveillance + commands which SPEND some Authority). It only decays when he is passive.
-     * LMB Because I Said So (point+punch / clipboard strike / megaphone swing launcher); HOLD = I'm Right (megaphone soundwave); Q You're On Camera (a destructible surveillance camera that scans, MARKS and
+     * LMB Because I Said So (point+punch / clipboard strike / megaphone swing launcher); HOLD = I'm Right (megaphone soundwave); Q FORE! (a chargeable golf swing; balls bounce and ricochet). Surveillance cameras now only appear in his ultimate. (Was: a destructible camera that scans, MARKS and
        feeds Authority; max 3); G Cabin Regulations (a destructible rule sign = a temporary zone with ONE predictable effect; max 2); V Mandatory Meeting (cabin committee marches to a marked spot);
        E Executive Escort (two guards carry him: recovery, once per airtime); tap shield = Actually, You're Wrong (counter window, a red X).
      * F The Fourth Llama Reich: security-monitor cutscene -> ~11 s of FULL control in the `reich` form (+20% attack, +20% knockback resistance) while marching groups (WARNED lanes), cameras and signs fill the
@@ -63,18 +63,18 @@
     archetype: 'Authoritarian battlefield controller',
     color: ORANGE,
     accent: BURG,
-    tips: ['Cameras and signs only pay off if you fight: detections are capped, so Authority comes from landing hits in your zones.', 'Opponents can break cameras and signs; keep them where you can defend them.',
+    tips: ['Q FORE!: tap for a quick chip, hold to charge a full drive (aim while winding up). Bank shots off barn walls and the arena edge.', 'Signs only pay off if you fight: Authority comes from landing hits in your zones.', 'Opponents can break cameras and signs; keep them where you can defend them.',
       'Executive Escort is your recovery (once per airtime). Actually, You’re Wrong is a read, not a habit: a miss leaves you open.', 'During The Fourth Llama Reich every marching lane and the final stamp are WARNED on the floor: dodge them.'],
     combat: { sound: 'authority' },
     profile: {
-      weapon: 'Megaphone, clipboard, cameras and signs',
-      strengths: ['Controls territory with cameras and rule zones', 'Cameras mark foes and fire shots', 'Strong directional knockback'],
+      weapon: 'Megaphone, clipboard, golf club and signs',
+      strengths: ['Controls territory with rule zones', 'Charged golf drives hit hard from range', 'Strong directional knockback'],
       weaknesses: ['Deployables can be destroyed (and cost him Authority)', 'Average mobility', 'Slow, readable heavy'],
       stats: { melee: 6, ranged: 9, speed: 5, knockback: 7, durability: 7 },
       moves: [
         { cat: 'melee', name: 'Executive Order (Because I Said So)', input: 'attack', text: 'Point and punch, clipboard strike, megaphone launcher.' },
         { cat: 'charged', name: 'Get Off My Property (I\u2019m Right)', input: 'heavy', text: 'Charged megaphone blast: everyone in front is pushed hard in one direction.' },
-        { cat: 'ranged', name: 'Surveillance Network', input: 'ranged', text: 'Up to 3 destructible cameras: they mark foes and fire slow energy shots.' },
+        { cat: 'ranged', name: 'FORE!', input: 'ranged', text: 'Golf swing: tap for a quick chip, HOLD to charge a fast, hard-hitting drive. Aim while winding up; the ball bounces and ricochets.' },
         { cat: 'special', name: 'Restricted Area (Cabin Regulations)', input: 'special', text: 'A rule sign makes a temporary zone with one effect (signs rotate in order).' },
         { cat: 'special', name: 'Cabin Security', input: 'special', text: 'The NO TRESPASSING sign: shoves intruders out; Fall takes 30% less damage inside.' },
         { cat: 'special', name: 'Mandatory Meeting', input: 'special2', text: 'The cabin committee marches through and pushes foes.' },
@@ -86,7 +86,7 @@
     abilityText: [
       { name: 'Because I Said So (click)', text: 'Point and punch, a clipboard strike, then a megaphone swing that launches.' },
       { name: 'I’m Right (hold)', text: 'A megaphone soundwave that hits everyone in front; stronger with Authority; readable windup.' },
-      { name: 'You’re On Camera (Q)', text: 'A surveillance camera scans a marked area, MARKS foes (your next hit on them is stronger) and feeds Authority. Max 3, destructible, temporary.' },
+      { name: 'FORE! (Q)', text: 'Swings a golf club. Tap Q for a quick, weak chip shot; hold Q to charge (aim while you wind up) and release for a fast drive with much more damage and knockback. Golf balls bounce and ricochet off walls and the arena edge.' },
       { name: 'Cabin Regulations (G)', text: 'A rule sign creates a temporary zone with one clear effect (slow, small damage, extra knockback or marking). Max 2, destructible.' },
       { name: 'Mandatory Meeting (V)', text: 'The cabin committee marches to a marked spot with clipboards and rulebooks, pushing foes away.' },
       { name: 'Executive Escort (E)', text: 'Two guards carry you in the held direction: recovery, works in the air (once per airtime), pushes foes aside.' },
@@ -95,7 +95,7 @@
     ultimateText: 'A security monitor shows someone running naked (cartoon-censored) around his parents’ cabin. He loses it, slams his clipboard, and a ridiculous fictional parade marches in: loyalists in waves along clearly warned lanes, cameras and giant rule signs everywhere, then a parade float with a statue of himself. You keep full control and are immune to your own followers. It ends with The Final Decree: a giant RULE VIOLATION stamp on a clearly marked area.',
     appearance: {
       model: 'humanoid', scale: 1.0, widthMul: 1.04,
-      hair: 0x3a2412, beard: false, tattoo: false, faceTexture: null, glow: null, props: ['fall_clipboard', 'fall_megaphone', 'fall_monitor', 'fall_pointer'],
+      hair: 0x3a2412, beard: false, tattoo: false, faceTexture: null, glow: null, props: ['fall_clipboard', 'fall_megaphone', 'fall_monitor', 'fall_pointer', 'fall_club'],
       held: null, shieldColor: BURG
     },
     stats: {
@@ -134,9 +134,16 @@
       }
     }),
 
-    /* Q: You're On Camera. A destructible, temporary surveillance camera (max 3). */
+    /* Q: FORE! A golf swing (character revisions, Nov 29 2026). TAP Q: a quick chip shot. HOLD Q to charge (up to 1 s; aim while you wind up), release:
+       the ball is faster, harder-hitting and knocks back much further. Balls bounce on the ground and ricochet off walls and the arena rim.
+       (`camera` stays here: the passive and the ultimate's surveillance cameras still read it.) */
     ranged: {
-      ability: 'on_camera', label: 'camera', cooldown: 330, animation: 'fcamera', windup: 16, endLag: 14, moveMult: .3,
+      ability: 'charged_shot', label: 'fore', cooldown: 70, id: 'fore', chargeAnimation: 'fgolf_back', animation: 'fgolf', kind: 'ranged',
+      maxCharge: 60, minCharge: 6, chargeMove: .12, swingWindup: 5, recovery: [12, 22],
+      ball: { visual: 'golf_ball', forward: 1.0, height: 1.0, radius: .45, life: 120, gravity: .012, vy: [.1, .07], speed: [.48, 1.15],
+        bounce: { max: 3, e: .55, keep: .88, ev: 'golf_bounce', endEv: 'golf_stop' }, ricochet: { max: 2, margin: .9, ev: 'golf_ricochet', endEv: 'golf_stop' },
+        hit: { damage: [4, 12.5], knockback: { base: [.08, .32], scale: [.0018, .0052] }, lift: { base: .1, scale: .0012 }, stun: [10, 24], fx: 'golf',
+          shield: { damage: 6, push: .05, breakStun: 70, meterGain: 0 }, shake: { amount: .15, scope: 'involved', onShield: false } } },
       camera: { life: 720, max: 3, place: 3.6, radius: 5.2, detectEvery: 180, markFrames: 360, markBonus: .2, penalty: { auth: 5, cooldown: 90 },
         shot: { every: 100, speed: .3, life: 40, hit: { damage: 3, knockback: { base: .07, scale: .0016 }, lift: { base: .05, scale: 0 }, stun: 10, strength: 'projectile', shield: { damage: 4, push: .02, breakStun: 70, meterGain: 0 } } } },
       emp: { radius: 6.8, markFrames: 480, markBonus: .3, spend: 25 },

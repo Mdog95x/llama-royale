@@ -2,11 +2,11 @@
    Plain data manipulation only (entities / emitters / cutscene): no meshes, no DOM, no Math.random (seeded m.rng).
      sports_fanatic      passive: the Yarn Meter (0..100) + level bonuses, celebrations, voice lines, the Yarn Shield burst
      yarn_assault        LMB x3 / run / air / HOLD: yarn projectiles (a `fire` frame hook on his moves); the hold is Yarn Your Turnips
-     turnip_toss         Q  four bouncing turnips, the last one huge
-     sports_center       G  one random sport per use, announced by an icon before the attack
-     dui_express         E  a steerable cartoon bumper-car dash (also his air recovery, once per airtime)
+     sports_center       Q  Sports Ball Roulette: one random ball per throw (football / basketball / baseball / soccer / bowling / tennis / volleyball)
+     (G Corn Vomit, V Football Tackle, E Yarn Grapple: shared volley / melee_move abilities configured in character.js)
+     (Yarn Your Turnips = the charged flail heavy; Corn Vomit / Football Tackle / Yarn Grapple = shared volley / melee_move abilities)
      (Yarn Shield        hold shield: sim/defense.js lock + the burst in this passive's onEvent)
-     higher_than_corn    F  ultimate: speaker, beer, aimable corn barrage (armoured 'ult' state), then the Cornpocalypse
+     higher_than_corn    F  ultimate: speaker + Creed, he RISES ('Higher'), an aimable corn barrage from above with a colossal tidal wave of corn, then the Cornpocalypse
    NOTHING here involves gas or digestive-gas humour; the corn is cartoon-comedic and exclusive to the ultimate.
    NO randomised inputs: every random roll below picks WHAT happens (which sport, which voice line), never where Red goes. */
 (function () {
@@ -18,7 +18,8 @@
   const foesOf = (m, f) => sim.foesOf(m, f);
   const floorAt = (m, x, y, z) => { const v = sim.floorBelow(m, { x, y: y + 1.6, z }); return v === -Infinity ? 0 : v; };
   const levelOf = (P, y) => { let l = 0; for (let i = 0; i < P.levels.length; i++) if (y >= P.levels[i].at) l = i; return l; };
-  const SPORTS = ['football', 'basketball', 'baseball', 'hockey', 'soccer'];
+  const ease = q => q * q * (3 - 2 * q);
+  const SPORTS = ['football', 'basketball', 'baseball', 'soccer', 'bowling', 'tennis', 'volleyball'];   // Sports Ball Roulette (Q): one random ball per throw
 
   /* ---------------- voice lines (random, never the same line twice in a row, shared cooldown) ---------------- */
   function say(m, f, group, force) {
@@ -81,24 +82,28 @@
       const P = defOf(f).passive, p = f.p;
       if (h.fx && h.fx.indexOf('yarn_') === 0 && h.fx !== 'yarn_burst') {
         const b = P.levels[h.lvl != null ? h.lvl : (p.lvl || 0)].yarn;               // the level when it was THROWN (an empowered heavy spends meter first)
-        return b ? Object.assign({}, h, { damage: h.damage * (1 + b) }) : h;
+        let out = b ? Object.assign({}, h, { damage: h.damage * (1 + b) }) : h;
+        const a = f.act;                                                               // Master of Yarn: the flail's first connect of a swing spends meter and hits harder
+        if (h.fx === 'yarn_flail' && a && p.yarn >= P.yarn.empowerAt && !a.yarnEmp) {
+          const E = P.assault[3].empowered; a.yarnEmp = true; p.yarn = Math.max(0, p.yarn - P.yarn.empowerCost);
+          out = Object.assign({}, out, { damage: out.damage * (1 + E.damage), empowered: true }); sim.emit(m, { type: 'yarn_empower', id: f.id, x: f.x, y: f.y, z: f.z });
+        } else if (h.fx === 'yarn_flail' && a && a.yarnEmp) out = Object.assign({}, out, { damage: out.damage * (1 + P.assault[3].empowered.damage), empowered: true });
+        return out;
       }
       return h;
     },
     onDealt(m, f, tgt, h) {
       const P = defOf(f).passive, G = P.yarn.gain, p = f.p, fx = h.fx || '';
-      if (fx.indexOf('yarn_') === 0 && fx !== 'yarn_burst') {
-        addYarn(m, f, fx === 'yarn_big' ? G.heavy : G.yarnHit);
+      if ((fx.indexOf('yarn') === 0) && fx !== 'yarn_burst') {                                          // every yarn attack (balls, flail, whip): TANGLED UP
+        addYarn(m, f, fx === 'yarn_big' || fx === 'yarn_flail' ? G.heavy : G.yarnHit);
         if (fx === 'yarn_3') { addYarn(m, f, G.comboEnd); p.pumpT = P.celebrate.pump; sim.emit(m, { type: 'fist_pump', id: f.id, x: f.x, y: f.y, z: f.z }); say(m, f, 'combo'); }
-        if (fx === 'yarn_big') {
+        if (fx === 'yarn_big' || fx === 'yarn_flail') {                                            // the heavy (the flail) tangles longer
           const T = P.assault[3].tangle; sim.applySlow(tgt, T.factor, T.frames + (h.empowered ? P.assault[3].empowered.frames : 0));
           sim.emit(m, { type: 'yarn_tangle', id: f.id, target: tgt.id, x: tgt.x, y: tgt.y + 1, z: tgt.z });
-        } else if (P.levels[p.lvl || 0].slow) sim.applySlow(tgt, P.slow.factor, P.slow.frames);       // Master of Yarn: a brief slowdown
+        } else { const L = P.levels[p.lvl || 0].slow; sim.applySlow(tgt, L ? P.slow.strong : P.slow.factor, P.slow.frames); sim.emit(m, { type: 'tangle', id: f.id, target: tgt.id, fx, x: tgt.x, y: tgt.y + 1, z: tgt.z }); }   // Tangled Up: a brief, non-stacking slow on EVERY yarn hit (stronger at Master of Yarn)
         sim.emit(m, { type: 'yarn_hit', id: f.id, target: tgt.id, fx, x: tgt.x, y: tgt.y + 1, z: tgt.z });
-      } else if (fx === 'turnip') { addYarn(m, f, G.turnip); if (h.wrapped) sim.applySlow(tgt, h.wrapped.slow, h.wrapped.frames); }
-      else if (fx === 'turnip_big') addYarn(m, f, G.turnipBig);
-      else if (fx === 'sport') { addYarn(m, f, G.sport); sim.emit(m, { type: 'sport_hit', id: f.id, sport: h.sport, target: tgt.id, x: tgt.x, y: tgt.y + 1, z: tgt.z }); }
-      else if (fx === 'dui') addYarn(m, f, G.dui);
+      } else if (fx.indexOf('sport_') === 0) { addYarn(m, f, G.sport); sim.emit(m, { type: 'sport_hit', id: f.id, sport: h.sport, target: tgt.id, x: tgt.x, y: tgt.y + 1, z: tgt.z }); }
+      else if (fx === 'corn_vomit' || fx === 'tackle') addYarn(m, f, G.sport * .5);
     },
     onEvent(m, f, ev, c) {
       const G = c.yarn.gain, p = f.p;
@@ -123,35 +128,24 @@
     return n;
   }
 
-  /* idle gestures: nursing a beer, yarn tricks, pretend sports watching (cosmetic; the renderer reads f.p.gest) */
+  /* idle gestures: yarn tricks, pretend sports watching (cosmetic; the renderer reads f.p.gest) */
   function tickGesture(m, f, c) {
     const p = f.p, G = c.celebrate;
     if (p.gestT > 0) { p.gestT--; if (f.state !== 'neutral' || !f.ground || f.idleT < 2) { p.gestT = 0; p.gest = null; } else if (p.gestT === 0) p.gest = null; }
     else if (f.state === 'neutral' && f.ground && f.idleT >= p.gestAt && f.tauntT <= 0) {
-      const kinds = ['beer', 'yarn', 'sports'], kind = kinds[ri(m, 0, kinds.length - 1)];
+      const kinds = ['yarn', 'sports', 'yarn'], kind = kinds[ri(m, 0, kinds.length - 1)];       // no drinking
       p.gest = kind; p.gestT = ri(m, G.idleFrames[0], G.idleFrames[1]); p.gestAt = ri(m, G.idleAfter[0], G.idleAfter[1]); f.idleT = 0;
       sim.emit(m, { type: 'red_gesture', id: f.id, kind, x: f.x, y: f.y, z: f.z });
       say(m, f, 'idle');
     }
   }
 
-  /* moves that need frame hooks: the catchphrase on Yarn Your Turnips, the sports icon, the DUI car trail and its break-up */
+  /* moves that need frame hooks: the catchphrase on Yarn Your Turnips */
   function tickMoves(m, f, c, a) {
     if (!a) return;
     const id = a.move.id;
     if (id === 'yarn_your_turnips') {
       if (a.t === 1) { catchphrase(m, f, 'heavy'); sim.emit(m, { type: 'turnips_windup', id: f.id, frames: a.move.windup, x: f.x, y: f.y, z: f.z, empowered: f.p.yarn >= c.yarn.empowerAt }); }
-    } else if (id === 'dui_express') {
-      const T = a.move;
-      if (a.t === 1) { sim.emit(m, { type: 'dui_start', id: f.id, air: !f.ground, x: f.x, y: f.y, z: f.z }); say(m, f, 'dui'); }
-      if (a.t > T.windup && a.t <= T.windup + T.active && a.t % 2 === 0) sim.emit(m, { type: 'dui_trail', id: f.id, x: f.x, y: f.y, z: f.z, air: !f.ground, dx: Math.sin(f.atkAng), dz: Math.cos(f.atkAng) });
-      if (!a.done && a.t >= T.windup + T.active) { a.done = true; sim.emit(m, { type: 'dui_end', id: f.id, x: f.x, y: f.y, z: f.z, air: !f.ground }); }
-      /* sliding out from under an attack feeds the meter (once per 45 frames) */
-      if (f.p.evT <= 0 && a.t <= T.windup + T.active) {
-        let near = false;
-        for (const o of m.fighters) if (o !== f && sim.alive(o) && (o.state === 'attack' || o.state === 'grab') && o.act && o.act.t > 0 && Math.hypot(o.x - f.x, o.z - f.z) < 3 && Math.abs(o.y - f.y) < 2.4) { near = true; break; }
-        if (near) { f.p.evT = 45; addYarn(m, f, c.yarn.gain.evade); sim.emit(m, { type: 'yarn_gain', id: f.id, why: 'dui' }); }
-      }
     }
   }
 
@@ -187,74 +181,48 @@
     }
   });
 
-  /* ---------------- Q: Turnip Toss ---------------- */
-  LR.abilities.register('turnip_toss', {
-    slots: ['ranged'],
-    canStart(m, f) { return f.state === 'neutral' && f.ground; },
-    start(m, f, c, n) {
-      const at = []; for (let i = 0; i < c.count; i++) at.push(c.windup + 1 + i * c.spacing);
-      const mv = { id: 'turnip_toss', animation: c.animation, windup: c.windup, active: (c.count - 1) * c.spacing, recovery: c.recovery, hit: null, moveMult: .4, fire: { ability: 'turnip_toss', at } };
-      sim.beginMove(m, f, n, 'toss', mv, { assist: 6 });
-      sim.emit(m, { type: 'turnip_start', id: f.id, x: f.x, y: f.y, z: f.z });
-    },
-    fire(m, f, a, mv, i, n) {
-      const c = defOf(f).ranged, P = defOf(f).passive, p = f.p, big = i === c.count - 1, lv = p.lvl || 0;
-      const spread = big ? 0 : (i - (c.count - 2) / 2) * c.fan, ang = f.atkAng + spread, sx = Math.sin(ang), sz = Math.cos(ang);
-      const wrapped = !big && m.rng() < c.wrapChance * (lv >= c.wrapLevel ? 1.6 : 1);
-      const hit = Object.assign({}, big ? c.big : c.hit);
-      if (wrapped) hit.damage *= 1 + c.wrap.damage;
-      const sp = c.speed * (big ? .9 : 1), pitch = n && n.aim && n.aim.y != null ? clamp(n.aim.y, -.8, .8) * .06 : 0, rad = big ? c.bigRadius : c.radius;
-      const e = sim.spawnEntity(m, {
-        type: 'linear', owner: f.id, x: f.x + sx * .9, y: f.y + 1.5, z: f.z + sz * .9, vx: sx * sp, vz: sz * sp, vy: c.lob + pitch, gravity: c.gravity, yaw: ang, life: c.life,
-        bounce: Object.assign({}, c.bounce), shape: { type: 'cylinder', radius: rad, yMin: -.5, yMax: 2.1 }, bounds: { type: 'radial', margin: 6 }, despawnOnHit: true,
-        visual: { id: 'turnip', big, wrapped, i, spin: .3 + m.rng() * .2 },
-        hit: sim.makeHit(hit, { fx: hit.fx, melee: false, wrapped: wrapped ? c.wrap : null })
-      });
-      sim.emit(m, { type: 'turnip_throw', id: f.id, i, big, wrapped, x: e.x, y: e.y, z: e.z, dx: sx, dz: sz });
-    }
-  });
-
-  /* ---------------- G: Sports Center ---------------- */
   LR.abilities.register('sports_center', {
-    slots: ['special'],
-    canStart(m, f) { return f.state === 'neutral' && f.ground; },
+    slots: ['ranged', 'special'],
+    canStart(m, f) { return f.state === 'neutral'; },
     start(m, f, c, n) {
       const p = f.p;
       let sport = SPORTS[ri(m, 0, SPORTS.length - 1)];
       if (sport === p.lastSport) sport = SPORTS[(SPORTS.indexOf(sport) + 1 + ri(m, 0, SPORTS.length - 2)) % SPORTS.length];      // never the same sport twice running
       p.sport = p.lastSport = sport;
-      const mv = { id: 'sports_center', animation: c.animation, sport, windup: c.windup, active: 0, recovery: c.recovery, hit: null, moveMult: .25, fire: { ability: 'sports_center', at: [c.windup + 1] } };
+      const mv = { id: 'sports_center', animation: c.animation, sport, windup: c.windup, active: 0, recovery: c.recovery, hit: null, moveMult: .25, cfg: c, fire: { ability: 'sports_center', at: [c.windup + 1] } };
       sim.beginMove(m, f, n, 'sports', mv, { assist: 6 });
       sim.emit(m, { type: 'sport_icon', id: f.id, sport, frames: c.windup, x: f.x, y: f.y, z: f.z });         // the anticipation tell
     },
     fire(m, f, a, mv, i, n) {
-      const c = defOf(f).special, sport = mv.sport, S = c.sports[sport], p = f.p;
+      const c = mv.cfg, sport = mv.sport, S = c.sports[sport], p = f.p;
       const [t, d] = sim.nearest(m, f);
       if (t && d < 14) { const want = Math.atan2(t.x - f.x, t.z - f.z); if (Math.abs(U.wrapAngle(want - f.atkAng)) < .35) { f.atkAng = want; f.faceWant = want; } }
       const ang = f.atkAng, sx = Math.sin(ang), sz = Math.cos(ang), y0 = f.y + 1.2;
-      const hit = Object.assign({ shield: c.shield, shake: { amount: .2, scope: 'involved', onShield: false } }, S.hit, { fx: 'sport' });
-      const em = { id: m.nextId++, ability: 'sports_center', owner: f.id, t: 0, items: [] };
+      const hit = Object.assign({ shield: c.shield, shake: { amount: .2, scope: 'involved', onShield: false } }, S.hit, { fx: 'sport_' + sport });
+      const em = { id: m.nextId++, ability: 'sports_center', owner: f.id, t: 0, items: [], cfg: c };
       const ent = (extra) => sim.spawnEntity(m, Object.assign({
         type: 'linear', owner: f.id, x: f.x + sx * 1.0, y: y0, z: f.z + sz * 1.0, vx: sx * S.speed, vz: sz * S.speed, vy: 0, yaw: ang, life: S.life,
         shape: { type: 'cylinder', radius: S.radius, yMin: -.5, yMax: 2.0 }, bounds: { type: 'radial', margin: 6 }, despawnOnHit: true,
-        visual: { id: 'sport_ball', sport, size: S.radius, t: 0 }, hit: sim.makeHit(hit, { fx: 'sport', sport, melee: false })
+        visual: { id: 'sport_ball', sport, size: S.visual || S.radius, t: 0 }, hit: sim.makeHit(hit, { fx: 'sport_' + sport, sport, melee: false })
       }, extra));
       if (sport === 'football') {                                                              // spiralling: the emitter steers it along a helix
         const e = ent({}); em.items.push({ kind: 'football', eid: e.id, ang, k: 0 });
       } else if (sport === 'baseball') {                                                       // a pitch drifts in, then the bat launches it
         const e = ent({ vx: 0, vz: 0, hit: null, life: S.pitchFrames + S.life + 6, x: f.x + sx * 1.5, y: f.y + 1.6, z: f.z + sz * 1.5 });
         em.items.push({ kind: 'baseball', eid: e.id, ang, k: 0 });
-      } else if (sport === 'hockey') {                                                         // a low puck that follows the floor: jump it
-        const e = ent({ y: floorAt(m, f.x + sx, f.y, f.z + sz) + .25, shape: { type: 'cylinder', radius: S.radius, yMin: -.25, yMax: 1.1 } });
-        em.items.push({ kind: 'hockey', eid: e.id, ang, k: 0 });
+      } else if (sport === 'bowling') {                                                        // a heavy ball that ROLLS along the floor: jump it
+        const e = ent({ y: floorAt(m, f.x + sx, f.y, f.z + sz) + .3, despawnOnHit: false, roll: Object.assign({}, S.roll), shape: { type: 'cylinder', radius: S.radius, yMin: -.3, yMax: 1.2 } });
+        em.items.push({ kind: 'bowling', eid: e.id, ang, k: 0 });
       } else if (sport === 'basketball') ent({ vy: S.vy, gravity: S.gravity, bounce: Object.assign({}, S.bounce) });
-      else ent({ vy: S.vy, gravity: S.gravity, bounce: Object.assign({}, S.bounce), y: f.y + .9 });        // soccer: a powerful kick
+      else if (sport === 'tennis') ent({ vy: S.vy, gravity: S.gravity, bounce: Object.assign({}, S.bounce), y: f.y + 1.4 });              // lively, jittery bounces
+      else if (sport === 'volleyball') ent({ vy: S.vy, gravity: S.gravity, bounce: Object.assign({}, S.bounce), y: f.y + 1.8 });          // a high arc that drops onto foes
+      else ent({ vy: S.vy, gravity: S.gravity, bounce: Object.assign({}, S.bounce), ricochet: Object.assign({}, S.ricochet), y: f.y + .9 });        // soccer: a powerful kick that ricochets off walls
       if (em.items.length) m.emitters.push(em);
       sim.emit(m, { type: 'sport_launch', id: f.id, sport, x: f.x + sx, y: y0, z: f.z + sz, dx: sx, dz: sz });
       say(m, f, 'sport');
     },
     tickEmitter(m, em) {
-      const f = m.fighters[em.owner], S = defOf(f).special.sports;
+      const f = m.fighters[em.owner], S = em.cfg.sports;
       em.t++;
       let live = 0;
       for (const it of em.items) {
@@ -266,39 +234,18 @@
           const w = A.spiral.freq, amp = A.spiral.amp;
           e.vx = sx * A.speed + sz * amp * w * Math.cos(it.k * w) * .5; e.vz = sz * A.speed - sx * amp * w * Math.cos(it.k * w) * .5;
           e.visual.t = it.k;
-        } else if (it.kind === 'hockey') {
-          e.y = floorAt(m, e.x, e.y, e.z) + .25; e.visual.t = it.k;
+        } else if (it.kind === 'bowling') {
+          e.y = floorAt(m, e.x, e.y, e.z) + .3; e.visual.t = it.k;
         } else if (it.kind === 'baseball') {
           e.visual.t = it.k;
           if (it.k === A.pitchFrames) {
             e.vx = sx * A.speed; e.vz = sz * A.speed; e.y = m.fighters[em.owner].y + 1.4; e.life = A.life;
-            e.hit = sim.makeHit(Object.assign({ shield: defOf(f).special.shield, shake: { amount: .3, scope: 'involved', onShield: false } }, A.hit, { fx: 'sport' }), { fx: 'sport', sport: 'baseball', melee: false });
+            e.hit = sim.makeHit(Object.assign({ shield: em.cfg.shield, shake: { amount: .3, scope: 'involved', onShield: false } }, A.hit, { fx: 'sport_baseball' }), { fx: 'sport_baseball', sport: 'baseball', melee: false });
             sim.emit(m, { type: 'bat_swing', id: f.id, x: e.x, y: e.y, z: e.z, dx: sx, dz: sz });
           }
         }
       }
       return live === 0;
-    }
-  });
-
-  /* ---------------- E: DUI Express ---------------- */
-  LR.abilities.register('dui_express', {
-    slots: ['splash'],
-    canStart(m, f) { return f.state === 'neutral' && (f.ground || !f.airAbil); },                              // one air use per airtime
-    start(m, f, c, n) {
-      const air = !f.ground, T = air ? c.air : c.ground;
-      let intent = n;
-      if (air) f.airAbil = true;
-      if (Math.hypot(n.mx, n.mz) <= .2) {                                                                   // no stick: forward on the ground; toward home when recovering
-        const r = Math.hypot(f.x, f.z);
-        if (air && (r > m.arena.radius * .75 || f.y < -1)) intent = Object.assign({}, n, { mx: -f.x / (r || 1), mz: -f.z / (r || 1) });
-        else intent = Object.assign({}, n, { mx: Math.sin(f.ang), mz: Math.cos(f.ang) });
-      }
-      const total = T.windup + T.active;
-      const mv = { id: 'dui_express', animation: c.animation, windup: T.windup, active: T.active, recovery: T.recovery, landingLag: c.landingLag, advance: { speed: T.speed, frames: total },
-        float: air ? { frames: total, vy: T.floatVy } : null, hit: Object.assign({}, c.hit), steer: c.steer };
-      sim.beginMove(m, f, intent, 'dui', mv, { assist: 0 });
-      f.inv = Math.max(f.inv, c.inv || 0);
     }
   });
 
@@ -317,6 +264,19 @@
       zone: { kind: 'corn', radius, accel: .35, decel: .12 }, visual: { id: 'corn_pile', radius, life } });             // a zone SLIPS everyone but its owner: "less ground traction"
   }
 
+  /* the TIDAL WAVE: a wide wall of corn (a row of segments across the wave front) rolls outward from him; each victim is hit ONCE (mn guard)
+     with strong knockback in the wave's direction. Jump it or get out of its lane. */
+  function cornWave(m, f, W, ang) {
+    const dx = Math.sin(ang), dz = Math.cos(ang), px = dz, pz = -dx, n = W.segments, hit = sim.makeHit(W.hit, { fx: 'corn_wave', melee: false, mn: W.mn });
+    for (let i = 0; i < n; i++) {
+      const o = (i - (n - 1) / 2) * W.spacing, x = f.x + dx * W.start + px * o, z = f.z + dz * W.start + pz * o;
+      sim.spawnEntity(m, { type: 'linear', owner: f.id, x, y: floorAt(m, x, f.y, z), z, vx: dx * W.speed, vz: dz * W.speed, vy: 0, yaw: ang, life: W.life,
+        shape: { type: 'cylinder', radius: W.radius, yMin: -.5, yMax: W.height }, bounds: { type: 'radial', margin: 3 }, despawnOnHit: false, mn: W.mn,
+        visual: { id: 'corn_wave', k: i, n, height: W.height }, hit });
+    }
+    sim.emit(m, { type: 'corn_tidal', id: f.id, x: f.x, y: f.y, z: f.z, dx, dz, width: n * W.spacing });
+    sim.emit(m, { type: 'shake', amount: .5, scope: 'global', ids: [f.id] });
+  }
   LR.abilities.register('higher_than_corn', {
     slots: ['ultimate'],
     canStart(m, f) { return !m.emitters.some(e => e.owner === f.id && e.ability === 'higher_than_corn'); },
@@ -330,9 +290,10 @@
       const S = c.cutscene, pos = { owner: f.id, x: f.x, y: f.y, z: f.z };
       if (t === 1) sim.emit(m, Object.assign({ type: 'ult_duck' }, pos));
       if (t === S.speakerAt) { f.p.musicOn = true; sim.emit(m, Object.assign({ type: 'ult_music', on: true, beat: c.music.beat, bpm: c.music.bpm }, pos)); sim.emit(m, Object.assign({ type: 'speaker_up' }, pos)); say(m, f, 'idle', true); }
-      else if (t === S.beerAt) sim.emit(m, Object.assign({ type: 'beer_up' }, pos));
-      else if (t === S.chugEnd) sim.emit(m, Object.assign({ type: 'chug_end' }, pos));
-      else if (t === S.cheeksAt) sim.emit(m, Object.assign({ type: 'cheeks' }, pos));
+      else if (t === S.ascendAt) sim.emit(m, Object.assign({ type: 'red_ascend' }, pos));                                 // "Higher": he starts to rise
+      else if (t === S.hoverAt) sim.emit(m, Object.assign({ type: 'red_hover' }, pos));
+      if (t >= S.ascendAt) f.p.lift = c.lift * ease(clamp((t - S.ascendAt) / (S.hoverAt - S.ascendAt), 0, 1));        // cosmetic: the renderer raises him (gameplay stays on the floor)
+      if (t === S.cheeksAt) sim.emit(m, Object.assign({ type: 'cheeks' }, pos));
       else if (t === S.eyesAt) sim.emit(m, Object.assign({ type: 'eyes' }, pos));
       if (t === S.typeStart) sim.emit(m, Object.assign({ type: 'ult_line', id: 'corn_time', text: c.line }, pos));     // mandatory: spoken on every activation
       if (t % c.music.beat === c.music.startAt % c.music.beat && t >= c.music.startAt) sim.emit(m, { type: 'ult_beat', owner: f.id, i: Math.round((t - c.music.startAt) / c.music.beat), cut: true });
@@ -359,7 +320,8 @@
       /* limited, responsive movement (he never gets stuck, and cannot walk off the stage: his steps are clipped at the rim) */
       { const sp = st.speed * K.moveMult; let vx = n.mx * sp, vz = n.mz * sp; const nx = f.x + vx, nz = f.z + vz, R = m.arena.radius - 1;
         if (Math.hypot(nx, nz) > R && Math.hypot(nx, nz) > Math.hypot(f.x, f.z)) { vx = 0; vz = 0; } f.vx = vx; f.vz = vz; }
-      const mouth = { x: f.x + Math.sin(p.cAng) * .75, y: f.y + 1.75, z: f.z + Math.cos(p.cAng) * .75 };
+      p.lift = t < K.frames ? c.lift + Math.sin(t * .08) * .25 : c.lift * (1 - ease(clamp((t - K.frames) / 30, 0, 1)));   // hovering high, then floating back down for the breath
+      const mouth = { x: f.x + Math.sin(p.cAng) * .75, y: f.y + 1.75 + p.lift, z: f.z + Math.cos(p.cAng) * .75 };
       if (t % K.beatFrames === 0 && t > 0) sim.emit(m, { type: 'ult_beat', owner: f.id, i: Math.round((t + c.cutscene.frames - c.music.startAt) / K.beatFrames) });
       if (t < K.frames) {
         const k = t / K.frames;
@@ -386,6 +348,7 @@
             if (e) sim.emit(m, { type: 'corn_pile', id: f.id, x: e.x, y: e.y, z: e.z });
           }
         }
+        if (t === K.wave.at) cornWave(m, f, K.wave, p.cAng);                                                   // the colossal TIDAL WAVE of corn sweeps across the arena
         if (t === Math.round(K.frames * .72)) say(m, f, 'hurt', true);
       } else {
         if (t === K.frames) sim.emit(m, { type: 'corn_stop', id: f.id, x: f.x, y: f.y, z: f.z });                // the vomiting stops
@@ -415,8 +378,8 @@
         const x = i % 2 === 0 && q ? q.x + (m.rng() - .5) * q.hw : Math.sin(i * 2.4) * (m.arena.radius - 3) * m.rng(), z = i % 2 === 0 && q ? q.z + (m.rng() - .5) * q.hd : Math.cos(i * 2.4) * (m.arena.radius - 3) * m.rng();
         pileAt(m, f, x, z, F.pileLife, K.piles.radius);
       }
-      f.p.celT = F.celebrate;
-      sim.emit(m, { type: 'red_celebrate', id: f.id, kind: 'ult', x: f.x, y: f.y, z: f.z });         // wipes his mouth, raises another beer: cosmetic only (controls are never locked)
+      f.p.celT = F.celebrate; f.p.lift = 0;
+      sim.emit(m, { type: 'red_celebrate', id: f.id, kind: 'ult', x: f.x, y: f.y, z: f.z });         // wipes his mouth, a touchdown celebration: cosmetic only (controls are never locked)
     },
     /* the owner was knocked out / eliminated mid-ultimate: stop the music (the engine wipes f.p on a KO, so nothing else would) */
     onOwnerKO(m, f) { sim.emit(m, { type: 'ult_music', on: false, owner: f.id, ko: true }); },
@@ -443,10 +406,11 @@
 
   /* ---------------- AI profile: a spacing trickster who throws things ---------------- */
   LR.aiProfiles.register('red', Object.freeze(Object.assign({}, LR.aiProfiles.get('default'), {
-    meleeRange: 3.4, closeSlow: 1.6, heavyW: .2, comboW: .5, grabW: .06, backoffW: .2, dodgeAwayW: .14, heavyHold: [2, 6],
+    meleeRange: 3.4, closeSlow: 1.6, heavyW: .22, comboW: .5, grabW: .06, backoffW: .2, dodgeAwayW: .14, heavyHold: [16, 50],   // the flail is a real held charge
     keep: 4.2, shoot: [2.4, 13], shootProb: .7, tapChance: .6, decideCd: [12, 26],
-    splashRange: 3.2, splashProb: .05, rangedMin: 3, rangedMax: 11, rangedProb: .035,
-    specialProb: .035, specialWhen: (f, d) => d > 3.5 && d < 12,
+    splashRange: 0, splashProb: 0, rangedMin: 3, rangedMax: 13, rangedProb: .045,                 // Yarn Grapple is kept for recovery; the ball roulette at range
+    specialProb: .04, specialWhen: (f, d) => d < 5,                                                // Corn Vomit up close
+    special2Prob: .03, special2When: (f, d) => d > 2 && d < 6,                                     // Football Tackle at short range
     ultRange: 13, ultProb: .08
   })));
 })();

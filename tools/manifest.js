@@ -7,7 +7,7 @@ module.exports = [
   ['config/rules.js', P], ['config/pacing.js', P], ['config/arenas.js', P], ['config/kahler_farms.js', P], ['config/hud.js', P], ['config/controls.js', P], ['config/soundtrack.js', P],
   ['sim/util.js', P], ['sim/arena.js', P], ['sim/states.js', P], ['sim/input.js', P], ['sim/combat.js', P], ['sim/entities.js', P], ['sim/tactics.js', P], ['sim/rivalry.js', P],
   ['sim/movement.js', P], ['sim/moves.js', P], ['sim/defense.js', P], ['sim/grab.js', P],
-  ['sim/abilities/radial_burst.js', P], ['sim/abilities/projectile.js', P], ['sim/abilities/charge_burst.js', P], ['sim/identity.js', P],
+  ['sim/abilities/radial_burst.js', P], ['sim/abilities/projectile.js', P], ['sim/abilities/kit.js', P], ['sim/abilities/charge_burst.js', P], ['sim/identity.js', P],
   ['sim/props.js', P], ['sim/results.js', P], ['sim/farm.js', P], ['sim/meter.js', P], ['sim/fighter.js', P], ['sim/match.js', P],
   ['ai/profiles.js', P], ['ai/brain.js', P],
   ['characters/neon_llama/abilities.js', P],

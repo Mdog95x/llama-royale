@@ -1,12 +1,9 @@
 /* ==== characters/green_llama/abilities.js — Green Llama's abilities (PURE) ====
    Plain data manipulation only (entities / emitters / cutscene): no meshes, no DOM, no Math.random (seeded m.rng).
-     natural_speed       passive: the GAS METER (internal key `rage`: builds while he moves fast and fights), levels, momentum, gestures, voice
-     beerless_breakdown  hold LMB: Turbo Smash's shockwave event (damage / knockback scaling by Gas is in the passive's beforeHit)
-     emergency_beer      G  Liquid Fuel: chug for +Gas, a speed boost and toughness, then throw the can (Beer Bullet)
-     crop_duster         Q  a fast dash that drops gas clouds (an emitter with cheap sphere checks, never per-particle damage)
-     fart_propulsion     E  a rocket dash (aim up in the air to recover; once per airtime, shared with Crop Duster)
+     natural_speed       passive: MOMENTUM (internal key `rage`: builds while he moves fast, fades while he stands still), levels, gestures, voice
+     (Running Dropkick = the charged heavy; Gas Cannon / Full Sprint / Slip 'N Slide / Gas Boost = shared volley / melee_move abilities)
      gas_counter         shield tap: a counter window that cancels the incoming hit and blasts everyone nearby
-     goy_blast           F  ultimate: a chugged beer, a rumble, metal, then ROCKET RUNS across the arena (steerable, rams foes, bounces off the edge), a warned explosion
+     goy_blast           F  ultimate: a stretch, a rumble, metal, then ROCKET RUNS across the arena (steerable, rams foes, bounces off the edge), a warned explosion
    Flatulence is a cartoon gimmick and is exclusive to this character. NO randomised inputs: random rolls pick WHAT is said / WHERE a cloud
    decorates the arena, never where Green goes or whether his controls respond. */
 (function () {
@@ -43,40 +40,39 @@
     tick(m, f, c) {
       const p = f.p, R = c.rage, B = defOf(f).special;
       if (p.rage == null) {
-        p.rage = R.start; p.lvl = 0; p.lineCd = 150; p.rageCd = 300; p.lastLine = ''; p.momT = 0; p.drinkT = 0; p.relaxT = 0; p.counterT = 0; p.counterCd = 0;
+        p.rage = R.start; p.lvl = 0; p.lineCd = 150; p.rageCd = 300; p.lastLine = ''; p.momT = 0; p.counterT = 0; p.counterCd = 0;
         p.gest = null; p.gestT = 0; p.gestAt = ri(m, c.celebrate.idleAfter[0], c.celebrate.idleAfter[1]); p.celT = 0; p.musicOn = false; p.shake = 0;
       }
-      for (const k of ['lineCd', 'rageCd', 'momT', 'drinkT', 'relaxT', 'counterCd', 'celT']) if (p[k] > 0) p[k]--;
-      /* the GAS meter (internal key: rage) builds while he moves fast and fights; a beer (Liquid Fuel) makes it build faster; standing around lets it settle */
+      for (const k of ['lineCd', 'rageCd', 'momT', 'counterCd', 'celT']) if (p[k] > 0) p[k]--;
+      /* MOMENTUM (internal key: rage) builds while he moves fast and fights; standing still lets it fade. (Liquid Fuel removed: no drinking)d faster; standing around lets it settle */
       const spd = Math.hypot(f.vx || 0, f.vz || 0), top = defOf(f).stats.speed;
-      if (f.state !== 'ult') { if (spd > top * R.moveFrac) addRage(m, f, R.perSecond / 60 * (p.drinkT > 0 ? B.rateMult : 1)); else if (f.state === 'neutral' && spd < .02) addRage(m, f, -R.idleDecay / 60); }
+      if (f.state !== 'ult') { if (spd > top * R.moveFrac) addRage(m, f, R.perSecond / 60); else if (f.state === 'neutral' && spd < .02) addRage(m, f, -R.idleDecay / 60); }
       const lvl = levelOf(c, p.rage);
       if (lvl !== p.lvl) { sim.emit(m, { type: 'rage_level', id: f.id, level: lvl, name: c.levels[lvl].name, up: lvl > p.lvl, x: f.x, y: f.y, z: f.z }); p.lvl = lvl; }
       p.shake = 0;                                              // kept for save/replay compatibility: Green Llama no longer trembles
       const L = c.levels[lvl];
-      f.mod.dmg = L.dmg; f.mod.atk = L.atk; { const fuel = p.drinkT > 0 ? (defOf(f).special.fuelSpeed || 0) : 0; f.mod.speed = Math.min(R.speedCap + fuel, L.speed + (p.momT > 0 ? R.momentum.speed : 0) + fuel); }   // Liquid Fuel: a beer is also a brief speed boost
-      f.mod.res = L.res + (p.drinkT > 0 ? B.res : 0);
+      f.mod.dmg = L.dmg; f.mod.atk = L.atk; f.mod.speed = Math.min(R.speedCap, L.speed + (p.momT > 0 ? R.momentum.speed : 0));   // Liquid Fuel: a beer is also a brief speed boost
+      f.mod.res = L.res;
       /* Gas Counter window bookkeeping: a window that expires unused is a small disappointing fart */
       if (p.counterT > 0) { p.counterT--; if (p.counterT === 0 && f.state === 'attack' && f.act && f.act.move.id === 'gas_counter') sim.emit(m, { type: 'counter_fizzle', id: f.id, x: f.x, y: f.y, z: f.z }); }
       /* Fart Propulsion exhaust trail */
       const a = f.state === 'attack' && f.act, mv = a && a.move;
       if (mv && mv.id === 'fart_propulsion' && a.t > mv.windup && a.t <= mv.windup + mv.active && a.t % 2 === 0) sim.emit(m, { type: 'prop_trail', id: f.id, x: f.x, y: f.y, z: f.z, air: !f.ground, dx: Math.sin(f.atkAng), dz: Math.cos(f.atkAng) });
-      if (mv && mv.id === 'beerless_breakdown' && a.t === 1) { sim.emit(m, { type: 'breakdown_windup', id: f.id, frames: mv.windup, rage: p.rage, x: f.x, y: f.y, z: f.z }); if (p.rage >= 60) say(m, f, 'rage', true); else say(m, f, 'heavy'); }
+      if (mv && mv.id === 'running_dropkick' && a.t === 1) { sim.emit(m, { type: 'dropkick_start', id: f.id, rage: p.rage, x: f.x, y: f.y, z: f.z }); say(m, f, 'heavy'); }
       tickGesture(m, f, c);
       if (p.rage >= c.voice.rageFrom && f.state !== 'ult' && p.rageCd <= 0 && (f.state === 'attack' || f.idleT > 40)) say(m, f, 'rage');
       if (p.musicOn && !f.ultActive && !(m.cutscene && m.cutscene.owner === f.id)) { p.musicOn = false; sim.emit(m, { type: 'ult_music', on: false, owner: f.id }); }
     },
-    /* Beerless Breakdown: more damage / knockback with Rage; Gas Counter / beer buff are in beforeTaken below */
+    /* Running Dropkick: more damage / knockback with Momentum; the Gas Counter is in beforeTaken below */
     beforeHit(m, f, tgt, h) {
-      if (h.fx !== 'breakdown') return h;
+      if (h.fx !== 'dropkick') return h;
       const B = defOf(f).passive.breakdown, r = f.p.rage || 0;
       return Object.assign({}, h, { damage: h.damage * (1 + r * B.dmgPerRage), knockback: { base: h.knockback.base * (1 + r * B.kbPerRage), scale: h.knockback.scale * (1 + r * B.kbPerRage) } });
     },
-    /* an INCOMING hit: the Gas Counter cancels it; a recent beer takes the edge off */
+    /* an INCOMING hit: the Gas Counter cancels it */
     beforeTaken(m, f, att, h) {
       const p = f.p; if (!p || p.rage == null || h.grab) return;
       if (p.counterT > 0 && f.state === 'attack' && f.act && f.act.move.id === 'gas_counter' && att && att !== f) { counterBlast(m, f, att); return false; }
-      if (p.drinkT > 0 && h.damage) return Object.assign({}, h, { damage: h.damage * defOf(f).special.dmgTaken });
     },
     onDealt(m, f, tgt, h) {
       const P = defOf(f).passive, R = P.rage, p = f.p, fx = h.fx || '';
@@ -91,117 +87,19 @@
     }
   });
 
-  /* idle gestures: casual beer, laughter, accidental toots, pocket checks, raised fists (cosmetic; the renderer reads f.p.gest) */
+  /* idle gestures: laughter and accidental toots (cosmetic; the renderer reads f.p.gest) */
   function tickGesture(m, f, c) {
     const p = f.p, G = c.celebrate;
     if (p.gestT > 0) { p.gestT--; if (f.state !== 'neutral' || !f.ground || f.idleT < 2) { p.gestT = 0; p.gest = null; } else if (p.gestT === 0) p.gest = null; }
     else if (f.state === 'neutral' && f.ground && f.idleT >= p.gestAt && f.tauntT <= 0) {
-      const K = [['beer', 'laugh', 'toot'], ['beer', 'laugh', 'toot'], ['beer', 'toot', 'laugh'], ['toot', 'laugh', 'beer']][p.lvl || 0], kind = K[ri(m, 0, K.length - 1)];   // laid-back gestures only
+      const K = ['laugh', 'toot', 'laugh'], kind = K[ri(m, 0, K.length - 1)];   // laid-back gestures only (no drinking)
       p.gest = kind; p.gestT = ri(m, G.idleFrames[0], G.idleFrames[1]); p.gestAt = ri(m, G.idleAfter[0], G.idleAfter[1]); f.idleT = 0;
       sim.emit(m, { type: 'green_gesture', id: f.id, kind, x: f.x, y: f.y, z: f.z });
-      if (kind === 'toot') { sim.emit(m, { type: 'toot', id: f.id, x: f.x, y: f.y, z: f.z }); say(m, f, 'toot'); } else if (kind === 'beer') say(m, f, 'beer'); else say(m, f, kind === 'rage' || kind === 'shake' ? 'rage' : 'idle');
+      if (kind === 'toot') { sim.emit(m, { type: 'toot', id: f.id, x: f.x, y: f.y, z: f.z }); say(m, f, 'toot'); } else say(m, f, kind === 'rage' || kind === 'shake' ? 'rage' : 'idle');
     }
   }
 
-  /* ---------------- Beerless Breakdown: the shockwave (cosmetic expanding ring; the strike itself is the move's melee hit) ---------------- */
-  LR.abilities.register('beerless_breakdown', {
-    slots: [],
-    fire(m, f) { sim.emit(m, { type: 'breakdown_wave', id: f.id, x: f.x + Math.sin(f.atkAng) * 1.2, y: f.y, z: f.z + Math.cos(f.atkAng) * 1.2, rage: f.p.rage || 0, dx: Math.sin(f.atkAng), dz: Math.cos(f.atkAng) }); }
-  });
-
-  /* ---------------- G: Emergency Beer ---------------- */
-  LR.abilities.register('emergency_beer', {
-    slots: ['special'],
-    canStart(m, f) { return f.state === 'neutral' && f.ground; },
-    start(m, f, c, n) {
-      const mv = { id: 'emergency_beer', animation: c.animation, windup: c.windup, active: 0, recovery: c.recovery, hit: null, armorRank: c.armorRank, armorDmg: c.armorDmg, fire: { ability: 'emergency_beer', at: [c.fireAt] } };
-      sim.beginMove(m, f, n, 'beer', mv, { assist: 0 });
-      sim.emit(m, { type: 'beer_open', id: f.id, frames: c.windup, x: f.x, y: f.y, z: f.z });
-    },
-    fire(m, f) {
-      const c = defOf(f).special, p = f.p, before = p.rage || 0;
-      const dropped = -addRage(m, f, c.gain);                                                          // Liquid Fuel: a beer ADDS gas
-      p.drinkT = c.buffFrames; p.relaxT = c.relaxFrames;
-      sim.emit(m, { type: 'beer_drunk', id: f.id, from: before, to: p.rage, dropped, x: f.x, y: f.y, z: f.z });
-      const sx = Math.sin(f.atkAng), sz = Math.cos(f.atkAng), C = c.can;
-      sim.spawnEntity(m, { type: 'linear', owner: f.id, x: f.x + sx * .8, y: f.y + 1.4, z: f.z + sz * .8, vx: sx * C.speed, vz: sz * C.speed, vy: C.vy, gravity: C.gravity, yaw: f.atkAng, life: C.life,
-        shape: { type: 'cylinder', radius: C.radius, yMin: -.5, yMax: 2 }, bounds: { type: 'radial', margin: 6 }, despawnOnHit: true, visual: { id: 'green_can' }, hit: sim.makeHit(C.hit, { fx: 'can', melee: false }) });
-      say(m, f, 'beer', true);
-    }
-  });
-
-  /* ---------------- Q: Crop Duster ---------------- */
-  LR.abilities.register('crop_duster', {
-    slots: ['ranged'],
-    canStart(m, f) { return f.state === 'neutral' && (f.ground || !f.airAbil); },
-    start(m, f, c, n) {
-      const air = !f.ground; if (air) f.airAbil = true;
-      let intent = n;
-      if (Math.hypot(n.mx, n.mz) <= .2) intent = Object.assign({}, n, { mx: Math.sin(f.ang), mz: Math.cos(f.ang) });
-      const total = c.windup + c.active, at = []; for (let k = c.windup + 1; k <= total; k += c.cloudEvery) at.push(k);
-      const mv = { id: 'crop_duster', animation: c.animation, windup: c.windup, active: c.active, recovery: c.recovery, landingLag: c.landingLag, advance: { speed: c.speed, frames: total },
-        float: air ? { frames: total, vy: c.floatVy } : null, steer: c.steer, hit: null, fire: { ability: 'crop_duster', at } };
-      sim.beginMove(m, f, intent, 'duster', mv, { assist: 0 });
-      sim.emit(m, { type: 'duster_start', id: f.id, x: f.x, y: f.y, z: f.z, air });
-    },
-    fire(m, f, a, mv, i) {
-      const c = defOf(f).ranged;
-      let em = m.emitters.find(e => e.owner === f.id && e.ability === 'crop_duster' && e.open);
-      if (!em || i === 0) { if (em) em.open = false; em = { id: m.nextId++, ability: 'crop_duster', owner: f.id, t: 0, clouds: [], hitT: {}, hitN: {}, open: true }; m.emitters.push(em); }
-      const x = f.x - Math.sin(f.atkAng) * .5, z = f.z - Math.cos(f.atkAng) * .5, y = f.ground ? floorAt(m, x, f.y, z) : f.y;
-      em.clouds.push({ x, y, z, t: em.t });
-      sim.spawnZone(m, f.id, x, y, z, { kind: 'gas', radius: c.cloudRadius, noSlip: true }, c.cloudLife, c.maxClouds, { id: 'green_gas', radius: c.cloudRadius, life: c.cloudLife, big: false });
-      sim.emit(m, { type: 'duster_cloud', id: f.id, x, y, z, i, dx: Math.sin(f.atkAng), dz: Math.cos(f.atkAng) });
-    },
-    /* the clouds hurt through ONE emitter: sphere checks against the (few) clouds, per-victim gap and cap (never per particle) */
-    tickEmitter(m, em) {
-      const f = m.fighters[em.owner], c = defOf(f).ranged;
-      em.t++;
-      if (em.t >= c.cloudLife + 30 || !sim.alive(f)) return true;
-      if (em.t % c.tickEvery !== 0) return false;
-      for (const o of m.fighters) {
-        if (o === f || !sim.alive(o) || o.inv > 0 || (em.hitT[o.id] || 0) > em.t || (em.hitN[o.id] || 0) >= c.maxHitsPerVictim) continue;
-        for (const q of em.clouds) {
-          if (em.t - q.t > c.cloudLife) continue;
-          const dx = o.x - q.x, dz = o.z - q.z, d = Math.hypot(dx, dz);
-          if (d > c.cloudRadius + .3 || o.y > q.y + c.vertical || o.y < q.y - 1.2) continue;               // jump over it (or dodge through it)
-          em.hitT[o.id] = em.t + c.hitGap; em.hitN[o.id] = (em.hitN[o.id] || 0) + 1;
-          sim.resolveHit(m, f, o, Object.assign({}, c.hit, { dir: d > .05 ? { x: dx / d, z: dz / d } : { x: 0, z: 1 }, melee: false, chip: true }));
-          sim.emit(m, { type: 'gas_hit', id: f.id, target: o.id, x: o.x, y: o.y + 1, z: o.z });
-          break;
-        }
-      }
-      return false;
-    }
-  });
-
-  /* ---------------- E: Fart Propulsion ---------------- */
-  LR.abilities.register('fart_propulsion', {
-    slots: ['splash'],
-    canStart(m, f) { return f.state === 'neutral' && (f.ground || !f.airAbil); },                             // one air use per airtime (shared with Crop Duster)
-    start(m, f, c, n) {
-      const air = !f.ground, T = air ? c.air : c.ground;
-      let intent = n, up = air && n.aim && n.aim.y != null ? clamp(n.aim.y, 0, 1) : 0;
-      if (air) f.airAbil = true;
-      if (Math.hypot(n.mx, n.mz) <= .2) {                                                                  // no stick: forward on the ground; toward home (and up) when recovering
-        const r = Math.hypot(f.x, f.z);
-        if (air && (r > m.arena.radius * .75 || f.y < -1)) { intent = Object.assign({}, n, { mx: -f.x / (r || 1), mz: -f.z / (r || 1) }); up = Math.max(up, .6); }
-        else intent = Object.assign({}, n, { mx: Math.sin(f.ang), mz: Math.cos(f.ang) });
-      } else if (air && (Math.hypot(f.x, f.z) > m.arena.radius * .9 || f.y < -2)) up = Math.max(up, .5);
-      const total = T.windup + T.active;
-      const mv = { id: 'fart_propulsion', animation: c.animation, windup: T.windup, active: T.active, recovery: T.recovery, landingLag: c.landingLag, advance: { speed: T.speed * (1 - .35 * up), frames: total },
-        float: air ? { frames: total, vy: T.floatVy + up * T.up } : null, steer: c.steer, hit: null, up, fire: { ability: 'fart_propulsion', at: [T.windup + 1] } };
-      sim.beginMove(m, f, intent, 'propel', mv, { assist: 0 });
-      f.inv = Math.max(f.inv, c.inv || 0);
-      sim.emit(m, { type: 'prop_start', id: f.id, air, up, x: f.x, y: f.y, z: f.z });
-    },
-    fire(m, f) {                                                                                           // the concentrated blast: opponents caught BEHIND him
-      const B = defOf(f).splash.blast, bx = f.x - Math.sin(f.atkAng) * B.behind, bz = f.z - Math.cos(f.atkAng) * B.behind;
-      sim.emit(m, { type: 'prop_blast', id: f.id, x: bx, y: f.y + .8, z: bz, dx: -Math.sin(f.atkAng), dz: -Math.cos(f.atkAng) });
-      sim.areaHit(m, f, bx, f.y + 1, bz, B, { x: -Math.sin(f.atkAng), z: -Math.cos(f.atkAng) });
-      say(m, f, 'prop');
-    }
-  });
+  /* Q Gas Cannon, G Full Sprint, V Slip 'N Slide and E Gas Boost are the shared `volley` / `melee_move` abilities (configured in character.js). */
 
   /* ---------------- shield tap: Gas Counter ---------------- */
   function counterBlast(m, f, att) {
@@ -239,8 +137,8 @@
     cutsceneTick(m, f, c, t) {
       const S = c.cutscene, pos = { owner: f.id, x: f.x, y: f.y, z: f.z };
       if (t === S.pauseAt) sim.emit(m, Object.assign({ type: 'goy_pause' }, pos));
-      if (t === S.chugAt) { sim.emit(m, Object.assign({ type: 'goy_chug' }, pos)); sayId(m, f, 'cheers'); }                 // cracks a cold one and chugs it
-      if (t === S.crushAt) sim.emit(m, Object.assign({ type: 'goy_crush' }, pos));                                         // crushes the can, grins
+      if (t === S.warmAt) sim.emit(m, Object.assign({ type: 'goy_warmup' }, pos));                                          // stretches, cracks his knuckles
+      if (t === S.grinAt) { sim.emit(m, Object.assign({ type: 'goy_grin' }, pos)); sayId(m, f, 'letsgo'); }                 // the grin
       if (t === S.rumbleAt) { f.p.rage = defOf(f).passive.rage.max; sim.emit(m, Object.assign({ type: 'goy_rumble' }, pos)); }   // the gas tank is FULL
       if (t === S.hushAt) sim.emit(m, Object.assign({ type: 'goy_hush' }, pos));                                 // the arena goes silent
       if (t === S.turnAt) sim.emit(m, Object.assign({ type: 'goy_turn' }, pos));
@@ -345,14 +243,14 @@
         }
       }
     },
-    /* the delayed green explosion, then the relieved beer */
+    /* the delayed ENORMOUS green explosion, then a victory pose */
     finish(m, f, c) {
       const F = c.finale, em = { id: m.nextId++, ability: 'goy_blast', owner: f.id, t: 0, x: f.x, y: f.y, z: f.z, hit: {} };
       m.emitters.push(em);
       sim.emit(m, { type: 'goy_explosion', id: f.id, x: f.x, y: f.y, z: f.z, radius: F.radius, expand: F.expand });
       sim.emit(m, { type: 'shake', amount: F.shake, scope: 'global', ids: [f.id] });
-      f.p.rage = F.endRage; f.p.celT = F.celebrate; f.p.relaxT = F.celebrate + 60;
-      sim.emit(m, { type: 'beer_celebrate', id: f.id, x: f.x, y: f.y, z: f.z });
+      f.p.rage = F.endRage; f.p.celT = F.celebrate;
+      sim.emit(m, { type: 'goy_victory', id: f.id, x: f.x, y: f.y, z: f.z });
     },
     /* the owner was knocked out / eliminated mid-ultimate: stop the music and the sustained fart (the engine wipes f.p on a KO) */
     onOwnerKO(m, f) { sim.emit(m, { type: 'ult_music', on: false, owner: f.id, ko: true }); sim.emit(m, { type: 'goy_end', id: f.id, ko: true, x: f.x, y: f.y, z: f.z }); },
@@ -377,10 +275,11 @@
 
   /* ---------------- AI profile: a close-range rusher ---------------- */
   LR.aiProfiles.register('green', Object.freeze(Object.assign({}, LR.aiProfiles.get('default'), {
-    meleeRange: 2.5, closeSlow: 1.1, heavyW: .14, comboW: .75, grabW: .08, backoffW: .06, dodgeAwayW: .1, heavyHold: [2, 5],
+    meleeRange: 2.5, closeSlow: 1.1, heavyW: .16, comboW: .72, grabW: .08, backoffW: .06, dodgeAwayW: .1, heavyHold: [6, 40],
     keep: 0, shoot: [3, 9], shootProb: .0, tapChance: .5, decideCd: [8, 20],
-    splashRange: 4, splashProb: .05, rangedMin: 3, rangedMax: 8, rangedProb: .04,
-    specialProb: .03, specialWhen: f => (f.p && f.p.rage || 0) < 50,   /* Liquid Fuel when the tank is low */
+    splashRange: 0, splashProb: 0, rangedMin: 3, rangedMax: 10, rangedProb: .05,          // Gas Boost is kept for recovery; Gas Cannon at mid range
+    specialProb: .03, specialWhen: (f, d) => d > 3 && d < 9,                               // Full Sprint to close the gap
+    special2Prob: .04, special2When: (f, d) => d < 3.2,                                    // Slip 'N Slide up close
     ultRange: 14, ultProb: .08
   })));
 })();

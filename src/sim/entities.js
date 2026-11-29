@@ -11,6 +11,8 @@
      fuse:N             (with explode) a TIMED bomb: ignores contact, bounces, detonates when age reaches N (Aqua Llama's dynamite)
      roll:{accel,max,margin,ev}  arcade rolling: gains speed up to max and reflects off the arena rim (Aqua Llama's tires)
      bounce.rest:k      after `max` bounces settle onto the surface and keep rolling / sliding (speed x k per tick) instead of vanishing
+     bounce.jitter:rad  each bounce turns the ball by a seeded random angle up to +-rad/2 (tennis balls: lively, still deterministic)
+     ricochet:{max,margin,ev,endEv}  reflects off barn / shed walls and the arena rim up to `max` times instead of stopping (soccer balls, golf balls)
    entity = { id, type:'linear', owner, x,y,z, vx,vz, yaw, life|null, age,
               shape:{type:'cylinder',radius,yMin,yMax} | {type:'box',hx,hz,hy},
               bounds:{type:'radial'|'box', margin}, despawnOnHit, hits:{}, hit:<hit def>, visual:{...} } */
@@ -126,13 +128,20 @@
 
       if (!gone && e.bounce && e.vy < 0 && onSurface(m, e, py)) {          // bouncing projectiles (beer cans)
         const fl = sim.floorBelow(m, { x: e.x, y: py + .5, z: e.z });
-        if ((e.bounceN || 0) < e.bounce.max) { e.bounceN = (e.bounceN || 0) + 1; e.y = Math.max(e.y, fl + .02); e.vy = -e.vy * e.bounce.e; e.vx *= e.bounce.keep; e.vz *= e.bounce.keep; sim.emit(m, { type: e.bounce.ev || 'can_bounce', x: e.x, y: e.y, z: e.z, n: e.bounceN, owner: e.owner, v: e.visual }); }
+        if ((e.bounceN || 0) < e.bounce.max) { e.bounceN = (e.bounceN || 0) + 1; e.y = Math.max(e.y, fl + .02); e.vy = -e.vy * e.bounce.e; e.vx *= e.bounce.keep; e.vz *= e.bounce.keep; if (e.bounce.jitter) { const r = (m.rng() - .5) * e.bounce.jitter, c = Math.cos(r), s = Math.sin(r), vx = e.vx; e.vx = vx * c - e.vz * s; e.vz = vx * s + e.vz * c; } sim.emit(m, { type: e.bounce.ev || 'can_bounce', x: e.x, y: e.y, z: e.z, n: e.bounceN, owner: e.owner, v: e.visual }); }
         else if (e.bounce.rest != null) { e.y = Math.max(e.y, fl + .02); e.vy = 0; e.vx *= e.bounce.rest; e.vz *= e.bounce.rest; }       // settles and keeps rolling / sliding
         else { gone = true; sim.emit(m, { type: e.bounce.endEv || 'foam_burst', x: e.x, y: e.y, z: e.z, owner: e.owner, v: e.visual }); }
       }
       if (!gone && e.fuse != null) { if (e.age >= e.fuse) { detonate(m, e); gone = true; } else if (e.y < A.killY) gone = true; }          // a timed bomb
       if (!gone && e.explode && e.fuse == null && onSurface(m, e, py)) { detonate(m, e); gone = true; }
-      if (!gone && e.shape && e.despawnOnHit && !e.zone && !(e.shape.type === 'box' && Math.hypot(e.vx, e.vz) > .2) && inWall(A, e)) {     // projectiles stop at barn / shed walls (vehicles and puddles don't)
+      if (!gone && e.ricochet) {                                            // ricochet off walls and the rim (soccer / golf balls)
+        let hitW = false;
+        if (inWall(A, e)) { const x1 = e.x, z1 = e.z; e.x = x1 - e.vx; const bx = inWall(A, e); e.x = x1; e.z = z1 - e.vz; const bz = inWall(A, e); e.z = z1;
+          if (!bx || bz === bx) e.vx = -e.vx; if (!bz || bz === bx) e.vz = -e.vz; e.x = x1 + e.vx; e.z = z1 + e.vz; hitW = true; }
+        else if (sim.rimBounce(A, e, e.ricochet.margin || .8)) hitW = true;
+        if (hitW) { e.ricN = (e.ricN || 0) + 1; sim.emit(m, { type: e.ricochet.ev || 'ricochet', x: e.x, y: e.y, z: e.z, owner: e.owner, v: e.visual, n: e.ricN }); if (e.ricN > e.ricochet.max) { gone = true; sim.emit(m, { type: e.ricochet.endEv || 'projectile_wall', x: e.x, y: e.y, z: e.z, owner: e.owner, v: e.visual }); } }
+      }
+      if (!gone && !e.ricochet && e.shape && e.despawnOnHit && !e.zone && !(e.shape.type === 'box' && Math.hypot(e.vx, e.vz) > .2) && inWall(A, e)) {     // projectiles stop at barn / shed walls (vehicles and puddles don't)
         if (e.explode) detonate(m, e); else sim.emit(m, { type: 'projectile_wall', x: e.x, y: e.y, z: e.z, owner: e.owner, v: e.visual });
         gone = true;
       }

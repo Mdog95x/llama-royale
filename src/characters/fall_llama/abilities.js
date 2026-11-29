@@ -1,7 +1,7 @@
 /* ==== characters/fall_llama/abilities.js — Fall Llama's abilities (PURE) ====
    Plain data manipulation only: no meshes, no DOM, no Math.random (seeded m.rng).
      supreme_cabin_authority  passive: the AUTHORITY METER, camera scanning + marks, sign-zone effects, notices, fidgets, voice, the rivalry hooks
-     on_camera (Q)            a destructible, temporary surveillance camera (decoy kind 'camera'): scans a marked area, MARKS foes, feeds Authority (capped)
+     FORE! (Q)                the shared `charged_shot` ability (sim/abilities/kit.js): a chargeable golf swing; bouncing / ricocheting golf balls. (Surveillance cameras: ultimate only.)
      cabin_regulations (G)    a destructible rule sign (decoy kind 'sign'): a zone with ONE predictable effect (slow / small damage / knockback vulnerability / marking); fixed rule order
      mandatory_meeting (V)    cabin committee members march to a WARNED spot: contact damage + push; Authority on hits
      executive_escort (E)     two guards carry him (recovery, once per airtime, pushes foes aside)
@@ -158,7 +158,6 @@
       if (mv && a.t === 1) {
         if (mv.id === 'im_right') { p.shoutEmp = empowered(f); if (p.shoutEmp) spend(m, f, 25); evAt(m, f, 'shout_pull', { frames: mv.windup, emp: p.shoutEmp }); if (m.rng() < .5) say(m, f, 'heavy', true); }
         else if (mv.id === 'point_punch' && m.rng() < .35) say(m, f, 'combo');
-        else if (mv.id === 'on_camera') evAt(m, f, 'camera_pull', { frames: mv.windup });
         else if (mv.id === 'cabin_regulations') evAt(m, f, 'sign_pull', { frames: mv.windup, next: base(f).special.rules[p.ruleIdx % base(f).special.rules.length].text });
         else if (mv.id === 'mandatory_meeting') evAt(m, f, 'meeting_pull', { frames: mv.windup });
         else if (mv.id === 'executive_escort') evAt(m, f, 'escort_pull', { frames: mv.windup, air: !f.ground });
@@ -245,29 +244,7 @@
     }
   });
 
-  /* ---------------- Q: You're On Camera ---------------- */
-  LR.abilities.register('on_camera', {
-    slots: ['ranged'],
-    canStart(m, f) { return f.state === 'neutral'; },
-    start(m, f, c, n) {
-      const p = f.p; p.camAim = dirOf(f, n); p.camEmp = empowered(f); if (p.camEmp) spend(m, f, c.emp.spend);
-      const mv = { id: 'on_camera', animation: c.animation, windup: c.windup, active: 0, recovery: c.endLag, moveMult: c.moveMult, hit: null, fire: { ability: 'on_camera', at: [c.windup] } };
-      sim.beginMove(m, f, n, 'camera', mv, { assist: 0 }); f.atkAng = Math.atan2(p.camAim.x, p.camAim.z); f.faceWant = f.atkAng;
-    },
-    fire(m, f, a, mv, i, n) {
-      const c = defOf(f).ranged, p = f.p, d = p.camAim || dirOf(f, n), K = c.camera, L = base(f).passive.levels[p.lvl || 0], emp = p.camEmp;
-      const q = clampRim(m, f.x + d.x * K.place, f.z + d.z * K.place, 1.6), r = (emp ? c.emp.radius : K.radius) * (1 + L.cam);
-      removeOldest(m, f, 'camera', K.max, false);
-      const e = placeDecoy(m, f, 'camera', q.x, q.z, { ability: 'on_camera', life: K.life, radius: r, yaw: Math.atan2(d.x, d.z), visual: { emp } }); e.camera.emp = emp;
-      evAt(m, f, 'camera_deploy', { cx: e.x, cy: e.y, cz: e.z, radius: r, emp });                                                                 // the scan area is shown
-      say(m, f, 'camera');
-    },
-    decoyBroken(m, e, att, how) {                                                                                                                 // he is vulnerable when his cameras are destroyed
-      const f = m.fighters[e.owner]; if (!f || !f.p || e.decoy.ult) return; const K = defOf(f).ranged || base(f).ranged;
-      if (f.p.auth != null && !f.p.ultOn) f.p.auth = Math.max(0, f.p.auth - base(f).ranged.camera.penalty.auth); f.cd.ranged = Math.max(f.cd.ranged, base(f).ranged.camera.penalty.cooldown);
-      sim.emit(m, { type: 'camera_broken', id: f.id, by: att ? att.id : -1, x: e.x, y: e.y, z: e.z });
-    }
-  });
+  /* Q is FORE! (the shared `charged_shot` ability, configured in character.js). Surveillance cameras now only come from the ultimate. */
 
   /* ---------------- G: Cabin Regulations ---------------- */
   LR.abilities.register('cabin_regulations', {

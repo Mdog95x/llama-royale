@@ -74,7 +74,7 @@
         n.jump = T('jump');
         n.attackPress = T('attack'); n.attackDown = H('attack') || T('attack');
         n.shield = H('shield'); n.dodge = T('dodge'); n.grab = T('grab'); n.slam = T('slam');
-        n.splash = T('splash'); n.special = T('special'); n.special2 = T('special2'); n.ranged = T('ranged'); n.ultimate = T('ultimate'); n.taunt = T('taunt');
+        n.splash = T('splash'); n.special = T('special'); n.special2 = T('special2'); n.ranged = T('ranged'); n.rangedDown = H('ranged') || T('ranged'); n.ultimate = T('ultimate'); n.taunt = T('taunt');
         n.aim = { x: fx, z: fz, y: -Math.sin(view.pitch) };   // y = look pitch (lobbed throws / cannon range); camera higher = shorter
         return n;
       },

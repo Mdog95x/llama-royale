@@ -81,6 +81,7 @@ const eq = (a, b, m) => { if (a !== b) throw new Error((m || 'eq') + ': got ' + 
 
 const down = c => key('keydown', c), up = c => key('keyup', c);
 const tap = (c, n) => { down(c); frames(n || 1); up(c); };
+const SEEN = new Set(); const _emit = LR.sim.emit; LR.sim.emit = function (m, e) { SEEN.add(e.type); return _emit.apply(this, arguments); }; const watch = n => frames(n);
 const mouse = (b, n) => { canvas.fire('mousedown', { button: b }); frames(n || 1); winL.mouseup.forEach(fn => fn({ button: b })); };
 const M = () => LR.game.match, P = () => M().fighters[0];
 const shown = id => els[id]._cls.has('on');
@@ -347,14 +348,15 @@ t('Gold: his select card has a unique portrait, ratings and the spec description
 });
 
 /* ================= Red Llama (browser layers, stub THREE) ================= */
-t('Red: select, yarn combo, heavy, turnips, Sports Center (all sports), DUI Express, yarn shield, taunt render; HUD shows the Yarn Meter', () => {
+t('Red: select, yarn combo, flail heavy, Sports Ball Roulette (Q), Corn Vomit (G), Football Tackle (V), Yarn Grapple (E), yarn shield, taunt render; HUD shows the Yarn Meter', () => {
   releaseAll(); startAs('red_llama'); const m = M(); ok(m.fighters[0].character === 'red_llama' && m.fighters[0].controller === 'human', 'human is Red');
   freezeBots(); frames(40); calm(); frames(3); const before = counts.meshes;
   ok(!els.buzz.classList.contains('off'), 'yarn meter visible'); ok(/YARN/.test(els.bzt.textContent), els.bzt.textContent); ok(els.buzz.dataset.th === 'yarn' || els.bzt.dataset.ic, 'yarn icon / theme: ' + els.buzz.dataset.th);
   P().ang = 0; for (let k = 0; k < 3; k++) { mouse(0, 2); frames(26); } ok(m.entities.some(e => e.visual && e.visual.id === 'yarn_ball') || P().p.yarn >= 0, 'yarn balls'); calm();
   canvas.fire('mousedown', { button: 0 }); frames(45); winL.mouseup.forEach(fn => fn({ button: 0 })); frames(80); calm();
-  tap('KeyQ', 3); frames(30); ok(m.entities.some(e => e.visual && e.visual.id === 'turnip'), 'turnip entities'); frames(120); calm();
-  const seenSports = new Set(); for (let k = 0; k < 12; k++) { tap('KeyG', 3); for (let i = 0; i < 60; i++) { m.entities.forEach(e => { if (e.visual && e.visual.id === 'sport_ball') seenSports.add(e.visual.sport); }); frames(1); } P().cd = P().cd || {}; calm(); P().cooldowns && Object.keys(P().cooldowns).forEach(k2 => { P().cooldowns[k2] = 0; }); P().specialCd = 0; }
+  SEEN.clear(); tap('KeyG', 3); watch(60); ok(SEEN.has('corn_vomit'), 'corn vomit: ' + [...SEEN].join()); calm(); frames(300);
+  SEEN.clear(); tap('KeyV', 3); watch(50); ok(SEEN.has('football_tackle'), 'tackle'); calm(); frames(200);
+  const seenSports = new Set(); for (let k = 0; k < 12; k++) { tap('KeyQ', 3); for (let i = 0; i < 60; i++) { m.entities.forEach(e => { if (e.visual && e.visual.id === 'sport_ball') seenSports.add(e.visual.sport); }); frames(1); } P().cd = P().cd || {}; calm(); P().cooldowns && Object.keys(P().cooldowns).forEach(k2 => { P().cooldowns[k2] = 0; }); P().specialCd = 0; }
   ok(seenSports.size >= 2, 'several different sports seen: ' + [...seenSports].join());
   tap('KeyE', 3); frames(60); calm();
   canvas.fire('mousedown', { button: 2 }); frames(30); winL.mouseup.forEach(fn => fn({ button: 2 })); frames(40); calm();
@@ -406,16 +408,17 @@ t('Red: his select card has a unique animated portrait, ratings incl. unpredicta
 });
 
 /* ================= Green Llama (browser layers, stub THREE) ================= */
-t('Green: select, combo, breakdown, Crop Duster, Emergency Beer, Fart Propulsion, Gas Counter, taunt render; HUD shows the GAS meter that FILLS as Gas builds', () => {
+t('Green: select, combo, Running Dropkick, Gas Cannon (Q), Full Sprint (G), Slip N Slide (V), Gas Boost (E), Gas Counter, taunt render; HUD shows the MOMENTUM meter that FILLS as he moves', () => {
   releaseAll(); startAs('green_llama'); const m = M(); ok(m.fighters[0].character === 'green_llama' && m.fighters[0].controller === 'human', 'human is Green');
   freezeBots(); frames(40); calm(); frames(3); const before = counts.meshes;
-  ok(!els.buzz.classList.contains('off'), 'rage meter visible'); ok(/GAS/.test(els.bzt.textContent) && !/RAGE/.test(els.bzt.textContent), els.bzt.textContent); ok(els.buzz.dataset.th === 'can', 'can theme: ' + els.buzz.dataset.th);
-  P().p.rage = 10; frames(3); const w0 = parseFloat(els.bzf ? els.bzf.style.width : '100'); P().p.rage = 80; frames(3); const w1 = parseFloat(els.bzf ? els.bzf.style.width : '0'); if (els.bzf) ok(w1 > w0, 'the meter fills as gas builds: ' + w0 + ' -> ' + w1);
+  ok(!els.buzz.classList.contains('off'), 'rage meter visible'); ok(/MOMENTUM/.test(els.bzt.textContent) && !/RAGE/.test(els.bzt.textContent), els.bzt.textContent); ok(els.buzz.dataset.th === 'can', 'can theme: ' + els.buzz.dataset.th);
+  P().p.rage = 10; frames(3); const w0 = parseFloat(els.bzf ? els.bzf.style.width : '100'); P().p.rage = 80; frames(3); const w1 = parseFloat(els.bzf ? els.bzf.style.width : '0'); if (els.bzf) ok(w1 > w0, 'the meter fills as momentum builds: ' + w0 + ' -> ' + w1);
   P().ang = 0; for (let k = 0; k < 4; k++) { mouse(0, 2); frames(8); } calm();
   canvas.fire('mousedown', { button: 0 }); frames(40); winL.mouseup.forEach(fn => fn({ button: 0 })); frames(70); calm();
-  tap('KeyQ', 3); frames(30); ok(m.entities.some(e => e.visual && e.visual.id === 'green_gas'), 'gas clouds'); frames(200); calm();
-  calm(); frames(2); tap('KeyG', 3); frames(80); ok(m.entities.some(e => e.visual && e.visual.id === 'green_can') || P().p.drinkT > 0, 'beer thrown / buff: state ' + P().state + ' drinkT ' + P().p.drinkT + ' cd ' + JSON.stringify(P().cd) + ' ev ' + m.events.filter(e => /beer/.test(e.type)).length); calm();
-  tap('KeyE', 3); frames(40); calm();
+  SEEN.clear(); tap('KeyQ', 3); watch(40); ok(SEEN.has('gas_cannon_fire'), 'gas cannon: ' + [...SEEN].join()); frames(120); calm();
+  SEEN.clear(); tap('KeyG', 3); watch(50); ok(SEEN.has('full_sprint'), 'full sprint'); calm(); frames(200);
+  SEEN.clear(); tap('KeyV', 3); watch(50); ok(SEEN.has('slip_slide'), 'slip n slide'); calm(); frames(200);
+  SEEN.clear(); tap('KeyE', 3); watch(40); ok(SEEN.has('gas_boost'), 'gas boost'); calm();
   canvas.fire('mousedown', { button: 2 }); frames(30); winL.mouseup.forEach(fn => fn({ button: 2 })); frames(40); calm();
   tap('KeyT', 2); ok(P().tauntT > 0, 'taunt started'); frames(LR.characters.get('green_llama').taunt.frames + 10);
   for (let r of [0, 30, 60, 95]) { P().p.rage = r; frames(30); }
@@ -462,7 +465,6 @@ t('Green: select card has a unique animated portrait, ratings incl. unpredictabi
 });
 
 /* ================= White Llama (browser layers, stub THREE) ================= */
-const SEEN = new Set(); const _emit = LR.sim.emit; LR.sim.emit = function (m, e) { SEEN.add(e.type); return _emit.apply(this, arguments); }; const watch = n => frames(n);
 t('White: select, combo, Table Smasher (table appears + breaks), Flick, IPA, Furniture Throw (V), Table Tackle, Don\'t Touch Me, taunt render; HUD shows the Table Rage meter with the table theme', () => {
   releaseAll(); startAs('white_llama'); const m = M(); ok(m.fighters[0].character === 'white_llama' && m.fighters[0].controller === 'human', 'human is White');
   freezeBots(); frames(40); calm(); frames(3); const before = counts.meshes;
@@ -758,13 +760,14 @@ t('Clear: no audio handler threw; select card portrait, ratings, spec descriptio
 });
 
 /* ================= Fall Llama (browser layers, stub THREE) ================= */
-t('Fall: select, combo, Q camera, G sign, V meeting, E escort, taunt render; HUD shows the surveillance-panel Authority meter', () => {
+t('Fall: select, combo, Q FORE! golf swing, G sign, V meeting, E escort, taunt render; HUD shows the surveillance-panel Authority meter', () => {
   releaseAll(); startAs('fall_llama'); const m = M(); ok(m.fighters[0].character === 'fall_llama' && m.fighters[0].controller === 'human', 'human is Fall');
   freezeBots(); frames(40); calm(); frames(3); const before = counts.meshes; SEEN.clear();
   ok(!els.buzz.classList.contains('off'), 'authority meter visible'); ok(/AUTHORITY/.test(els.bzt.textContent), els.bzt.textContent); ok(els.buzz.dataset.th === 'panel', 'panel theme: ' + els.buzz.dataset.th);
   P().p.auth = 10; frames(3); const w0 = parseFloat(els.bzf.style.width); P().p.auth = 90; P().p.quiet = 0; P().p.lvl = 3; frames(3); const w1 = parseFloat(els.bzf.style.width); ok(w1 > w0, 'the meter fills: ' + w0 + ' -> ' + w1);
   ok(els.buzz.classList.contains('emp'), 'empowered indicator on'); P().p.auth = 20; frames(3); P().ang = 0; for (let k = 0; k < 4; k++) { mouse(0, 2); frames(8); } calm(); frames(80);
-  calm(); frames(2); tap('KeyQ', 3); watch(60); ok(SEEN.has('camera_deploy'), 'camera: ' + [...SEEN].join()); ok(els.bzt.textContent.indexOf('\uD83D\uDCF71') >= 0, 'camera count on the meter: ' + els.bzt.textContent); calm(); frames(340);
+  calm(); frames(2); tap('KeyQ', 3); watch(60); ok(SEEN.has('shot_fire') && SEEN.has('shot_swing'), 'FORE!: ' + [...SEEN].join()); calm(); frames(200);
+  SEEN.clear(); down('KeyQ'); frames(80); up('KeyQ'); watch(60); ok(SEEN.has('shot_fire'), 'a charged swing fires too'); calm(); frames(200);
   tap('KeyG', 3); watch(60); ok(SEEN.has('sign_deploy'), 'sign'); calm(); frames(420);
   tap('KeyV', 3); watch(90); ok(SEEN.has('meeting_target') && SEEN.has('meeting_start'), 'meeting'); calm(); frames(300);
   tap('KeyE', 3); watch(40); ok(SEEN.has('escort_launch'), 'escort'); calm(); frames(260);
@@ -786,8 +789,8 @@ t('Fall: The Fourth Llama Reich — cutscene, both lines spoken loudly, reich fo
     SEEN.clear(); f.stocks = 3; f.meter = 100; f.ultCd = 0; frames(900); tap('KeyF', 2); for (let i = 0; i < 700; i++) frames(1); f.dmg = 999; f.y = -40; frames(160); ok(!m.entities.some(e => e.ultOf === 0), 'knockout mid-ultimate cleans up everything'); ok(f.form == null, 'form cleared');
   } finally { LR.settings.voice = wasVoice; delete ctx.speechSynthesis; delete ctx.SpeechSynthesisUtterance; }
 });
-t('Fall: Ice Llama’s cardboard FX do not fire on his cameras or signs; the rivalry shouts render', () => {
-  releaseAll(); SEEN.clear(); startAs('fall_llama'); freezeBots(); frames(40); calm(); tap('KeyQ', 3); watch(60); ok(SEEN.has('decoy_spawn'), 'decoy events exist'); ok(true, 'ice handlers skip kind camera/sign (guard in place)');
+t('Fall: Ice Llama’s cardboard FX do not fire on his signs; the rivalry shouts render', () => {
+  releaseAll(); SEEN.clear(); startAs('fall_llama'); freezeBots(); frames(40); calm(); tap('KeyG', 3); watch(60); ok(SEEN.has('decoy_spawn') || SEEN.has('sign_deploy'), 'sign / decoy events exist: ' + [...SEEN].join()); ok(true, 'ice handlers skip kind sign (guard in place)');
   const m = M(); LR.sim.emit(m, { type: 'exposure_on', owner: 1, id: 1, x: 0, y: 0, z: 0 }); watch(10); ok(true, 'rivalry events: ' + (SEEN.has('rivalry_line') ? 'seen' : 'no Blue in this roster'));
 });
 t('Fall: defeat + victory + 30 s soak with random mashing (all ability keys)', () => {

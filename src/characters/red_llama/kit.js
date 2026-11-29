@@ -55,12 +55,16 @@
     g.strokeStyle = '#ffd24a'; g.lineWidth = 5; g.strokeText(num, w / 2, 98); g.fillText(num, w / 2, 98);
   }));
   /* the pre-attack sports icon (a clear, readable tell): one canvas per sport */
+  const PI_ = Math.PI;
   K.sportTex = sport => K.tex('sport' + sport, () => K.cvTex(128, 128, (g, w, h) => {
     g.fillStyle = 'rgba(20,20,30,.82)'; g.beginPath(); g.arc(64, 64, 58, 0, 6.3); g.fill(); g.strokeStyle = '#ffd24a'; g.lineWidth = 6; g.stroke();
     g.save(); g.translate(64, 64); g.lineWidth = 4;
     if (sport === 'football') { g.fillStyle = '#a0522d'; g.beginPath(); g.ellipse(0, 0, 38, 22, -.5, 0, 6.3); g.fill(); g.strokeStyle = '#fff'; g.beginPath(); g.moveTo(-14, 8); g.lineTo(14, -8); g.stroke(); for (let i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(i * 5 - 4, i * -3 + 2); g.lineTo(i * 5 + 2, i * -3 - 4); g.stroke(); } }
     else if (sport === 'basketball') { g.fillStyle = '#e86a1a'; g.beginPath(); g.arc(0, 0, 34, 0, 6.3); g.fill(); g.strokeStyle = '#1c1a1e'; g.beginPath(); g.moveTo(-34, 0); g.lineTo(34, 0); g.moveTo(0, -34); g.lineTo(0, 34); g.stroke(); g.beginPath(); g.arc(-34, 0, 24, -1.2, 1.2); g.stroke(); g.beginPath(); g.arc(34, 0, 24, 1.9, 4.4); g.stroke(); }
     else if (sport === 'baseball') { g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 0, 32, 0, 6.3); g.fill(); g.strokeStyle = '#d8262e'; g.lineWidth = 3; g.beginPath(); g.arc(-26, 0, 22, -.9, .9); g.stroke(); g.beginPath(); g.arc(26, 0, 22, 2.2, 4.1); g.stroke(); g.strokeStyle = '#a0522d'; g.lineWidth = 9; g.beginPath(); g.moveTo(-44, 40); g.lineTo(34, -40); g.stroke(); }
+    else if (sport === 'bowling') { g.fillStyle = '#2a1a4a'; g.beginPath(); g.arc(0, 0, 34, 0, 6.3); g.fill(); g.fillStyle = '#0a0a12'; [[-10, -12], [4, -16], [-2, -2]].forEach(([u, v]) => { g.beginPath(); g.arc(u, v, 5, 0, 6.3); g.fill(); }); }
+    else if (sport === 'tennis') { g.fillStyle = '#d6ff3a'; g.beginPath(); g.arc(0, 0, 30, 0, 6.3); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 4; g.beginPath(); g.arc(-34, 0, 26, -.9, .9); g.stroke(); g.beginPath(); g.arc(34, 0, 26, PI_ - .9, PI_ + .9); g.stroke(); }
+    else if (sport === 'volleyball') { g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 0, 34, 0, 6.3); g.fill(); g.strokeStyle = '#2a6ad8'; g.lineWidth = 4; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(0, 0, 34, i * 2.09, i * 2.09 + 1.2); g.stroke(); } g.strokeStyle = '#f2c14e'; g.beginPath(); g.moveTo(-30, 10); g.quadraticCurveTo(0, -10, 30, 10); g.stroke(); }
     else if (sport === 'hockey') { g.fillStyle = '#1c1a1e'; g.beginPath(); g.ellipse(0, 6, 30, 14, 0, 0, 6.3); g.fill(); g.fillRect(-30, -8, 60, 14); g.fillStyle = '#444'; g.beginPath(); g.ellipse(0, -8, 30, 14, 0, 0, 6.3); g.fill(); g.strokeStyle = '#a0522d'; g.lineWidth = 7; g.beginPath(); g.moveTo(30, -44); g.lineTo(-6, 34); g.lineTo(-28, 34); g.stroke(); }
     else { g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 0, 34, 0, 6.3); g.fill(); g.fillStyle = '#1c1a1e'; for (let i = 0; i < 5; i++) { const a = i * 1.2566 - 1.57; g.beginPath(); g.arc(Math.cos(a) * 22, Math.sin(a) * 22, 8, 0, 6.3); g.fill(); } g.beginPath(); g.arc(0, 0, 9, 0, 6.3); g.fill(); }
     g.restore();

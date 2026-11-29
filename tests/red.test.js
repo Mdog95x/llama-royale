@@ -9,6 +9,7 @@ const eq = (a, b, m) => { if (a !== b) throw new Error((m || 'eq') + ': got ' + 
 const near = (a, b, e, m) => { if (!(Math.abs(a - b) <= e)) throw new Error((m || 'near') + ': got ' + a + ', expected ' + b + ' ±' + e); };
 const types = (m, ty) => m.events.filter(e => e.type === ty);
 const TAP = { attackPress: true, attackDown: true };
+const HOLD = Math.ceil(LR.balance.charge.threshold) + 2;            /* hold past the charge threshold, or the press is a combo tap, not the heavy */
 const R = LR.characters.get('red_llama'), N = LR.characters.get('neon_llama'), P = R.passive;
 const step = (m, i0, i1) => sim.step(m, { 0: i0 || {}, 1: i1 || {} });
 const run = (m, n, i0, i1) => { for (let i = 0; i < n; i++) step(m, i0, i1); };
@@ -28,11 +29,13 @@ const setY = (a, v) => { a.p.yarn = v; a.p.lastCombat = m0frame(a); };
 const m0frame = a => 1e9;                                   // pretend he was in combat very recently => no idle decay while a test pokes the meter
 
 console.log('Red Llama — definition and rules');
-t('registered, valid, named "Red Llama", every ability in its slot, the brief\'s description is exact', () => {
-  ok(R, 'registered'); eq(R.name, 'Red Llama'); eq(R.archetype, 'Unpredictable disruption fighter'); eq(R.ranged.ability, 'turnip_toss'); eq(R.special.ability, 'sports_center'); eq(R.splash.ability, 'dui_express');
+t('registered, valid, named "Red Llama", every ability in its slot, the description is exact, no drinking content anywhere', () => {
+  ok(R, 'registered'); eq(R.name, 'Red Llama'); eq(R.archetype, 'Unpredictable disruption fighter'); eq(R.ranged.ability, 'sports_center'); eq(R.special.ability, 'volley'); eq(R.special2.ability, 'melee_move'); eq(R.splash.ability, 'melee_move'); ok(R.splash.recovery, 'grapple is his recovery');
   eq(R.passive.ability, 'sports_fanatic'); eq(R.ultimate.ability, 'higher_than_corn'); eq(R.ultimate.name, 'Higher Than Corn'); eq(R.ai, 'red'); eq(R.hudMeter.key, 'yarn');
-  eq(R.description, 'A lanky sports fanatic armed with an endless supply of yarn, questionable driving skills, and an unhealthy amount of corn. When Creed starts playing, everyone knows something terrible is about to happen.');
+  eq(R.description, 'A lanky sports fanatic armed with an endless supply of yarn, a sports ball for every occasion, and an unhealthy amount of corn. When Creed starts playing, everyone knows something terrible is about to happen.');
   ok(!/fart|flatul|digest|\bgas\b|toot/i.test(JSON.stringify(R)), 'no gas / digestive content');
+  const visible = JSON.stringify([R.description, R.tips, R.abilityText, R.ultimateText, R.profile, P.voice.lines, R.hudMeter]); ok(!/beer|chug|drunk|drink|\bdui\b|bumper car/i.test(visible), 'no drinking: ' + (visible.match(/beer|chug|drunk|drink|\bdui\b|bumper car/i) || [])[0]);
+  const src = ['abilities.js', 'character.js'].map(f => require('fs').readFileSync(require('path').join(__dirname, '..', 'src', 'characters', 'red_llama', f), 'utf8')).join('\n'); ok(!/dui_express|turnip_toss|beer_up|chug_end/.test(src), 'obsolete DUI / Turnip Toss / chug code removed');
 });
 t('ratings follow the brief (8/7/8/5/8/8/8, unpredictability 9, difficulty 6)', () => {
   const r = R.ratings; eq(r.speed, 8); eq(r.power, 7); eq(r.attackSpeed, 8); eq(r.defense, 5); eq(r.range, 8); eq(r.recovery, 8); eq(r.crowdControl, 8); eq(r.unpredictability, 9); eq(r.difficulty, 6);
@@ -47,13 +50,11 @@ t('mobility: slightly faster than Neon, a touch lighter, same reach; the model i
   eq(R.stats.reach, N.stats.reach); ok(R.appearance.scale > 1 && R.appearance.widthMul < 1, 'lanky: tall + narrow');
   ok(!('hurtRadius' in R.stats) && !('hurtHeight' in R.stats), 'no hurtbox override');
 });
-t('select-screen content: abilities (7), ultimate text, tips, hud meter levels', () => {
-  eq(R.abilityText.length, 7); ok(R.ultimateText.indexOf('Cornpocalypse') > 0); ok(R.tips.length >= 7); eq(R.hudMeter.levels.length, 4); eq(R.hudMeter.empowerAt, 75);
+t('select-screen content: abilities (8), ultimate text, tips, hud meter levels', () => {
+  eq(R.abilityText.length, 8); ok(R.ultimateText.indexOf('Creed') >= 0 && /RISES|rises/.test(R.ultimateText) && /TIDAL WAVE/i.test(R.ultimateText)); ok(R.tips.length >= 7); eq(R.hudMeter.levels.length, 4); eq(R.hudMeter.empowerAt, 75);
   for (const l of Object.values(P.voice.lines)) ok(typeof l === 'string' && l.length > 3);
-  eq(P.voice.catchphrase.text, "I'm gonna yarn your turnips!");
-  eq(Object.values(P.voice.lines).sort().join('|'), ["Let's go, baby!", "That's a touchdown!", 'Anybody got a beer?', 'Put Creed on!', "It's corn time!", "That's going on SportsCenter!", "I've got this!", "I don't feel so good.", "There's more corn!", 'You just got yarned!', 'What a game!', 'That was a hell of a play!'].sort().join('|'));
+  eq(P.voice.catchphrase.text, "I'm gonna yarn your turnips!"); ok(Object.values(P.voice.lines).indexOf('Anybody got a beer?') < 0, 'the beer line is gone');
 });
-
 console.log('Red Llama — Yarn Assault, Yarn Your Turnips, the Yarn Meter');
 t('Yarn Assault: three different throws (quick, larger bouncing, powerful spinning) with rising damage and knockback; each is a real projectile', () => {
   const A = P.assault; ok(A[0].hit.damage < A[1].hit.damage && A[1].hit.damage < A[2].hit.damage, 'rising damage'); ok(A[2].hit.knockback.base > A[1].hit.knockback.base * 2, 'the third has the knockback');
@@ -73,71 +74,72 @@ t('Yarn Meter: yarn hits fill it, a landed third hit adds the combo bonus + a fi
   ok(a.p.yarn < y1, 'hit costs yarn'); a.p.yarn = 3; sim.resolveHit(m, b, a, { damage: 6, dir: { x: -1, z: 0 }, knockback: { base: .1, scale: .002 }, lift: { base: .05, scale: 0 }, stun: 10, strength: 'light', melee: true }); run(m, 2); ok(a.p.yarn >= 0);
   a.p.yarn = 99.5; addTo(a, 5); ok(a.p.yarn <= 100); function addTo(f, n) { LR.abilities.get('sports_fanatic').addYarn(m, f, n); }
 });
-t('Yarn Meter bonuses: yarn damage +0 / 5 / 10 / 15% by level (not turnips), range from 50, slowdown only at 75', () => {
-  const dmg = lv => { const { m, a, b } = duel('training_dummy', 7, 3); a.p.yarn = [0, 25, 50, 75][lv]; a.p.lastCombat = 1e9; step(m, {}); step(m, TAP); run(m, 8); step(m, {}); run(m, 12); return { d: b.dmg, slow: b.slowT, life: types(m, 'yarn_throw').length }; };
-  const d = [0, 1, 2, 3].map(dmg); near(d[1].d / d[0].d, 1.05, .02); near(d[2].d / d[0].d, 1.10, .02); near(d[3].d / d[0].d, 1.15, .02, 'lvl3'); ok(d[0].slow === 0 && d[2].slow === 0 && d[3].slow > 0, 'slow only at Master of Yarn');
+t('Yarn Meter bonuses: yarn damage +0 / 5 / 10 / 15% by level, range from 50; Tangled Up slows on EVERY yarn hit, harder at 75', () => {
+  const dmg = lv => { const { m, a, b } = duel('training_dummy', 7, 3); a.p.yarn = [0, 25, 50, 75][lv]; a.p.lastCombat = 1e9; step(m, {}); step(m, TAP); run(m, 8); step(m, {}); run(m, 12); return { d: b.dmg, slow: b.slowT, f: b.slowF }; };
+  const d = [0, 1, 2, 3].map(dmg); near(d[1].d / d[0].d, 1.05, .02); near(d[2].d / d[0].d, 1.10, .02); near(d[3].d / d[0].d, 1.15, .02, 'lvl3');
+  ok(d[0].slow > 0 && d[2].slow > 0 && d[3].slow > 0, 'Tangled Up: every yarn hit slows'); ok(d[3].f < d[0].f, 'stronger slow at Master of Yarn: ' + d[0].f + ' -> ' + d[3].f);
   const life = lv => { const { m, a } = duel('training_dummy', 7, 40); a.p.yarn = [0, 25, 50, 75][lv]; a.p.lastCombat = 1e9; step(m, {}); click(m, {}); run(m, 8); const e = m.entities.find(x => x.visual && x.visual.id === 'yarn_ball'); return e ? e.life : -1; };
   ok(life(2) > life(0) && life(1) === life(0), 'range from Turnip Territory: ' + life(0) + ' -> ' + life(2));
 });
-t('Yarn Your Turnips: exaggerated windup, the catchphrase on EVERY activation (subject to an audio cooldown flag), big hit + tangle + slowdown', () => {
-  const H = R.moves.heavy; ok(H.windup >= 28, 'long windup'); ok(H.hit === null && P.assault[3].hit.damage > 12, 'big damage'); ok(P.assault[3].tangle.frames > 0 && P.assault[3].tangle.factor < 1);
-  const { m, a, b } = duel('training_dummy', 7, 5); for (let k = 0; k < 3; k++) { a.p.catchCd = 0; b.dmg = 0; step(m, TAP); run(m, 30, { attackDown: true }); run(m, 90, {}); }
+t('Yarn Your Turnips: a flail swing of an oversized yarn ball, the catchphrase on EVERY activation, a big hit that tangles; charging adds damage, REACH and knockback', () => {
+  const H = R.moves.heavy; ok(H.hit && H.hit.fx === 'yarn_flail' && H.hit.damage >= 9, 'a melee flail'); ok(H.charge && H.charge.rangeBonus > 0, 'charge adds reach');
+  const { m, a, b } = duel('training_dummy', 7, 2.4); for (let k = 0; k < 3; k++) { a.p.catchCd = 0; b.x = 2.4; b.z = 0; step(m, TAP); run(m, HOLD, { attackDown: true }); run(m, 70, {}); }
   const c = types(m, 'red_catch'); eq(c.length, 3, 'one catchphrase per activation'); ok(c.every(e => e.text === "I'm gonna yarn your turnips!" && e.muted === false));
-  ok(types(m, 'hit').filter(e => e.fx === 'yarn_big').length >= 1 && types(m, 'yarn_tangle').length >= 1, 'hit + tangle');
-  const q = duel('training_dummy', 7, 5); q.a.p.catchCd = 50; step(q.m, TAP); run(q.m, 30, { attackDown: true }); q.a.p.catchCd = 50; run(q.m, 30, {}); const mu = types(q.m, 'red_catch'); ok(mu.length === 1, 'still announced'); eq(mu[0].muted, true, 'the audio cooldown only mutes the sound');
+  ok(types(m, 'hit').filter(e => e.fx === 'yarn_flail').length >= 1 && types(m, 'yarn_tangle').length >= 1, 'hit + tangle');
+  const reach = hold => { const g = duel('training_dummy', 7, 4.4); step(g.m, TAP); run(g.m, hold, { attackDown: true }); run(g.m, 60, {}); return g.b.dmg; };
+  eq(reach(HOLD), 0, 'a quick swing does not reach 4.4'); ok(reach(95) > 10, 'a full charge reaches further and hits hard: ' + reach(95));
+  const q = duel('training_dummy', 7, 2.4); q.a.p.catchCd = 50; step(q.m, TAP); run(q.m, HOLD, { attackDown: true }); run(q.m, 30, {}); const mu = types(q.m, 'red_catch'); ok(mu.length === 1, 'still announced'); eq(mu[0].muted, true, 'the audio cooldown only mutes the sound');
 });
-t('Yarn Your Turnips is dodgeable (dodge through it), interruptible (a hit during the windup cancels it) and punishes a miss (extra recovery)', () => {
-  let { m, a, b } = duel('training_dummy', 7, 5); step(m, TAP); run(m, 28, { attackDown: true }); sim.resolveHit(m, b, a, { damage: 6, dir: { x: -1, z: 0 }, knockback: { base: .1, scale: .002 }, lift: { base: .05, scale: 0 }, stun: 14, strength: 'light', melee: true });
-  m.events.length = 0; run(m, 60, {}); eq(types(m, 'yarn_throw').length, 0, 'interrupted: no ball');
-  ({ m, a, b } = duel('training_dummy', 7, 7)); b.inv = 0; step(m, TAP); run(m, 30, { attackDown: true }); run(m, 10, {}); b.inv = 999; const d0 = b.dmg; run(m, 60, {}); eq(b.dmg, d0, 'a dodging (invulnerable) target is never hit');
-  const total = fx => { const g = duel('training_dummy', 7, fx); step(g.m, TAP); run(g.m, 30, { attackDown: true }); step(g.m, {}); let n = 0; while (g.a.state === 'attack' && n < 200) { step(g.m, {}); n++; } return n; };
-  ok(total(60) > 0, 'a miss leaves him in recovery for a while');
+t('Yarn Your Turnips is dodgeable (dodge through it), interruptible (a hit while charging cancels it) and punishes a miss (extra recovery)', () => {
+  let { m, a, b } = duel('training_dummy', 7, 2.4); step(m, TAP); run(m, 20, { attackDown: true }); sim.resolveHit(m, b, a, { damage: 6, dir: { x: -1, z: 0 }, knockback: { base: .1, scale: .002 }, lift: { base: .05, scale: 0 }, stun: 14, strength: 'light', melee: true });
+  m.events.length = 0; run(m, 60, {}); eq(types(m, 'hit').filter(e => e.fx === 'yarn_flail').length, 0, 'interrupted: no swing');
+  ({ m, a, b } = duel('training_dummy', 7, 2.4)); b.inv = 999; const d0 = b.dmg; step(m, TAP); run(m, HOLD, { attackDown: true }); run(m, 60, {}); eq(b.dmg, d0, 'a dodging (invulnerable) target is never hit');
+  const total = d => { const g = duel('training_dummy', 7, d); step(g.m, TAP); run(g.m, HOLD, { attackDown: true }); let n = 0; while (g.a.state !== 'neutral' && n < 200) { step(g.m, {}); n++; } return n; };
+  ok(total(60) > total(2.4), 'a miss costs extra recovery: ' + total(2.4) + ' vs ' + total(60));
 });
 t('empowered Yarn Your Turnips (Master of Yarn) spends part of the meter and hits harder with a longer tangle', () => {
-  const go = y => { const { m, a, b } = duel('training_dummy', 7, 5); a.p.yarn = y; a.p.lastCombat = 1e9; step(m, TAP); run(m, 30, { attackDown: true }); run(m, 70, {}); return { a, b, m }; };
-  const n = go(10), e = go(80); ok(e.b.dmg > n.b.dmg * 1.1, 'harder: ' + n.b.dmg + ' vs ' + e.b.dmg); ok(types(e.m, 'yarn_empower').length === 1 && types(n.m, 'yarn_empower').length === 0);
+  const go = y => { const { m, a, b } = duel('training_dummy', 7, 2.4); a.p.yarn = y; a.p.lastCombat = 1e9; step(m, TAP); run(m, HOLD, { attackDown: true }); run(m, 70, {}); return { a, b, m }; };
+  const n = go(10), e = go(80); ok(n.b.dmg > 0, 'normal hits: ' + n.b.dmg); ok(e.b.dmg > n.b.dmg * 1.1, 'harder: ' + n.b.dmg + ' vs ' + e.b.dmg); ok(types(e.m, 'yarn_empower').length === 1 && types(n.m, 'yarn_empower').length === 0);
   ok(e.a.p.yarn <= 80 - P.yarn.empowerCost + P.yarn.gain.heavy + 6, 'spent part of the meter: ' + e.a.p.yarn);
 });
-
-console.log('Red Llama — Turnip Toss, Sports Center, DUI Express');
-t('Turnip Toss: four turnips, they bounce, moderate direct damage, the last is larger with extra knockback, some are yarn-wrapped', () => {
-  const C = R.ranged; eq(C.count, 4); ok(C.big.damage > C.hit.damage * 1.8 && C.big.knockback.base > C.hit.knockback.base * 3 && C.bigRadius > C.radius);
-  const { m, a, b } = duel('training_dummy', 7, 40); step(m, { ranged: true }); run(m, 70); const th = types(m, 'turnip_throw'); eq(th.length, 4); eq(th.filter(e => e.big).length, 1); ok(th[3].big, 'the last one');
-  ok(types(m, 'turnip_bounce').length >= 2, 'bounced off the floor'); let wrapped = 0; for (let s = 1; s <= 30; s++) { const g = duel('training_dummy', s, 40); step(g.m, { ranged: true }); run(g.m, 70); wrapped += types(g.m, 'turnip_throw').filter(e => e.wrapped).length; }
-  ok(wrapped > 5 && wrapped < 80, 'occasionally yarn-wrapped: ' + wrapped + '/120');
-  const g = duel('training_dummy', 7, 6); step(g.m, { ranged: true }); run(g.m, 70); ok(g.b.dmg > 3 && g.b.dmg < 22, 'moderate damage: ' + g.b.dmg);
+console.log('Red Llama — Sports Ball Roulette, Corn Vomit, Football Tackle, Yarn Grapple');
+t('Sports Ball Roulette: a random ball per throw (all seven appear, never the same twice running), the icon is announced BEFORE the throw', () => {
+  const seen = new Set();
+  for (let s = 1; s <= 60; s++) { const g = duel('training_dummy', s, 40); step(g.m, { ranged: true }); const icon = types(g.m, 'sport_icon')[0]; ok(icon, 'icon'); seen.add(icon.sport); run(g.m, 40);
+    ok(types(g.m, 'sport_icon').length === 1 && types(g.m, 'sport_launch').length === 1, 'one throw'); ok(g.m.events.findIndex(e => e.type === 'sport_icon') < g.m.events.findIndex(e => e.type === 'sport_launch')); eq(types(g.m, 'sport_launch')[0].sport, icon.sport);
+    g.a.cd.ranged = 0; run(g.m, 30); g.m.events.length = 0; step(g.m, { ranged: true }); const i2 = types(g.m, 'sport_icon')[0]; ok(i2 && i2.sport !== icon.sport, 'repeat ' + icon.sport); }
+  eq([...seen].sort().join(), ['football', 'basketball', 'baseball', 'soccer', 'bowling', 'tennis', 'volleyball'].sort().join(), 'all seven balls');
 });
-t('Sports Center: a random sport per use (all five appear, never the same twice running), the icon is announced BEFORE the attack, comparable power', () => {
-  const seen = new Set(), seq = [];
-  for (let s = 1; s <= 40; s++) { const g = duel('training_dummy', s, 40); step(g.m, { special: true }); const icon = types(g.m, 'sport_icon')[0]; ok(icon, 'icon'); seen.add(icon.sport); run(g.m, 40);
-    ok(types(g.m, 'sport_icon').length === 1 && types(g.m, 'sport_launch').length === 1); ok(g.m.events.findIndex(e => e.type === 'sport_icon') < g.m.events.findIndex(e => e.type === 'sport_launch')); eq(types(g.m, 'sport_launch')[0].sport, icon.sport);
-    g.a.cd.special = 0; g.a.state === 'neutral' || run(g.m, 30); run(g.m, 30); g.m.events.length = 0; step(g.m, { special: true }); const i2 = types(g.m, 'sport_icon')[0]; ok(i2 && i2.sport !== icon.sport, 'repeat ' + icon.sport); }
-  eq(seen.size, 5, 'all five sports: ' + [...seen]);
-  const C = R.special.sports, dmgs = Object.values(C).map(s => s.hit.damage); ok(Math.max(...dmgs) / Math.min(...dmgs) < 1.4, 'comparable damage ' + dmgs); ok(R.special.windup >= 20, 'anticipation window');
+t('each ball has its own physics: football spirals, basketball and tennis bounce (tennis more), soccer ricochets off the wall, bowling rolls on the floor, volleyball arcs high', () => {
+  const S = R.ranged.sports; ok(S.football.spiral && S.basketball.bounce.max >= 3 && S.tennis.bounce.max > S.basketball.bounce.max && S.soccer.ricochet && S.bowling.roll && S.volleyball.vy > S.basketball.vy, 'distinct configs');
+  ok(S.baseball.speed > Math.max(...Object.keys(S).filter(k => k !== 'baseball').map(k => S[k].speed)), 'baseball is the fastest'); ok(S.bowling.hit.knockback.base >= Math.max(...Object.keys(S).map(k => S[k].hit.knockback.base)), 'bowling hits the hardest');
+  const fly = sp => { for (let s = 1; s <= 120; s++) { const g = duel('training_dummy', s, 60); step(g.m, { ranged: true }); if (types(g.m, 'sport_icon')[0].sport !== sp) continue; let maxY = 0, minY = 99; const evs = [];
+    for (let i = 0; i < 110; i++) { step(g.m, {}); const e = g.m.entities.find(x => x.visual && x.visual.id === 'sport_ball'); if (e) { maxY = Math.max(maxY, e.y); minY = Math.min(minY, e.y); } evs.push(...g.m.events.map(x => x.type)); g.m.events.length = 0; } return { maxY, minY, evs }; } return null; };
+  const bb = fly('basketball'), te = fly('tennis'), vo = fly('volleyball'), bo = fly('bowling');
+  ok(bb.evs.filter(x => x === 'ball_bounce').length >= 2, 'basketball bounces'); ok(te.evs.filter(x => x === 'ball_bounce').length >= 3, 'tennis bounces a lot'); ok(vo.maxY > bb.maxY, 'volleyball arcs highest'); ok(bo.maxY < 1.2, 'bowling stays on the floor ' + bo.maxY);
 });
-t('every sport actually hits a target in front of it (a spiral, a bounce, a bat swing, a puck, a kick)', () => {
-  for (const sp of ['football', 'basketball', 'baseball', 'hockey', 'soccer']) {
-    let ok1 = false; for (let s = 1; s <= 80 && !ok1; s++) { const g = duel('training_dummy', s, 5); step(g.m, { special: true }); if (types(g.m, 'sport_icon')[0].sport !== sp) continue; run(g.m, 100); ok1 = g.b.dmg > 5; if (!ok1) throw new Error(sp + ' dealt ' + g.b.dmg); }
-    ok(ok1, sp + ' never rolled / never hit'); }
+t('every ball actually hits a target in front of it', () => {
+  for (const sp of ['football', 'basketball', 'baseball', 'soccer', 'bowling', 'tennis', 'volleyball']) {
+    let hit = false; for (let s = 1; s <= 160 && !hit; s++) { const g = duel('training_dummy', s, sp === 'volleyball' ? 9 : 5); step(g.m, { ranged: true }); if (types(g.m, 'sport_icon')[0].sport !== sp) continue; let dealt = 0; for (let i = 0; i < 120; i++) { step(g.m, {}); for (const e of g.m.events) if (e.type === 'hit' && e.target === 1) dealt += e.damage || 0; g.m.events.length = 0; } if (dealt <= 3) throw new Error(sp + ' dealt ' + dealt); hit = true; }   /* counted from hit events: a big hit can ring the dummy out, which resets its %
+    ok(hit, sp + ' never rolled'); }
 });
-t('hockey puck is low: a jump clears it', () => {
-  for (let s = 1; s <= 80; s++) { const g = duel('training_dummy', s, 6); step(g.m, { special: true }); if (types(g.m, 'sport_icon')[0].sport !== 'hockey') continue; run(g.m, 20); g.b.y = 1.6; g.b.vy = 0; g.b.ground = false; g.b.noGrav = true; run(g.m, 40); g.b.noGrav = false; ok(g.b.dmg === 0 || g.b.y > 0, 'jumped over'); return; }
+t('the bowling ball is low: a jump clears it', () => {
+  for (let s = 1; s <= 160; s++) { const g = duel('training_dummy', s, 6); step(g.m, { ranged: true }); if (types(g.m, 'sport_icon')[0].sport !== 'bowling') continue; for (let i = 0; i < 70; i++) { if (i >= 10) { g.b.y = 2.4; g.b.vy = 0; g.b.ground = false; } step(g.m, {}); } eq(g.b.dmg, 0, 'jumped over');   /* held at jump height the whole time the ball passes */ return; }
+  ok(false, 'bowling never rolled');
 });
-t('DUI Express: a steerable bumper-car dash with collision damage and knockback, falls apart at the end, Red takes no damage, leaves a trail', () => {
-  const { m, a, b } = duel('training_dummy', 7, 6); const x0 = a.x; step(m, { splash: true }); run(m, 70);
-  ok(a.x - x0 > 5, 'travelled ' + (a.x - x0)); ok(b.dmg > 4 && b.dmg < 14, 'collision damage ' + b.dmg); ok(b.x > 6, 'knockback'); eq(a.dmg, 0, 'Red unharmed');
-  ok(types(m, 'dui_trail').length >= 10, 'tire marks'); eq(types(m, 'dui_end').length, 1, 'the car falls apart once'); eq(types(m, 'dui_start').length, 1);
+t('Corn Vomit (G): a barrage of corn, several consecutive small hits, capped per victim', () => {
+  const { m, a, b } = duel('training_dummy', 7, 3.5); step(m, { special: true }); run(m, 80); const hits = types(m, 'hit').filter(e => e.fx === 'corn_vomit' && e.target === 1);
+  ok(hits.length >= 4, 'consecutive hits: ' + hits.length); ok(b.dmg > 5 && b.dmg < 20, 'moderate total: ' + b.dmg.toFixed(1)); ok(types(m, 'corn_vomit').length >= 6, 'a stream of kernels');
 });
-t('DUI Express: NO random steering — the same inputs give the identical path under different seeds, and the car follows the stick', () => {
-  const path = (seed, ax) => { const { m, a } = duel('training_dummy', seed, 50); a.ang = 0; a.faceWant = 0; step(m, { splash: true, mz: 1 }); const pts = []; for (let i = 0; i < 60; i++) { step(m, { mx: ax * (i > 12 ? 1 : 0), mz: 1 }); pts.push(a.x.toFixed(4) + ',' + a.z.toFixed(4)); } return pts.join('|'); };
-  eq(path(1, 0), path(99, 0), 'straight: seed-independent'); eq(path(2, 1), path(77, 1), 'steered: seed-independent'); ok(path(1, 0) !== path(1, 1), 'the stick changes the path');
-  const q = duel('training_dummy', 7, 50); q.a.ang = 0; q.a.faceWant = 0; step(q.m, { splash: true, mz: 1 }); run(q.m, 14, { mz: 1 }); const x1 = q.a.x; run(q.m, 14, { mx: 1, mz: 0 }); ok(q.a.x - x1 > .8, 'turned toward +x: ' + (q.a.x - x1));
+t('Football Tackle (V): a fast shoulder charge that launches; Red takes no damage; deterministic', () => {
+  const { m, a, b } = duel('training_dummy', 7, 5); const x0 = a.x; step(m, { special2: true }); run(m, 40); ok(a.x - x0 > 3, 'charged forward ' + (a.x - x0).toFixed(2)); ok(b.dmg >= 9, 'big hit ' + b.dmg); ok(b.launched || b.y > .3 || b.vy > 0, 'launched'); eq(a.dmg, 0, 'Red unharmed'); eq(types(m, 'football_tackle').length, 1);
+  const path = seed => { const g = duel('training_dummy', seed, 50); step(g.m, { special2: true }); const pts = []; for (let i = 0; i < 40; i++) { step(g.m, {}); pts.push(g.a.x.toFixed(4)); } return pts.join('|'); }; eq(path(1), path(99), 'seed-independent');
 });
-t('DUI Express works in the air as a recovery (once per airtime) and brings him back toward the stage', () => {
-  const { m, a } = duel('training_dummy', 7, 50); a.x = m.arena.radius + 2; a.y = 30; a.ground = false; a.vy = 0; a.airAbil = false; step(m, { splash: true }); run(m, 2); ok(types(m, 'dui_start').length === 1 && types(m, 'dui_start')[0].air);
-  const x0 = a.x; run(m, 50); ok(a.x < x0 - 3, 'moved back toward the stage: ' + (x0 - a.x)); until(m, () => a.state === 'neutral', 60, {}); a.cd.splash = 0; a.y = Math.max(a.y, 25); a.ground = false; m.events.length = 0; step(m, { splash: true }); run(m, 3); eq(types(m, 'dui_start').length, 0, 'not twice in one airtime');
+t('Yarn Grapple (E) is his recovery: in the air off the stage it pulls him up and back toward the stage, once per airtime', () => {
+  const { m, a } = duel('training_dummy', 7, 50); a.x = m.arena.radius + 2; a.y = -1; a.ground = false; a.vy = -.1; a.airAbil = false; step(m, { splash: true }); run(m, 2); ok(types(m, 'yarn_grapple').length === 1, 'grapple');
+  const x0 = a.x, y0 = a.y; run(m, 14); ok(a.x < x0 - .8, 'pulled back toward the stage: ' + (x0 - a.x).toFixed(2)); ok(a.y > y0, 'and upward: ' + (a.y - y0).toFixed(2));
+  until(m, () => a.state === 'neutral', 60, {}); a.cd.splash = 0; a.y = Math.max(a.y, 25); a.ground = false; m.events.length = 0; step(m, { splash: true }); run(m, 3); eq(types(m, 'yarn_grapple').length, 0, 'not twice in one airtime');
 });
-
 console.log('Red Llama — Yarn Shield and Sports Fanatic');
 t('Yarn Shield: a sturdier shield; blocking a CLOSE melee hit bursts the yarn and shoves nearby opponents (cooldown); ranged blocks do not burst', () => {
   ok(R.shield.max > N.shield.max, 'sturdier shield'); const Y = R.shield.yarn;
@@ -168,12 +170,12 @@ function ult(seed, foe, d, aim) {
   const g = duel(foe || 'training_dummy', seed || 7, d == null ? 6 : d); g.a.meter = 100; sim.step(g.m, { 0: { ultimate: true }, 1: {} }); const log = { frames: 0, hits: 0, peak: 0, ev: {} };
   let n = 0; while ((g.m.cutscene || g.a.ultActive) && n < 3000) { step(g.m, { aim: aim || { x: 1, z: 0 } }); n++; log.peak = Math.max(log.peak, g.m.entities.length); } log.frames = n; return Object.assign(g, { log });
 }
-t('the timeline: a cutscene of ~4 s, an 8-10 s barrage, a deep-breath pause, ONE finale blast, then a celebration; the mandatory line plays on every activation', () => {
+t('the timeline: a cutscene of ~4 s (Creed on, he RISES), an 8-10 s barrage with ONE tidal wave, a deep-breath pause, ONE finale blast, a celebration; the line plays on every activation', () => {
   const U = R.ultimate, K = U.corn; ok(K.frames / 60 >= 8 && K.frames / 60 <= 10, 'barrage ' + K.frames / 60 + ' s'); ok(U.cutscene.frames / 60 >= 3.5 && U.cutscene.frames / 60 <= 5, 'cutscene');
   eq(U.line, "It's corn time!"); eq(U.cutscene.dialogue, "IT'S CORN TIME!");
   for (const seed of [1, 2, 3]) { const g = ult(seed); const ev = n => g.m.events.filter(e => e.type === n); eq(ev('ult_line').length, 1, 'line'); eq(ev('ult_line')[0].text, "It's corn time!");
-    ['ult_duck', 'speaker_up', 'beer_up', 'chug_end', 'cheeks', 'eyes', 'corn_start', 'corn_stop', 'look_around', 'deep_breath', 'cornpocalypse_warn', 'cornpocalypse', 'red_celebrate', 'ultimate_end'].forEach(n => ok(ev(n).length === 1, n + ' x' + ev(n).length));
-    const idx = n => g.m.events.findIndex(e => e.type === n); const order = ['ult_duck', 'speaker_up', 'beer_up', 'chug_end', 'cheeks', 'eyes', 'corn_start', 'corn_stop', 'look_around', 'deep_breath', 'cornpocalypse_warn', 'cornpocalypse', 'red_celebrate'].map(idx); for (let i = 1; i < order.length; i++) ok(order[i] > order[i - 1], 'order ' + i); }
+    ['ult_duck', 'speaker_up', 'red_ascend', 'red_hover', 'cheeks', 'eyes', 'corn_start', 'corn_tidal', 'corn_stop', 'look_around', 'deep_breath', 'cornpocalypse_warn', 'cornpocalypse', 'red_celebrate', 'ultimate_end'].forEach(n => ok(ev(n).length === 1, n + ' x' + ev(n).length));
+    const idx = n => g.m.events.findIndex(e => e.type === n); const order = ['ult_duck', 'speaker_up', 'red_ascend', 'red_hover', 'cheeks', 'eyes', 'corn_start', 'corn_tidal', 'corn_stop', 'look_around', 'deep_breath', 'cornpocalypse_warn', 'cornpocalypse', 'red_celebrate'].map(idx); for (let i = 1; i < order.length; i++) ok(order[i] > order[i - 1], 'order ' + i); }
 });
 t('music: a start event with the beat grid, beats every 28 frames through the barrage, and a stop event when it is over; the barrage is bar-aligned', () => {
   const g = ult(7); const mu = g.m.events.filter(e => e.type === 'ult_music'); run(g.m, 3); const mus = g.m.events.filter(e => e.type === 'ult_music'); eq(mus.length, 2); eq(mus[0].on, true); eq(mus[1].on, false); eq(mus[0].beat, 28);
@@ -217,8 +219,8 @@ console.log('Red Llama — integration');
 t('a 4-way free-for-all with every Red ability, bots using the whole kit, runs without errors (strict mode)', () => {
   const roster = ['red_llama', 'neon_llama', 'gold_llama', 'orange_llama'].map(c => ({ character: c, controller: 'bot' })); const used = new Set();
   for (const seed of [9, 10, 11]) { const m = sim.createMatch({ arena: 'default', ruleset: 'ffa', seed, roster, match: { preset: 'competitive' } }); const brains = m.fighters.map(f => LR.ai.createBrain(LR.characters.get(f.character).ai, seed + f.id));
-    for (let i = 0; i < 60 * 200 && !m.over; i++) { const it = {}; m.fighters.forEach(f => { if (sim.alive(f)) it[f.id] = brains[f.id].think(m, f); }); sim.step(m, it); for (const e of m.events) { if (e.type === 'yarn_throw') used.add('yarn'); if (e.type === 'turnip_throw') used.add('turnip'); if (e.type === 'sport_launch') used.add('sport'); if (e.type === 'dui_start') used.add('dui'); if (e.type === 'corn_start') used.add('ult'); if (e.type === 'yarn_burst') used.add('burst'); } m.events.length = 0; } }
-  ok(used.has('yarn') && used.has('turnip') && used.has('sport') && used.has('dui'), 'used: ' + [...used]);
+    for (let i = 0; i < 60 * 200 && !m.over; i++) { const it = {}; m.fighters.forEach(f => { if (sim.alive(f)) it[f.id] = brains[f.id].think(m, f); }); sim.step(m, it); for (const e of m.events) { if (e.type === 'yarn_throw') used.add('yarn'); if (e.type === 'corn_vomit') used.add('corn'); if (e.type === 'sport_launch') used.add('sport'); if (e.type === 'football_tackle') used.add('tackle'); if (e.type === 'red_catch') used.add('flail'); if (e.type === 'corn_start') used.add('ult'); if (e.type === 'yarn_burst') used.add('burst'); } m.events.length = 0; } }
+  ok(['yarn', 'corn', 'sport', 'tackle', 'flail'].every(k => used.has(k)), 'used: ' + [...used]);
 });
 t('bots play Red sensibly: a fair share of 1v1 wins against each other main', () => {
   let wins = 0, n = 0; for (const foe of ['neon_llama', 'black_llama', 'blue_llama', 'orange_llama', 'gold_llama']) for (let s = 1; s <= 4; s++) { const rc = s % 2 ? ['red_llama', foe] : [foe, 'red_llama']; const m = sim.createMatch({ arena: 'default', ruleset: 'ffa', seed: s * 5, roster: rc.map(c => ({ character: c, controller: 'bot' })), match: { preset: 'competitive' } });

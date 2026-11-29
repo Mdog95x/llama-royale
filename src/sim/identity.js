@@ -108,10 +108,10 @@
     slots: ['special', 'special2', 'splash'],
     canStart(m, f, c) { return f.state === 'neutral' && (f.ground || c.air !== false) && !(c.air === 'once' && f.airAbil && !f.ground); },
     start(m, f, c, n) {
-      if (!f.ground && c.air === 'once') f.airAbil = true;
+      if (c.air === 'once' && (!f.ground || c.boost)) f.airAbil = true;                     // a launch (Gas Boost, Reactor Vent) uses the airtime's one use even from the ground
       sim.beginMove(m, f, n, c.kind || 'special', c.move, { assist: c.assist != null ? c.assist : 2.8 });
       if (c.boost && f.act && f.act.move === c.move) {                               // a propulsion move (Reactor Vent): a burst in the held / facing direction
-        const B = c.boost, a = f.atkAng; f.vx = Math.sin(a) * B.h; f.vz = Math.cos(a) * B.h; f.vy = Math.max(f.vy, B.v); f.ground = false;
+        const B = c.boost, a = B.home ? sim.homeAngle(m, f, f.atkAng) : f.atkAng; if (B.home) { f.atkAng = a; f.ang = a; f.faceWant = a; } f.vx = Math.sin(a) * B.h; f.vz = Math.cos(a) * B.h; f.vy = Math.max(f.vy, B.v); f.ground = false;
       }
       sim.emit(m, { type: c.event || 'melee_special', id: f.id, move: c.move.id, x: f.x, y: f.y, z: f.z });
     }

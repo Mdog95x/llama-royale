@@ -4,7 +4,7 @@
      sport_ball  football / basketball / baseball / hockey puck / soccer ball                    corn_kernel / corn_cob   the barrage (cartoon corn; kernels pop on the floor)
      corn_pile   the slippery piles of corn the barrage leaves behind
    Event effects: yarn throws / hits / tangles / bursts / bounces, turnips, sports, bumper-car trail + tire marks, Yarn Meter level-ups,
-   the whole ultimate (speaker, beer, cheeks, cartoon corn stream, beat pulse, Cornpocalypse flash, slow motion).
+   the whole ultimate (speaker, the rise, cheeks, cartoon corn stream, beat pulse, Cornpocalypse flash, slow motion).
    K.tick (called once per frame from the owner's charFx) runs the cosmetic corn pool, tire marks and the slow-motion ramp.
    Nothing here is read by the simulation. Everything is pooled / cached. Visual look is UNVERIFIED by execution (no GPU / browser). */
 (function () {
@@ -39,9 +39,20 @@
     if (v.sport === 'football') parts([['sph', C.LEATHER, r * .72, r * .46, r * .46], ['box', C.WHITE, r * .05, r * .5, r * .06, 0, r * .24, 0, 0, 0, 0], ['box', C.WHITE, r * .5, r * .05, r * .06, 0, r * .0, r * .42]], b);
     else if (v.sport === 'basketball') parts([['sph', C.ORANGE, r, r, r], ['tor', C.BLK, r, r, r, 0, 0, 0, 0, 0, 0], ['tor', C.BLK, r, r, r, 0, 0, 0, H, 0, 0]], b);
     else if (v.sport === 'baseball') parts([['sph', C.WHITE, r * .8, r * .8, r * .8], ['tor', C.RED, r * .8, r * .8, r * .8, 0, 0, 0, H, 0, 0]], b);
-    else if (v.sport === 'hockey') parts([['cyl', C.BLK, r * .9, r * .3, r * .9]], b);
+    else if (v.sport === 'bowling') parts([['sph', 0x2a1a4a, r, r, r, 0, 0, 0, 0, 0, 0, { roughness: .15, metalness: .3 }], ['sph', 0x0a0a12, r * .14, r * .14, r * .1, -r * .3, r * .5, r * .78], ['sph', 0x0a0a12, r * .14, r * .14, r * .1, r * .1, r * .62, r * .76], ['sph', 0x0a0a12, r * .16, r * .16, r * .1, -r * .05, r * .3, r * .92]], b);
+    else if (v.sport === 'tennis') parts([['sph', 0xd6ff3a, r, r, r], ['tor', 0xffffff, r * 1.0, r * 1.0, r * .2, 0, 0, 0, .5, 0, 0]], b);
+    else if (v.sport === 'volleyball') parts([['sph', 0xffffff, r, r, r], ['tor', 0x2a6ad8, r, r, r * .25, 0, 0, 0, H, 0, 0], ['tor', 0xf2c14e, r, r, r * .25, 0, 0, 0, 0, H, 0], ['tor', 0x2a6ad8, r, r, r * .25, 0, 0, 0, 0, 0, H]], b);
     else parts([['sph', C.WHITE, r, r, r], ['sph', C.BLK, r * .3, r * .3, r * .3, r * .7, r * .3, 0], ['sph', C.BLK, r * .3, r * .3, r * .3, -r * .5, r * .5, r * .5], ['sph', C.BLK, r * .3, r * .3, r * .3, 0, -r * .8, r * .4]], b);
-    root.userData.update = (en, c) => { b.rotation.set(en.age * .35, en.age * (v.sport === 'football' ? .5 : .2), v.sport === 'hockey' ? 0 : en.age * .25); if (c.frame % 3 === 0) c.fx.puff(en.x, en.y, en.z, v.sport === 'hockey' ? 0xcfe8ff : 0xffffff, r * .3, .3, 0); };
+    root.userData.update = (en, c) => { b.rotation.set(en.age * .35, en.age * (v.sport === 'football' ? .5 : v.sport === 'bowling' ? .0 : .2), v.sport === 'bowling' ? en.age * .3 : en.age * .25); if (c.frame % 3 === 0) c.fx.puff(en.x, en.y, en.z, v.sport === 'hockey' ? 0xcfe8ff : 0xffffff, r * .3, .3, 0); };
+    return root;
+  });
+  /* the TIDAL WAVE of corn: each segment is a heaving golden mound spraying kernels (the segments together form one wide wall) */
+  R.visuals.register('corn_wave', e => {
+    const v = e.visual || {}, root = new THREE.Group(), H0 = v.height || 3.4, mound = new THREE.Mesh(SPH(), new THREE.MeshStandardMaterial({ color: C.CORN, roughness: .7, emissive: C.CORN2, emissiveIntensity: .15 }));
+    mound.scale.set(1.3, H0 * .5, 1.1); mound.position.y = H0 * .35; root.add(mound); const crest = new THREE.Mesh(SPH(), add(0xfff0a0, .5)); crest.scale.set(1.2, .35, 1.0); crest.position.y = H0 * .75; root.add(crest);
+    root.userData.update = (en, c) => { const k = Math.min(1, en.age / 8) * Math.min(1, (en.life || 0) / 12); root.scale.setScalar(Math.max(.01, k)); root.rotation.y = en.yaw || 0; mound.scale.y = H0 * .5 * (1 + .1 * Math.sin(en.age * .5 + (v.k || 0)));
+      if (c.frame % 2 === 0) c.fx.burst(en.x, en.y + H0 * .8, en.z, 3, { color: [C.CORN, C.CORN2, 0xffffff], speed: 2.5, up: 2.5, size: .09, life: .5, grav: 6 }); };
+    root.userData.dispose = () => { mound.material.dispose(); crest.material.dispose(); };
     return root;
   });
   R.visuals.register('corn_kernel', e => {
@@ -69,6 +80,9 @@
   HF.yarn_1 = { n: 5, c: YC, size: .08, ring: .7, rc: C.YARN2 }; HF.yarn_2 = { n: 8, c: YC, size: .1, ring: 1.0, rc: C.YARN2 }; HF.yarn_3 = { n: 14, c: YC, size: .13, ring: 1.8, rc: C.YARN };
   HF.yarn_big = { n: 30, c: YC.concat([C.GOLD]), size: .18, ring: 3.2, rc: C.YARN2 }; HF.yarn_burst = { n: 20, c: YC, size: .13, ring: 3.2, rc: C.YARN2 };
   HF.turnip = { n: 8, c: [C.TURNIP, C.TURNIP2, C.LEAF], size: .1, ring: 1.0, rc: C.TURNIP }; HF.turnip_big = { n: 20, c: [C.TURNIP, C.TURNIP2, C.LEAF, 0xffffff], size: .16, ring: 2.4, rc: C.TURNIP2 };
+  HF.yarn_flail = { n: 22, c: YC.concat([C.GOLD]), size: .15, ring: 2.6, rc: C.YARN2 }; HF.corn_vomit = { n: 3, c: [C.CORN, C.CORN2], size: .07, ring: .4, rc: C.CORN }; HF.tackle = { n: 18, c: [0xffffff, C.RED2, C.GOLD], size: .14, ring: 2.4, rc: 0xffffff };
+  HF.corn_wave = { n: 34, c: [C.CORN, C.CORN2, 0xffffff], size: .16, ring: 3.2, rc: C.CORN };
+  ['football', 'basketball', 'baseball', 'soccer', 'bowling', 'tennis', 'volleyball'].forEach(k => { HF['sport_' + k] = { n: k === 'bowling' ? 26 : k === 'tennis' ? 8 : 14, c: [0xffffff, C.GOLD, C.RED2], size: k === 'bowling' ? .18 : .12, ring: k === 'bowling' ? 3 : 1.8, rc: C.GOLD }; });
   HF.sport = { n: 14, c: [0xffffff, C.GOLD, C.RED2], size: .12, ring: 1.8, rc: C.GOLD }; HF.dui = { n: 18, c: [C.RED2, C.GOLD, 0xffffff, 0xcccccc], size: .15, ring: 2.4, rc: C.RED2 };
   HF.corn = { n: 4, c: CC, size: .07, ring: .5, rc: C.CORN }; HF.cob = { n: 22, c: CC, size: .15, ring: 2.6, rc: C.CORN }; HF.cornpocalypse = { n: 40, c: CC.concat([0xffffff]), size: .22, ring: 5, rc: C.CORN2 };
 
@@ -141,11 +155,7 @@
   on('sport_launch', (ev, c) => { c.fx.burst(ev.x, ev.y, ev.z, 8, { color: [0xffffff, C.GOLD], speed: 3, size: .09, life: .3, grav: 1, dirX: ev.dx, dirZ: ev.dz, bias: 6 }); });
   on('bat_swing', (ev, c) => { c.fx.ring('sphere', ev.x, ev.y, ev.z, 0xffffff, .3, 2.4, .25, .6); c.fx.burst(ev.x, ev.y, ev.z, 12, { color: [0xffffff, C.WOOD], speed: 6, size: .1, life: .4, grav: 2 }); });
   on('sport_hit', (ev, c) => { c.fx.burst(ev.x, ev.y, ev.z, 10, { color: [0xffffff, C.GOLD], speed: 4, size: .1, life: .4, grav: 2 }); });
-  on('dui_start', (ev, c) => { ring(c, ev.x, ev.y, ev.z, C.RED2, .4, 2.6, .35, .5); c.fx.burst(ev.x, ev.y + .3, ev.z, 14, { color: [0xcccccc, 0xffffff, C.GOLD], speed: 3, size: .22, life: .5, grav: -.4 }); });
   on('dui_trail', (ev, c) => { K.tireMark(c, ev); c.fx.puff(ev.x, ev.y + .15, ev.z, 0xcccccc, .25, .5, .2); });
-  on('dui_end', (ev, c) => {                                                                                  // it falls apart into cartoon pieces; Red is fine
-    c.shock.v = Math.max(c.shock.v, .22); c.fx.burst(ev.x, ev.y + .5, ev.z, 26, { color: [C.RED2, C.GOLD, C.WHITE, C.BLK], speed: 6, up: 3, size: .16, life: .9, grav: 8 }); c.fx.ring('sphere', ev.x, ev.y + .6, ev.z, 0xffffff, .4, 2.4, .3, .5);
-  });
   on('yarn_level', (ev, c) => { if (!ev.up) return; c.fx.ring('sphere', ev.x, ev.y + 1, ev.z, C.YARN2, .5, 2 + ev.level, .4, .55); ring(c, ev.x, ev.y, ev.z, C.RED2, .6, 2.4 + ev.level, .45, .5); c.fx.burst(ev.x, ev.y + 1, ev.z, 8 + ev.level * 4, { color: YC.concat([C.GOLD]), speed: 3.5, size: .1, life: .6, grav: 1 }); });
   on('touchdown', (ev, c) => { c.fx.burst(ev.x, ev.y + 2, ev.z, 26, { color: [C.RED2, C.GOLD, 0xffffff, C.CORN], speed: 6, up: 5, size: .13, life: 1, grav: 5 }); c.fx.ring('sphere', ev.x, ev.y + 1.2, ev.z, C.GOLD, .4, 3, .5, .6); });
   on('fist_pump', (ev, c) => { c.fx.burst(ev.x, ev.y + 2.4, ev.z, 8, { color: [C.RED2, C.GOLD, 0xffffff], speed: 3, up: 3, size: .09, life: .6, grav: 5 }); });
@@ -154,8 +164,6 @@
   const U = K.ult;
   on('cutscene_start', (ev, c) => { if (ev.character === K.ID) { U.owner = ev.owner; U.last = c.m.frame; } });
   on('speaker_up', (ev, c) => { c.shock.v = Math.max(c.shock.v, .25); c.fx.ring('ground', ev.x, ev.y + .1, ev.z, C.RED2, .5, 4.5, .6, .5); c.fx.burst(ev.x, ev.y + 2.8, ev.z, 20, { color: [C.RED2, C.GOLD, 0xffffff], speed: 4, size: .12, life: .6, grav: 1 }); });
-  on('beer_up', (ev, c) => { c.fx.burst(ev.x, ev.y + 2.2, ev.z, 10, { color: [C.BEER, C.FOAM], speed: 2, up: 2, size: .08, life: .6, grav: 4 }); });
-  on('chug_end', (ev, c) => { c.fx.burst(ev.x, ev.y + 1.5, ev.z, 14, { color: [C.BEER, C.FOAM, 0xffffff], speed: 3, size: .1, life: .6, grav: 5 }); });
   on('cheeks', (ev, c) => { c.fx.ring('sphere', ev.x, ev.y + 1.8, ev.z, C.CORN, .2, 1.4, .4, .5); });
   on('eyes', (ev, c) => { c.shock.v = Math.max(c.shock.v, .3); });
   on('ult_beat', (ev, c) => { U.beatT = c.m.frame; U.beat = ev.i; U.last = c.m.frame; });
@@ -174,4 +182,15 @@
   on('corn_wave', (ev, c) => { if (ev.k <= 1 && c.m.frame % 2 === 0) for (let i = 0; i < 5; i++) { const a = rnd() * TAU; c.fx.burst(ev.x + Math.cos(a) * ev.radius, ev.y + .5, ev.z + Math.sin(a) * ev.radius, 1, { color: CC, speed: 4, up: 4, size: .2, life: .7, grav: 8 }); } });
   on('red_celebrate', (ev, c) => { c.fx.burst(ev.x, ev.y + 2.4, ev.z, 20, { color: [C.RED2, C.GOLD, C.CORN, 0xffffff], speed: 5, up: 4, size: .12, life: .9, grav: 5 }); });
   on('ult_music', (ev, c) => { if (!ev.on && ev.owner === U.owner) { U.last = -99; } });
+})();
+
+(function () {
+  const LR = globalThis.LR, R = LR.render, on = R.onEvent;
+  on('red_ascend', (ev, c) => { c.fx.ring('ground', ev.x, (ev.y || 0) + .08, ev.z, 0xff4a52, .5, 3.2, .6, .7); c.fx.burst(ev.x, ev.y + .5, ev.z, 20, { color: [0xffd24a, 0xff4a52, 0xffffff], speed: 2, up: 3, size: .1, life: .8, grav: -1 }); });
+  on('corn_tidal', (ev, c) => { c.fx.ring('ground', ev.x, (ev.y || 0) + .08, ev.z, 0xffd24a, 1, ev.width * .6, .7, .8); if (c.shock) c.shock.v = Math.max(c.shock.v, .3); });
+  on('football_tackle', (ev, c) => { c.fx.burst(ev.x, ev.y + .3, ev.z, 14, { color: [0x8a7a5a, 0xffffff], speed: 3, up: 1, size: .12, life: .4, grav: 4 }); });
+  on('yarn_grapple', (ev, c) => { for (let i = 0; i < 6; i++) c.fx.puff(ev.x, ev.y + 1 + i * .6, ev.z, i % 2 ? 0xd94a8c : 0xf2c14e, .12, .5, -.5); });
+  on('corn_vomit', (ev, c) => { if (ev.k === 0) c.fx.ring('sphere', ev.x, ev.y, ev.z, 0xffd24a, .2, 1.0, .25, .5); c.fx.burst(ev.x, ev.y, ev.z, 4, { color: [0xffd24a, 0xfff0a0], speed: 2.5, size: .07, life: .35, grav: 5 }); });
+  on('ball_ricochet', (ev, c) => { c.fx.burst(ev.x, ev.y, ev.z, 6, { color: [0xffffff, 0xffd24a], speed: 3, size: .07, life: .3, grav: 0 }); });
+  on('bowl_wall', (ev, c) => { c.fx.ring('ground', ev.x, (ev.y || 0) + .06, ev.z, 0x2a1a4a, .3, 1.6, .3, .6); });
 })();

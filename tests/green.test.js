@@ -28,22 +28,22 @@ const still = g => { g.b.hitstop = 99999; };
 
 console.log('Green Llama — definition and rules');
 t('registered, valid, named "Green Llama", every ability in its slot, the suggested description is exact, the placeholder is gone', () => {
-  ok(G, 'registered'); eq(G.name, 'Green Llama'); eq(G.archetype, 'High-speed rushdown fighter'); eq(G.ranged.ability, 'crop_duster'); eq(G.special.ability, 'emergency_beer'); eq(G.splash.ability, 'fart_propulsion');
+  ok(G, 'registered'); eq(G.name, 'Green Llama'); eq(G.archetype, 'High-speed rushdown fighter'); eq(G.ranged.ability, 'volley'); eq(G.ranged.id, 'gas_cannon'); eq(G.special.move.id, 'full_sprint'); eq(G.special2.move.id, 'slip_slide'); eq(G.splash.move.id, 'fart_propulsion'); ok(G.splash.recovery && G.splash.boost.home, 'Gas Boost is the recovery');
   eq(G.shield.tapMove.ability, 'gas_counter'); eq(G.passive.ability, 'natural_speed'); eq(G.ultimate.ability, 'goy_blast'); eq(G.ultimate.name, 'Goy Blast'); eq(G.ai, 'green'); eq(G.hudMeter.key, 'rage');
-  ok(/laid-back/.test(G.description) && /beer/.test(G.description) && /Goy Blast/.test(G.description), 'laid-back, beer-loving, Goy Blast');
-  eq(G.moves.combo.length, 4); eq(G.moves.combo.map(m => m.id).join(), 'left_punch,right_punch,spin_kick,green_finisher'); eq(G.moves.heavy.id, 'beerless_breakdown');
+  ok(/laid-back/.test(G.description) && !/beer|drink/i.test(G.description) && /Goy Blast/.test(G.description), 'laid-back, no drinking, Goy Blast');
+  eq(G.moves.combo.length, 4); eq(G.moves.combo.map(m => m.id).join(), 'left_punch,right_punch,spin_kick,green_finisher'); eq(G.moves.heavy.id, 'running_dropkick');
 });
 t('ratings follow the brief (10/7/10/5/5/9/8, unpredictability 9, difficulty 7)', () => {
   const r = G.ratings; eq(r.speed, 10); eq(r.power, 7); eq(r.attackSpeed, 10); eq(r.defense, 5); eq(r.range, 5); eq(r.recovery, 9); eq(r.crowdControl, 8); eq(r.unpredictability, 9); eq(r.difficulty, 7);
 });
-t('LORE (owner correction): nothing he shows or says involves shaking, trembling, withdrawal, or rage from going without beer', () => {
+t('LORE (owner corrections): nothing he shows, says or does involves drinking, shaking, trembling or withdrawal', () => {
   const visible = JSON.stringify([G.description, G.tips, G.abilityText, G.ultimateText, G.profile, G.hudMeter, P.levels.map(l => l.name), P.voice.lines, G.special2 && G.special2.label, G.moves.heavy && G.moves.heavy.name]);
-  ok(!/shak|trembl|withdraw|thirst|running dry|runs out|no beer|without beer|need a beer|where.s my beer|get me a beer|beerless/i.test(visible), visible.match(/shak|trembl|withdraw|thirst|running dry|runs out|no beer|without beer|need a beer|where.s my beer|get me a beer|beerless/i));
+  ok(!/shak|trembl|withdraw|thirst|running dry|runs out|beer|drink|chug|liquid fuel/i.test(visible), visible.match(/shak|trembl|withdraw|thirst|running dry|runs out|beer|drink|chug|liquid fuel/i));
   const src = ['abilities.js', 'character.js'].map(f => fs.readFileSync(path.join(__dirname, '..', 'src', 'characters', 'green_llama', f), 'utf8')).join('\n');
-  ok(!/goy_nobeer|goy_pockets|noBeerAt|pocketsAt/.test(src), 'the no-beer cutscene beat is gone');
+  ok(!/goy_nobeer|goy_pockets|noBeerAt|pocketsAt|emergency_beer|beer_drunk|chugAt|goy_chug|drinkT/.test(src), 'no drinking anywhere in his kit or cutscene');
 });
 t('Gas levels: 0 / 25 / 50 / 75 and their bonuses; bonus numbers are centralised data', () => {
-  const L = P.levels; eq(L.map(l => l.at).join(), '0,25,50,75'); eq(L.map(l => l.name).join(), 'Cruising,Warmed Up,Full Throttle,Overdrive'); eq(G.hudMeter.label, 'GAS');
+  const L = P.levels; eq(L.map(l => l.at).join(), '0,25,50,75'); eq(L.map(l => l.name).join(), 'Cruising,Warmed Up,Full Throttle,Overdrive'); eq(G.hudMeter.label, 'MOMENTUM');
   eq(L.map(l => l.dmg).join(), '0,0.05,0.1,0.15'); eq(L.map(l => l.atk).join(), '0,0,0.05,0.1'); eq(L.map(l => l.speed).join(), '0,0,0,0.05'); ok(L[3].res < 0 && L[0].res === 0, 'reduced knockback resistance only at 75+');
   ok(P.rage.max === 100 && P.rage.perSecond > 0 && P.rage.speedCap <= .1, 'bounded');
 });
@@ -97,53 +97,31 @@ t('the combo is faster at higher Rage (attack speed +10%) and individual strikes
   const count = r => { const g = duel('training_dummy', 7, 1.6); g.b.inv = 0; g.b.hitstop = 0; let swings = 0; for (let i = 0; i < 360; i++) { pin(g.a, r); g.b.x = 1.6; g.b.z = 0; g.b.dmg = 0; g.b.stun = 0; if (g.b.state !== 'neutral') sim.enter(g.m, g.b, 'neutral', null, true); step(g.m, i % 7 === 0 ? TAP : {}); swings += types(g.m, 'attack_start').length; g.m.events.length = 0; } return swings; };
   const lo = count(0), hi = count(100); ok(hi > lo, 'faster at max rage: ' + lo + ' -> ' + hi); ok(hi <= lo * 1.2, 'but not absurd: ' + hi + ' vs ' + lo);
 });
-t('Beerless Breakdown: readable windup, big hit, MORE damage and knockback at higher Rage, an expanding shockwave event, and a whiff leaves him open', () => {
-  const H = G.moves.heavy; ok(H.windup >= 20 && H.missRecovery >= 14, 'readable + punishable');
-  const dealt = r => { const g = duel('training_dummy', 7, 1.8); pin(g.a, r); step(g.m, TAP); for (let i = 0; i < 24; i++) { pin(g.a, r); step(g.m, { attackDown: true }); } step(g.m, {}); run(g.m, 60); return g.b.dmg; };
-  const d0 = dealt(0), d1 = dealt(100); ok(d0 > 8, 'significant damage ' + d0); ok(d1 > d0 * 1.3, 'stronger at high rage: ' + d0 + ' -> ' + d1);
-  const g = duel('training_dummy', 7, 12); pin(g.a, 100); step(g.m, TAP); run(g.m, 24, { attackDown: true }); step(g.m, {}); run(g.m, 60); const w = types(g.m, 'breakdown_wave'); ok(w.length >= 1 && w[0].rage >= 90, 'shockwave event with the rage it was cast at');
-  const miss = () => { const gg = duel('training_dummy', 7, 12); step(gg.m, TAP); run(gg.m, 24, { attackDown: true }); step(gg.m, {}); const s = until(gg.m, () => gg.a.state !== 'attack', 200, {}); return s; };
-  const hitT = (() => { const gg = duel('training_dummy', 7, 1.8); step(gg.m, TAP); run(gg.m, 24, { attackDown: true }); step(gg.m, {}); return until(gg.m, () => gg.a.state !== 'attack', 200, {}); })();
-  ok(miss() > hitT + 8, 'a whiff costs extra recovery: ' + miss() + ' vs ' + hitT);
+t('Running Dropkick: a charged, lunging dropkick: more damage and knockback with the charge AND with Momentum; a whiff leaves him open', () => {
+  const H = G.moves.heavy; ok(H.advance && H.advance.speed > .3, 'a lunging run-in'); ok(H.missRecovery >= 12, 'punishable');
+  const kick = (hold, r) => { const g = duel('training_dummy', 7, 3.2); pin(g.a, r); step(g.m, TAP); for (let i = 1; i < hold; i++) { pin(g.a, r); step(g.m, { attackDown: true }); } step(g.m, {}); run(g.m, 50); return g.b.dmg; };
+  const tap = kick(16, 0), full = kick(100, 0), fullMo = kick(100, 100); ok(tap > 6, 'a quick kick hurts ' + tap.toFixed(1)); ok(full > tap * 1.3, 'charging adds damage: ' + tap.toFixed(1) + ' -> ' + full.toFixed(1)); ok(fullMo > full * 1.15, 'Momentum adds more: ' + full.toFixed(1) + ' -> ' + fullMo.toFixed(1));
 });
 
 console.log('Green Llama — abilities');
-t('Liquid Fuel (G): a beer ADDS 25 Gas, a speed + defensive buff (damage taken down, knockback resistance up), the can is thrown; short but punishable', () => {
-  const g = duel('training_dummy', 7, 6); pin(g.a, 50); step(g.m, { special: true }); const wr = until(g.m, () => types(g.m, 'beer_drunk').length > 0, 80, {}); ok(wr > 10 && wr < 45, 'a short drink: ' + wr + ' frames');
-  const e = types(g.m, 'beer_drunk')[0]; ok(e.dropped <= -24 && e.dropped >= -25.5, 'added ' + -e.dropped); ok(g.a.p.rage > 70 && g.a.p.rage <= 76, 'gas now ' + g.a.p.rage); ok(g.a.p.drinkT > 100, 'buff on');
-  run(g.m, 2); ok(g.a.mod.res >= G.special.res - .1 && g.m.entities.some(en => en.visual && en.visual.id === 'green_can'), 'resistance up + empty can thrown'); ok(g.a.p.shake === 0, 'no shaking');
-  const take = buff => { const h = duel('training_dummy', 7, 6); h.a.p.drinkT = buff ? 200 : 0; h.a.p.rage = 0; const d0 = h.a.dmg; sim.resolveHit(h.m, h.b, h.a, { damage: 10, dir: { x: -1, z: 0 }, knockback: { base: .1, scale: .002 }, lift: { base: 0, scale: 0 }, stun: 12, strength: 'medium', melee: false }); return h.a.dmg - d0; };
-  ok(take(true) < take(false) * .85, 'less damage while buffed: ' + take(true) + ' vs ' + take(false));
-  ok(g.a.cd.special > 300, 'balanced cooldown'); run(g.m, 400); ok(g.a.p.drinkT === 0, 'buff expires');
+t('Gas Cannon (Q): a concentrated gas ball that BURSTS on impact, hitting everyone in a small area', () => {
+  const g = duel('training_dummy', 7, 6); step(g.m, { ranged: true, aim: { x: 1, z: 0 } }); ok(until(g.m, () => g.m.entities.some(e => e.visual && e.visual.id === 'gas_ball'), 30, {}) >= 0, 'ball');
+  run(g.m, 40); const ex = types(g.m, 'explosion').filter(e => e.fx === 'gas_burst'); ok(ex.length === 1, 'burst'); ok(g.b.dmg > 5, 'damage ' + g.b.dmg.toFixed(1));
+  const h = duel('training_dummy', 7, 6); h.m.fighters.push(Object.assign({}, h.b)); ok(G.ranged.shot.explode.radius >= 2, 'an area burst'); ok(G.ranged.cooldown >= 60, 'balanced cooldown');
 });
-t('Emergency Beer is punishable: a strong hit interrupts the chug; a light hit does not', () => {
-  const hitAt = (str) => { const g = duel('training_dummy', 7, 6); step(g.m, { special: true }); run(g.m, 8); sim.resolveHit(g.m, g.b, g.a, { damage: 9, dir: { x: -1, z: 0 }, knockback: { base: .2, scale: .003 }, lift: { base: .1, scale: 0 }, stun: 20, strength: str, melee: true }); run(g.m, 40); return types(g.m, 'beer_drunk').length; };
-  eq(hitAt('heavy'), 0, 'interrupted'); eq(hitAt('light'), 1, 'light hits do not');
-  const g = duel('training_dummy', 7, 6); g.a.y = 3; g.a.ground = false; step(g.m, { special: true }); ok(g.a.state !== 'attack' || !g.a.act || g.a.act.move.id !== 'emergency_beer', 'not in the air');
+t('Full Sprint (G): rockets across the arena and knocks opponents aside (each once)', () => {
+  const g = duel('training_dummy', 7, 5); g.b.z = .5; const x0 = g.a.x; step(g.m, { special: true, aim: { x: 1, z: 0 } }); run(g.m, 50); ok(g.a.x - x0 > 10, 'covers ground: ' + (g.a.x - x0).toFixed(1)); ok(g.b.dmg > 4, 'hit ' + g.b.dmg.toFixed(1));
+  ok(types(g.m, 'hit').filter(e => e.attacker === 0).length === 1, 'one hit per opponent'); ok(Math.abs(g.b.z) > .6 || Math.abs(g.b.x - 5) > 1, 'knocked aside');
 });
-t('Crop Duster: a fast dash (faster than his sprint) leaving gas clouds that hurt periodically, shove a little, and fade', () => {
-  const g = duel('training_dummy', 7, 40); step(g.m, { ranged: true, mx: 1, mz: 0 }); let peak = 0, x0 = g.a.x; run(g.m, 22, { mx: 1, mz: 0 }); peak = g.a.x - x0; ok(peak > 5, 'covered ' + peak.toFixed(2) + ' units in 22 frames');
-  const zones = g.m.entities.filter(e => e.zone && e.zone.kind === 'gas'); ok(zones.length >= 4 && zones.length <= G.ranged.maxClouds, 'clouds ' + zones.length);
-  const c = zones[1]; g.b.x = c.x; g.b.z = c.z; g.b.y = c.y; g.b.hitstop = 0; const d0 = g.b.dmg; run(g.m, 90); ok(g.b.dmg > d0 && g.b.dmg - d0 <= G.ranged.maxHitsPerVictim * G.ranged.hit.damage + .01, 'periodic, capped damage ' + (g.b.dmg - d0).toFixed(2));
-  run(g.m, G.ranged.cloudLife + 60); eq(g.m.entities.filter(e => e.zone && e.zone.kind === 'gas').length, 0, 'clouds dissipate'); eq(g.m.emitters.filter(e => e.ability === 'crop_duster').length, 0, 'emitter gone');
+t("Slip 'N Slide (V): a fast low slide that damages and launches / displaces", () => {
+  const g = duel('training_dummy', 7, 3); const x0 = g.a.x; step(g.m, { special2: true, aim: { x: 1, z: 0 } }); run(g.m, 50); ok(g.a.x - x0 > 5, 'slides ' + (g.a.x - x0).toFixed(1)); ok(g.b.dmg > 5, 'hit ' + g.b.dmg.toFixed(1)); ok(types(g.m, 'hit').some(e => e.fx === 'slide'), 'slide fx');
 });
-t('Crop Duster clouds can be jumped over (and a dodge ignores them); a victim cannot be stun-locked inside them', () => {
-  const g = duel('training_dummy', 7, 40); step(g.m, { ranged: true, mx: 1, mz: 0 }); run(g.m, 22, { mx: 1, mz: 0 }); const c = g.m.entities.find(e => e.zone && e.zone.kind === 'gas');
-  g.b.x = c.x; g.b.z = c.z; g.b.y = c.y + 3.2; g.b.vy = 0; g.b.noGrav = true; g.b.hitstop = 0; const d0 = g.b.dmg; run(g.m, 8); g.b.noGrav = false; ok(g.b.dmg === d0, 'jumping over avoids it');
-  const h = duel('training_dummy', 7, 40); step(h.m, { ranged: true, mx: 1, mz: 0 }); run(h.m, 22, { mx: 1, mz: 0 }); const q = h.m.entities.find(e => e.zone && e.zone.kind === 'gas'); h.b.x = q.x; h.b.z = q.z; h.b.hitstop = 0; let stun = 0; for (let i = 0; i < 240; i++) { step(h.m); h.b.x = q.x; h.b.z = q.z; if (h.b.state === 'hitstun') stun++; } ok(stun < 240 * .45, 'never locked: stunned ' + stun + ' of 240');
-});
-t('Fart Propulsion: exceptional horizontal movement, aimable upward in the air, damages opponents caught BEHIND him, leaves a trail; once per airtime', () => {
-  const g = duel('training_dummy', 7, -2); g.b.x = -1.6; step(g.m, { splash: true, mx: 1, mz: 0 }); run(g.m, 8, { mx: 1, mz: 0 }); ok(g.b.dmg > 0, 'the blast behind hurt the foe: ' + g.b.dmg); ok(types(g.m, 'prop_blast').length === 1, 'blast event');
-  run(g.m, 30, { mx: 1, mz: 0 }); ok(g.a.x > 6, 'far: ' + g.a.x.toFixed(2)); ok(types(g.m, 'prop_trail').length >= 4, 'exhaust trail');
-  const up = aimY => { const h = duel('training_dummy', 7, 40); h.a.y = 6; h.a.ground = false; h.a.vy = 0; h.a.x = 0; step(h.m, { splash: true, mx: 1, mz: 0, aim: { x: 1, z: 0, y: aimY } }); const y0 = h.a.y; run(h.m, 20, { mx: 1, mz: 0, aim: { x: 1, z: 0, y: aimY } }); return h.a.y - y0; };
-  ok(up(1) > up(0) + 1.5, 'aimed upward climbs: ' + up(1).toFixed(2) + ' vs ' + up(0).toFixed(2));
-  const h = duel('training_dummy', 7, 40); h.a.y = 8; h.a.ground = false; h.a.vy = 0; step(h.m, { splash: true, mx: 1 }); until(h.m, () => h.a.state === 'neutral', 90, { mx: 1 }); h.a.cd.splash = 0; const c1 = types(h.m, 'prop_start').length; step(h.m, { splash: true, mx: 1 }); run(h.m, 5, { mx: 1 }); eq(types(h.m, 'prop_start').length, c1, 'not again before landing'); eq(h.a.airAbil, true);
-});
-t('Fart Propulsion and Crop Duster share ONE air use per airtime, and propulsion rescues him from beyond the edge (recovery)', () => {
-  const g = duel('training_dummy', 7, 40); g.a.y = 6; g.a.ground = false; g.a.vy = 0; step(g.m, { ranged: true, mx: 1 }); until(g.m, () => g.a.state === 'neutral', 60, { mx: 1 }); g.a.cd.splash = 0; step(g.m, { splash: true, mx: 1 }); run(g.m, 3, { mx: 1 }); eq(types(g.m, 'prop_start').length, 0, 'the dust used the air ability');
+t('Gas Boost (E): launches him UPWARD (toward the stage when off it), hurts anyone underneath, once per airtime, and is a real recovery', () => {
+  const g = duel('training_dummy', 7, .5); const y0 = g.a.y; step(g.m, { splash: true }); let top = 0; for (let i = 0; i < 30; i++) { step(g.m, {}); top = Math.max(top, g.a.y - y0); } ok(top > 3, 'goes up: ' + top.toFixed(2)); ok(g.b.dmg > 0, 'blast underneath');
+  ok(types(g.m, 'gas_boost').length === 1, 'event'); g.a.cd.splash = 0; step(g.m, { splash: true }); run(g.m, 3); ok(types(g.m, 'gas_boost').length === 1, 'once per airtime');
   let best = 0; for (let d = 0; d <= 12; d += .5) { const m = fresh(LR, [{ character: 'green_llama', controller: 'human' }, { character: 'training_dummy', controller: 'bot' }], 5), f = m.fighters[0]; m.fighters[1].x = -60; f.inv = 0; f.x = m.arena.radius + d; f.y = 1;
-    for (let i = 0; i < 260 && f.stocks === 3 && !f.ground; i++) { const n = { mx: -1, mz: 0 }; if (i === 2) n.jump = true; if (i === 36) n.splash = true; step(m, n, {}); } if (f.stocks === 3 && f.ground && f.y >= -.01) best = d; else break; }
-  ok(best >= 9, 'recovery reach ' + best);
+    for (let i = 0; i < 260 && f.stocks === 3 && !f.ground; i++) { const n = { mx: -1, mz: 0 }; if (i === 2) n.jump = true; if (i === 30) n.splash = true; step(m, n, {}); } if (f.stocks === 3 && f.ground && f.y >= -.01) best = d; else break; }
+  ok(best >= 5, 'recovery reach ' + best);
 });
 t('Gas Counter: a hit in the window is CANCELLED, interrupts the attacker, launches everyone nearby, and he can act right away', () => {
   const g = duel('training_dummy', 7, 1.8); g.b.hitstop = 0; step(g.m, { shield: true }); step(g.m, { shield: false }); ok(g.a.state === 'attack' && g.a.act.move.id === 'gas_counter', 'bracing: ' + g.a.state);
@@ -159,7 +137,7 @@ t('Gas Counter whiffs comically: no hit, a small disappointing fart (event), the
 t('Natural Speed: dodges and finished combos add Rage; a movement-based hit grants a short, capped momentum bonus; voice lines follow Rage', () => {
   const g = duel('training_dummy', 7, 1.6); pin(g.a, 10); const r0 = g.a.p.rage; sim.emit(g.m, { type: 'perfect_dodge', id: 0 }); run(g.m, 2); ok(g.a.p.rage >= r0 + P.rage.gain.dodge - .5, 'dodge adds rage');
   const h = duel('training_dummy', 7, 3); h.b.hitstop = 0; pin(h.a, 10); step(h.m, { mx: 1, mz: 0 }); run(h.m, 30, { mx: 1, mz: 0 }); step(h.m, TAP, {}); run(h.m, 14); ok((h.a.p.momT || 0) > 0 || types(h.m, 'momentum').length > 0 || h.b.dmg === 0, 'momentum after a rush hit');
-  const V = P.voice; ['anyone', 'goodone', 'another', 'cheers', 'bad', 'better', 'long', 'metal', 'inme', 'impressive'].forEach(k => ok(V.lines[k], 'normal line ' + k)); ['catchme', 'toofast', 'letsgo', 'turnup', 'comes'].forEach(k => ok(V.lines[k], 'hype line ' + k));
+  const V = P.voice; ['easy', 'goodone', 'another', 'chill', 'bad', 'better', 'long', 'metal', 'inme', 'impressive'].forEach(k => ok(V.lines[k], 'normal line ' + k)); ok(!V.lines.anyone && !V.lines.cheers, 'no beer lines'); ['catchme', 'toofast', 'letsgo', 'turnup', 'comes'].forEach(k => ok(V.lines[k], 'hype line ' + k));
   eq(V.lines.goy, 'GOY BLAST!'); eq(V.lines.more, "There's still more!"); eq(V.lines.notdone, "I'm not done yet!"); ok(!V.lines.need && !V.lines.where && !V.lines.somebody, 'no beer-deprivation shouting'); eq(V.lines.turnup, 'TURN THAT SHIT UP!');
   const lines = []; const k = duel('training_dummy', 7, 30); for (let i = 0; i < 60 * 120; i++) { pin(k.a, 10); step(k.m); } types(k.m, 'green_line').forEach(e => lines.push(e)); ok(lines.length >= 3 && lines.every(e => V.groups.rage.indexOf(e.line) < 0), 'laid-back lines while cruising');
   const hi = duel('training_dummy', 7, 30); for (let i = 0; i < 60 * 120; i++) { pin(hi.a, 95); step(hi.m); } ok(types(hi.m, 'green_line').some(e => V.groups.rage.indexOf(e.line) >= 0), 'hype lines at high gas');
@@ -175,12 +153,12 @@ function ult(seed, foe, d, aim, preset) {
   const g = duel(foe || 'training_dummy', seed || 7, d == null ? 6 : d); g.a.meter = 100; sim.step(g.m, { 0: { ultimate: true }, 1: {} }); const log = { frames: 0, blastStart: -1, blastEnd: -1 }; let n = 0;
   while ((g.m.cutscene || g.a.ultActive || g.m.emitters.length) && n < 4000) { step(g.m, { aim: aim === undefined ? { x: 1, z: 0 } : aim }); n++; } log.frames = n; return Object.assign(g, { log });
 }
-t('the timeline: cutscene (a cold one, the rumble), ignition + ROCKET RUNS (about 7 s, three phases), relief, the squeak, a WARNED explosion; the mandatory line plays on every activation', () => {
+t('the timeline: cutscene (a stretch, the grin, the rumble), ignition + ROCKET RUNS (about 7 s, three phases), relief, the squeak, a WARNED explosion; the mandatory line plays on every activation', () => {
   const U = G.ultimate, Bl = U.blast; ok(Bl.frames / 60 >= 6 && Bl.frames / 60 <= 8, 'blast ' + Bl.frames / 60 + ' s'); eq(U.line, 'GOY BLAST!'); eq(Bl.phases.length, 3); ok(U.finale.warn >= 40, 'warning ' + U.finale.warn);
   for (const seed of [1, 2, 3]) { const g = ult(seed); const ev = n => g.m.events.filter(e => e.type === n);
     eq(ev('ult_line').length, 1, 'line'); eq(ev('ult_line')[0].text, 'GOY BLAST!');
-    ['goy_pause', 'goy_chug', 'goy_crush', 'goy_rumble', 'goy_hush', 'goy_turn', 'goy_bend', 'ult_duck', 'goy_start', 'goy_end', 'look_around', 'goy_squeak', 'goy_warn', 'goy_explosion', 'beer_celebrate', 'ultimate_end'].forEach(n => ok(ev(n).length === 1, n + ' x' + ev(n).length));
-    const idx = n => g.m.events.findIndex(e => e.type === n); const order = ['goy_chug', 'goy_crush', 'goy_rumble', 'goy_hush', 'goy_turn', 'goy_bend', 'ult_duck', 'ult_line', 'goy_start', 'goy_launch', 'goy_end', 'goy_squeak', 'goy_explosion'].map(idx); ok(order.every((x, i) => i === 0 || x > order[i - 1]), 'in order ' + order);
+    ['goy_pause', 'goy_warmup', 'goy_grin', 'goy_rumble', 'goy_hush', 'goy_turn', 'goy_bend', 'ult_duck', 'goy_start', 'goy_end', 'look_around', 'goy_squeak', 'goy_warn', 'goy_explosion', 'goy_victory', 'ultimate_end'].forEach(n => ok(ev(n).length === 1, n + ' x' + ev(n).length));
+    const idx = n => g.m.events.findIndex(e => e.type === n); const order = ['goy_warmup', 'goy_grin', 'goy_rumble', 'goy_hush', 'goy_turn', 'goy_bend', 'ult_duck', 'ult_line', 'goy_start', 'goy_launch', 'goy_end', 'goy_squeak', 'goy_explosion'].map(idx); ok(order.every((x, i) => i === 0 || x > order[i - 1]), 'in order ' + order);
     const music = ev('ult_music'); eq(music.length, 2, 'music on/off'); ok(music[0].on && !music[1].on, 'starts before the blast, stops at its end'); ok(idx('ult_music') < idx('goy_start'), 'metal begins BEFORE the launch');
     ok(idx('goy_hush') < idx('ult_music'), 'the arena is quiet first'); const wr = ev('goy_warn')[0]; ok(wr.frames >= 40, 'visible warning frames ' + wr.frames);
     ok(['more', 'notdone', 'goy'].every(l => ev('green_line').some(e => e.line === l)), 'ultimate voice lines'); ok(ev('goy_launch').length >= 5, 'rocket runs ' + ev('goy_launch').length); eq(ev('goy_charge').length > 3, true, 'an ignition buildup');
@@ -207,7 +185,7 @@ t('powerful, but never a guaranteed elimination or a stun-lock: a victim at 0% s
   const RN = G.ultimate.blast.run; ok(g.b.dmg <= G.ultimate.blast.budget + RN.maxPerFoe * RN.damage[2] + 5, 'bounded: ' + g.b.dmg.toFixed(1) + '%'); ok(!ko && g.b.stocks === 3, 'not eliminated'); ok(act / tot > .2, 'actionable ' + (100 * act / tot).toFixed(0) + '%');
 });
 t('the final explosion is clearly warned and can be escaped; staying in it launches', () => {
-  const run1 = (far) => { const g = duel('training_dummy', 7, 3); g.a.meter = 100; sim.step(g.m, { 0: { ultimate: true }, 1: {} }); until(g.m, () => types(g.m, 'goy_warn').length > 0, 3000, { aim: { x: 1, z: 0 } }); g.b.hitstop = 0; g.b.inv = 0; g.b.dmg = 0; g.b.stun = 0; if (g.b.state !== 'neutral') sim.enter(g.m, g.b, 'neutral', null, true); g.b.x = far ? g.a.x + 14 : g.a.x + 3; g.b.z = 0; g.b.y = g.a.y; const w = types(g.m, 'goy_warn')[0]; ok(w.radius > 8, 'radius ' + w.radius); run(g.m, 140, { aim: { x: 1, z: 0 } }); return g.b.dmg; };
+  const run1 = (far) => { const g = duel('training_dummy', 7, 3); g.a.meter = 100; sim.step(g.m, { 0: { ultimate: true }, 1: {} }); until(g.m, () => types(g.m, 'goy_warn').length > 0, 3000, { aim: { x: 1, z: 0 } }); g.b.hitstop = 0; g.b.inv = 0; g.b.dmg = 0; g.b.stun = 0; if (g.b.state !== 'neutral') sim.enter(g.m, g.b, 'neutral', null, true); g.b.x = far ? g.a.x + 14 : g.a.x + 3; g.b.z = 0; g.b.y = g.a.y; const w = types(g.m, 'goy_warn')[0]; ok(w.radius >= 11, 'an ENORMOUS blast radius ' + w.radius); run(g.m, 140, { aim: { x: 1, z: 0 } }); return g.b.dmg; };
   ok(run1(false) > 8, 'launched if it stays'); eq(run1(true), 0, 'escaped');
 });
 t('music and the propulsion roar stop when he is eliminated mid-ultimate; nothing is left running; the ultimate is deterministic', () => {
@@ -228,8 +206,8 @@ t('character select: Green is playable (7+ mains), the roster for him has 3 bots
 t('a 4-way free-for-all with Green and bots using the whole kit runs without errors (strict mode)', () => {
   const roster = ['green_llama', 'neon_llama', 'gold_llama', 'red_llama'].map(c => ({ character: c, controller: 'bot' })); const used = new Set();
   for (const seed of [9, 10, 11]) { const m = sim.createMatch({ arena: 'default', ruleset: 'ffa', seed, roster, match: { preset: 'competitive' } }); const brains = m.fighters.map(f => LR.ai.createBrain(LR.characters.get(f.character).ai, seed + f.id));
-    for (let i = 0; i < 60 * 200 && !m.over; i++) { const it = {}; m.fighters.forEach(f => { if (sim.alive(f)) it[f.id] = brains[f.id].think(m, f); }); sim.step(m, it); for (const e of m.events) { if (e.type === 'duster_cloud') used.add('duster'); if (e.type === 'prop_start') used.add('prop'); if (e.type === 'beer_drunk') used.add('beer'); if (e.type === 'counter_start') used.add('counter'); if (e.type === 'goy_start') used.add('goy'); } m.fighters.forEach(f => { ok(isFinite(f.x) && isFinite(f.y) && isFinite(f.z), 'finite positions'); }); } }
-  ok(used.has('duster') && used.has('prop') && used.has('beer'), 'bots used: ' + [...used]);
+    for (let i = 0; i < 60 * 200 && !m.over; i++) { const it = {}; m.fighters.forEach(f => { if (sim.alive(f)) it[f.id] = brains[f.id].think(m, f); }); sim.step(m, it); for (const e of m.events) { if (e.type === 'gas_cannon_fire') used.add('cannon'); if (e.type === 'full_sprint') used.add('sprint'); if (e.type === 'slip_slide') used.add('slide'); if (e.type === 'charge_release' && e.id === 0) used.add('dropkick'); if (e.type === 'duster_cloud') used.add('duster'); if (e.type === 'prop_start') used.add('prop'); if (e.type === 'beer_drunk') used.add('beer'); if (e.type === 'counter_start') used.add('counter'); if (e.type === 'goy_start') used.add('goy'); } m.fighters.forEach(f => { ok(isFinite(f.x) && isFinite(f.y) && isFinite(f.z), 'finite positions'); }); } }
+  ok(['cannon', 'sprint', 'slide', 'dropkick'].every(k => used.has(k)), 'bots used: ' + [...used]);
 });
 t('bots play Green sensibly: a fair share of 1v1 wins against each other main', () => {
   let wins = 0, n = 0; for (const foe of ['neon_llama', 'black_llama', 'blue_llama', 'orange_llama', 'gold_llama', 'red_llama']) for (let s = 1; s <= 4; s++) { const rc = s % 2 ? ['green_llama', foe] : [foe, 'green_llama']; const m = sim.createMatch({ arena: 'default', ruleset: 'ffa', seed: s, roster: rc.map(c => ({ character: c, controller: 'bot' })), match: { preset: 'competitive' } });

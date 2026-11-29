@@ -17,7 +17,7 @@
   sim.take = (f, k) => { if (f.buf[k] > 0) { f.buf[k] = 0; return true; } return false; };
 
   /* Canonical intent (what input devices, AI and the network all produce each tick). */
-  const BLANK = { mx: 0, mz: 0, jump: false, attackPress: false, attackDown: false, shield: false, dodge: false, grab: false, slam: false, splash: false, ranged: false, special: false, special2: false, ultimate: false, taunt: false, aim: null };
+  const BLANK = { mx: 0, mz: 0, jump: false, attackPress: false, attackDown: false, shield: false, dodge: false, grab: false, slam: false, splash: false, ranged: false, rangedDown: false, special: false, special2: false, ultimate: false, taunt: false, aim: null };
   sim.neutralIntent = () => Object.assign({}, BLANK);
   sim.cleanIntent = function (n) {
     const o = Object.assign({}, BLANK, n || {});
@@ -25,6 +25,7 @@
     const l = Math.hypot(o.mx, o.mz);
     if (l > 1) { o.mx /= l; o.mz /= l; }
     if (o.attackPress) o.attackDown = true;      // a press implies held this tick (very fast clicks)
+    if (o.ranged) o.rangedDown = true;            // the same for the ranged button (charged ranged attacks: Fall's FORE!)
     return o;
   };
 })();

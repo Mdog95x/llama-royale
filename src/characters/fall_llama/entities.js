@@ -13,6 +13,18 @@
   const AUT = K.LEAVES, DEBRIS = [C.PAPER, C.BROWN2, C.ORANGE, C.GREY, C.GOLD];
 
   /* ---------------------------------------------------------------- entity visuals */
+  /* FORE!: the golf ball (a dimpled white ball; a white trail that gets longer and brighter with the charge) */
+  R.visuals.register('golf_ball', e => {
+    const v = e.visual || {}, root = new THREE.Group(), ball = new THREE.Mesh(SPH(), new THREE.MeshStandardMaterial({ color: 0xf6f6f2, roughness: .5 })); ball.scale.setScalar(.2 + .06 * (v.frac || 0)); root.add(ball);
+    const glow = new THREE.Mesh(SPH(), add(0xffffff, .0)); glow.scale.setScalar(.45); root.add(glow);
+    root.userData.update = (en, c) => { ball.rotation.x += .5; glow.material.opacity = .12 + .25 * (v.frac || 0); const sp = Math.hypot(en.vx || 0, en.vz || 0); if (sp > .2 && c.frame % 1 === 0 && c.fx.streak) c.fx.streak(en.x, en.y, en.z, -(en.vx || 0) / sp, 0, -(en.vz || 0) / sp, .6 + 2.4 * (v.frac || 0), 0xffffff); else if (c.frame % 2 === 0) c.fx.puff(en.x, en.y, en.z, 0xffffff, .08, .2, 0); };
+    root.userData.dispose = () => { ball.material.dispose(); glow.material.dispose(); };
+    return root;
+  });
+  on('shot_fire', (ev, c) => { if (ev.kind !== 'fore') return; c.fx.burst(ev.x, ev.y, ev.z, 6 + Math.round(10 * ev.frac), { color: [0xffffff, 0x9fe07a], speed: 2 + 4 * ev.frac, size: .07, life: .3, grav: 3 }); if (ev.full) c.fx.ring('sphere', ev.x, ev.y, ev.z, 0xffffff, .2, 1.6, .2, .8); });
+  on('shot_full', (ev, c) => { if (ev.kind === 'fore') c.fx.ring('sphere', ev.x, ev.y + .5, ev.z, C.GOLD, .2, 1.2, .25, .7); });
+  on('golf_bounce', (ev, c) => { c.fx.burst(ev.x, ev.y, ev.z, 3, { color: [0xb59a6a, 0xffffff], speed: 1, up: 1, size: .05, life: .25, grav: 4 }); });
+  on('golf_ricochet', (ev, c) => { c.fx.burst(ev.x, ev.y, ev.z, 6, { color: [0xffffff, C.GOLD], speed: 3, size: .05, life: .25, grav: 0 }); });
   R.visuals.register('fall_camera', e => {
     const v = e.visual || {}, root = new THREE.Group(), cam = K.camera(v.emp), disc = new THREE.Mesh(K.CYL(), add(v.emp ? C.GOLD : C.RED, .12)), rim = new THREE.Mesh(K.TOR(), add(v.emp ? C.GOLD : C.RED, .55));
     cam.rotation.y = v.yaw || 0; root.add(cam); const r = v.radius || 5; disc.scale.set(r, .02, r); rim.rotation.x = -PI / 2; rim.scale.set(r, r, r); disc.position.y = rim.position.y = .08; root.add(disc); root.add(rim);
@@ -63,7 +75,7 @@
   const HF = R.hitFx;
   HF.fall_1 = { n: 4, c: [C.WHITE, C.ORANGE], size: .08, ring: .6, rc: C.ORANGE }; HF.fall_2 = { n: 8, c: [C.PAPER, C.ORANGE, C.WHITE], size: .1, ring: 1.0, rc: C.ORANGE2 }; HF.fall_3 = { n: 14, c: [C.BURG, C.ORANGE, C.GOLD], size: .14, ring: 2.0, rc: C.BURG2 };
   HF.fall_shout = { n: 18, c: [C.ORANGE, C.GOLD, C.WHITE], size: .14, ring: 3.0, rc: C.ORANGE }; HF.fall_counter = { n: 16, c: [C.RED, C.PAPER, C.GOLD], size: .13, ring: 2.8, rc: C.RED };
-  HF.fall_member = { n: 5, c: [C.PAPER, C.ORANGE], size: .09, ring: .8, rc: C.ORANGE }; HF.fall_march = { n: 8, c: [C.PAPER, C.ORANGE, C.BROWN2], size: .11, ring: 1.4, rc: C.ORANGE };
+  HF.golf = { n: 8, c: [0xffffff, C.GOLD], size: .09, ring: .9, rc: 0xffffff }; HF.fall_member = { n: 5, c: [C.PAPER, C.ORANGE], size: .09, ring: .8, rc: C.ORANGE }; HF.fall_march = { n: 8, c: [C.PAPER, C.ORANGE, C.BROWN2], size: .11, ring: 1.4, rc: C.ORANGE };
   HF.fall_citation = { n: 14, c: [C.RED, C.PAPER, C.GOLD], size: .14, ring: 2.4, rc: C.RED }; HF.fall_escort = { n: 8, c: [C.BURG, C.GOLD, C.WHITE], size: .11, ring: 1.4, rc: C.BURG };
   HF.fall_sign = { n: 3, c: [C.ORANGE], size: .07, ring: 0, rc: C.ORANGE }; HF.fall_float = { n: 24, c: [C.GOLD, C.BURG, C.ORANGE, C.PAPER], size: .2, ring: 4.2, rc: C.GOLD };
   HF.fall_decree = { n: 120, c: AUT.concat([C.PAPER, C.GREY, C.GOLD, C.BROWN2]), size: .32, ring: 11, rc: C.ORANGE };

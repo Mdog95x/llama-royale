@@ -101,7 +101,7 @@
   }
 
   sim.meleeHits = function (m, f, def, a) {
-    const mv = a.move, h = mv.hit, fx = Math.sin(f.atkAng), fz = Math.cos(f.atkAng), R = h.range * def.stats.reach;
+    const mv = a.move, h = mv.hit, fx = Math.sin(f.atkAng), fz = Math.cos(f.atkAng), R = h.range * def.stats.reach * (a.kind === 'heavy' && mv.charge && mv.charge.rangeBonus ? 1 + mv.charge.rangeBonus * (a.frac || 0) : 1);   // charge.rangeBonus: a charged flail reaches further (Red)
     const MU = h.multi;                                                    // intentional multi-hit: { every: frames, max: hits }
     for (const o of m.fighters) {
       if (o === f || !sim.alive(o) || o.inv > 0) continue;

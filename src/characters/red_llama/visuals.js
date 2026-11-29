@@ -1,7 +1,7 @@
 /* ==== characters/red_llama/visuals.js — Red Llama's body, poses and per-fighter effects (BROWSER) ====
    Plugs into the shared registries (nothing in the shared renderer mentions Red Llama):
      attackPoses  yarn1 / yarn2 / yarn3 / yarn_run / yarn_air, turnips (huge wind-up), toss, sports, dui
-     animations   higher_than_corn (cutscene: speaker up, beer up, chug, cheeks, wide eyes, the line)
+     animations   higher_than_corn (cutscene: speaker up, the ascent with arms spread, hover, cheeks, wide eyes, the line)
      poseHooks    idle gestures (beer / yarn / sports talk), taunt (yarn_taunt), victory touchdown, nauseated high-damage idle
      posePost     long-legged stride, fist pumps / touchdown celebrations (UPPER BODY ONLY: movement is never affected)
      charFx       lanky proportions, jersey / shorts / sneakers / headband, beer can, yarn ball, speaker, face states, sports icon,
@@ -42,6 +42,12 @@
     else if (ph === 'a') { P.lR = P.rR = lerp(3.1, .8, out(p)); P.lean = lerp(-.5, .75, out(p)); P.hip = -.3; P.headX = .2; }
     else { P.lR = P.rR = lerp(.8, .3, ease(p)); P.lean = lerp(.75, .2, ease(p)); P.hip = lerp(-.3, 0, p); P.headX = .2 * (1 - p); }
   };
+  A.flail = function (P, ph, p, a) {              // Yarn Your Turnips: the yarn ball whirls overhead (bigger circles with the charge), then a sweeping flail strike
+    P.rate = .75; P.legA = .4; P.legB = -.4; P.hip = -.08; const t = a ? a.t : 0;
+    if (ph === 'w') { P.rR = 2.9; P.rS = -.4 + Math.sin(t * .9) * .5; P.lR = .6; P.twist = Math.sin(t * .45) * .25; P.lean = -.15; P.headX = -.15; }
+    else if (ph === 'a') { P.rR = lerp(2.9, .9, out(p)); P.rS = lerp(-.6, 1.0, out(p)); P.twist = lerp(.4, -.6, out(p)); P.lean = .3; P.lR = .4; }
+    else { P.rR = lerp(.9, .3, ease(p)); P.rS = lerp(1.0, 0, ease(p)); P.twist = lerp(-.6, 0, ease(p)); P.lean = lerp(.3, 0, ease(p)); }
+  };
   A.toss = function (P, ph, p, a) {               // quick alternating tosses
     P.rate = .85; P.legA = .3; P.legB = -.3; P.hip = -.04; const rt = (a.t >> 3) % 2;
     P.rR = rt ? H + .6 : 1.0; P.lR = rt ? 1.0 : H + .6; P.rS = P.lS = .15; P.twist = (rt ? -.2 : .2); P.lean = .05;
@@ -61,10 +67,11 @@
   /* ---------------------------------------------------------------- the cutscene */
   R.animations.register('higher_than_corn', (t, def) => {
     const c = def.ultimate.cutscene, P = { rate: .5, legA: .12, legB: -.12, rR: .3, rS: .12, lR: .3, lS: .12, hideHeld: false };
-    const spk = ease(clamp((t - c.speakerAt + 6) / 26, 0, 1)), beer = ease(clamp((t - c.beerAt + 4) / 16, 0, 1));
-    if (t < c.beerAt) { P.lR = P.rR = lerp(.3, 3.0, spk); P.lS = P.rS = .1; P.lean = -.18 * spk; P.headX = -.3 * spk; P.hip = -.03 * spk; P.sway = Math.sin(t * .22) * .02 * spk; }       // hoists the speaker overhead
-    else if (t < c.chugEnd) { const q = (t - c.beerAt) / (c.chugEnd - c.beerAt); P.lR = lerp(3.0, 2.4, beer); P.rR = lerp(3.0, .6, beer); P.lS = lerp(.1, -.2, beer); P.headX = lerp(-.3, -.9, ease(clamp(q * 4, 0, 1))) + Math.sin(t * .5) * .04; P.lean = -.3 * beer; P.hip = -.04; P.legA = .18 + Math.sin(t * .7) * .04; }     // chugs: head back, can high
-    else if (t < c.eyesAt) { const q = ease(clamp((t - c.chugEnd) / 10, 0, 1)); P.lR = lerp(2.4, 1.0, q); P.rR = .4; P.headX = lerp(-.9, .05, q); P.lean = lerp(-.3, .12, q); P.sway = Math.sin(t * .9) * .03 * (t > c.cheeksAt ? 1 : 0); }
+    const spk = ease(clamp((t - c.speakerAt + 6) / 26, 0, 1)), up = ease(clamp((t - c.ascendAt) / 30, 0, 1));
+    if (t < c.ascendAt) { P.lR = P.rR = lerp(.3, 3.0, spk); P.lS = P.rS = .1; P.lean = -.18 * spk; P.headX = -.3 * spk; P.hip = -.03 * spk; P.sway = Math.sin(t * .22) * .02 * spk; }       // hoists the speaker overhead (Creed starts)
+    else if (t < c.hoverAt) { P.lR = P.rR = lerp(3.0, 2.2, up); P.lS = P.rS = lerp(.1, 1.1, up); P.headX = lerp(-.3, -.55, up); P.lean = -.12; P.legA = .1; P.legB = .1; P.sway = Math.sin(t * .3) * .03; }   // "Higher": arms spread wide, rising
+    else if (t < c.cheeksAt) { P.lR = P.rR = 2.2; P.lS = P.rS = 1.1; P.headX = -.45 + Math.sin(t * .2) * .05; P.lean = -.1; P.sway = Math.sin(t * .25) * .05; P.legA = .12 + Math.sin(t * .3) * .05; P.legB = -P.legA; }   // hovering, eyes closed, feeling it
+    else if (t < c.eyesAt) { const q = ease(clamp((t - c.cheeksAt) / 10, 0, 1)); P.lR = lerp(2.2, 1.2, q); P.rR = lerp(2.2, .9, q); P.lS = lerp(1.1, -.2, q); P.rS = lerp(1.1, .2, q); P.headX = lerp(-.45, .1, q); P.lean = lerp(-.1, .15, q); P.sway = Math.sin(t * .9) * .03; }   // uh-oh: cheeks puff
     else { P.lR = .8; P.rR = .5; P.lean = .22; P.headX = .1; P.hip = -.06; P.legA = .3; P.legB = -.25; P.sway = Math.sin(t * 1.1) * .04; }   // eyes wide: braced
     return P;
   });
@@ -170,8 +177,6 @@
         switch (ev.type) {
           case 'red_gesture': S.gStart = t; break;
           case 'sport_icon': S.iconT = ev.frames + 6; S.iconSport = ev.sport; S.icon.material.map = K.sportTex(ev.sport); S.icon.material.needsUpdate = true; break;
-          case 'dui_start': S.duiT = 60; break;
-          case 'dui_end': S.duiT = -1; break;
           case 'spawn': case 'respawn': S.def = { t: -1 }; S.spawnT = 90; rig.bodyMat.color.copy(S.bodyBase); break;
           case 'eliminated': S.def = { t: 0 }; break;
           case 'ko': if (f.stocks > 0) S.def = { t: -1 }; break;
@@ -182,7 +187,7 @@
       }
       if (alive && f.y > -2.5) { S.last.x = x; S.last.y = y; S.last.z = z; S.last.ang = ang; }
       /* ---- face ---- */
-      const hit = f.state === 'hitstun', ct = mine ? cut.t : -1, chug = mine && ct > cfg.beerAt && ct < cfg.chugEnd, wide = (mine && ct >= cfg.eyesAt) || ultBarrage && p.cobN != null;
+      const hit = f.state === 'hitstun', ct = mine ? cut.t : -1, chug = false, wide = (mine && ct >= cfg.eyesAt) || ultBarrage && p.cobN != null;
       const puff = (mine && ct >= cfg.cheeksAt) ? 1 : (ultBarrage && !(p.cT > 0) ? .0 : 0); S.cheekK = (S.cheekK || 0) + ((mine && ct >= cfg.cheeksAt ? clamp((ct - cfg.cheeksAt) / 26, 0, 1) * 1.0 : 0) - (S.cheekK || 0)) * .3;
       S.cheeks.forEach(c => c.scale.setScalar(.001 + S.cheekK * .1 + (mine && ct > cfg.cheeksAt ? Math.sin(t * .8) * .006 : 0)));
       S.eyeW.forEach(e => e.scale.setScalar(.001 + (wide || (hit && alive) ? .05 : 0)));
@@ -194,10 +199,11 @@
       else S.mouth.scale.set(.06, .018, .014);
       S.green.material.opacity += ((info.sick ? .28 : 0) - S.green.material.opacity) * .1;
       /* ---- props ---- */
-      const beerUp = chug || (info.gest === 'beer' && info.up > .1) || (mine && ct >= cfg.beerAt - 6 && ct < cfg.eyesAt) || (p.celT > 0 && p.celKind === 'ult');
-      S.beer.visible = alive && !!beerUp;
-      S.yarn.visible = alive && (info.gest === 'yarn' || (f.state === 'neutral' && lvl >= 1 && !info.win) || info.taunt >= 0);
-      if (S.yarn.visible) { S.yarn.scale.setScalar(.11 + lvl * .025); if (lvl >= 3 && t % 4 === 0) { S.yarn.getWorldPosition(_v); fx.burst(_v.x, _v.y, _v.z, 1, { color: [C.YARN2, C.YARN, 0xffffff], speed: .8, up: .4, size: .06, life: .5, grav: 0, spread: .8 }); } }
+      S.beer.visible = false;                                                                                  // no drinking (character revisions)
+      const flail = mid === 'yarn_your_turnips';
+      S.yarn.visible = alive && (flail || info.gest === 'yarn' || (f.state === 'neutral' && lvl >= 1 && !info.win) || info.taunt >= 0);
+      if (flail) S.yarn.scale.setScalar(.34 + .22 * ((f.act && f.act.frac) || 0));          // an OVERSIZED yarn ball on the flail, bigger with the charge
+      if (S.yarn.visible && !flail) { S.yarn.scale.setScalar(.11 + lvl * .025); if (lvl >= 3 && t % 4 === 0) { S.yarn.getWorldPosition(_v); fx.burst(_v.x, _v.y, _v.z, 1, { color: [C.YARN2, C.YARN, 0xffffff], speed: .8, up: .4, size: .06, life: .5, grav: 0, spread: .8 }); } }
       /* ---- the speaker (overhead during the cutscene, set down for the barrage), concert lighting + beat pulse ---- */
       const spkOn = alive && ((mine && ct >= cfg.speakerAt) || ultBarrage);
       S.speaker.visible = !!spkOn;
@@ -216,10 +222,10 @@
       S.icon.visible = alive && S.iconT > 0; if (S.iconT > 0) { S.iconT--; S.icon.position.set(x, y + 2.9 * scl, z); const s = .9 + .15 * Math.sin(t * .4); S.icon.scale.set(s, s, 1); }
       /* ---- DUI: the cartoon bumper car shows while the move runs; it falls apart at the end (cosmetic) ---- */
       const riding = mid === 'dui_express' || mid === 'air_dui' || (mv && mv.ability === 'dui_express');
-      S.car.visible = alive && !!riding;
+      S.car.visible = false;                                                                                   // the bumper car is retired (no DUI)
       if (riding) { S.car.position.set(x, y + .02, z); S.car.rotation.set(0, ang, Math.sin(t * .6) * .06); S.car.scale.setScalar(scl); if (t % 3 === 0) fx.burst(x - Math.sin(ang) * .6, y + .2, z - Math.cos(ang) * .6, 1, { color: [0xcccccc, 0xffffff], speed: .8, size: .2, life: .4, grav: -.2 }); }
       /* ---- spawn: a bumper car pulls in, he hops out ---- */
-      if (S.spawnT > 0 && alive) { S.spawnT--; const q = S.spawnT / 90; S.car.visible = q > .35; S.car.position.set(x, y + .02, z); S.car.rotation.y = ang + (1 - q) * .5; S.car.scale.setScalar(scl * (1 + .3 * (1 - q))); rig.upper.position.y += Math.abs(Math.sin(q * 14)) * .12 * (q < .4 ? 1 : 0); if (t % 3 === 0) fx.burst(x, y + .1, z, 2, { color: [C.RED2, C.GOLD, 0xffffff], speed: 2, up: 2, size: .08, life: .5, grav: 6 }); }
+      if (S.spawnT > 0 && alive) { S.spawnT--; const q = S.spawnT / 90; S.car.visible = false; S.car.position.set(x, y + .02, z); S.car.rotation.y = ang + (1 - q) * .5; S.car.scale.setScalar(scl * (1 + .3 * (1 - q))); rig.upper.position.y += Math.abs(Math.sin(q * 14)) * .12 * (q < .4 ? 1 : 0); if (t % 3 === 0) fx.burst(x, y + .1, z, 2, { color: [C.RED2, C.GOLD, 0xffffff], speed: 2, up: 2, size: .08, life: .5, grav: 6 }); }
       /* ---- ult-ready: corn falls out of his pockets ---- */
       const rdy = alive && f.ultReady && !f.ultActive && !mine;
       S.kern.forEach((o, i) => { o.visible = rdy; if (!rdy) return; const q = ((t * .02 + i * .1) % 1); o.position.set(x + (i % 2 ? .22 : -.22) * Math.cos(i), y + .55 * scl - q * .55, z + .2 * Math.sin(i * 2)); o.scale.setScalar(.04 + (i % 3) * .008); });

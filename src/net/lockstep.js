@@ -18,8 +18,8 @@
   net.START_TIMEOUT = 60 * 20;              // host frames to wait for everyone's "loaded" before starting without them (as CPUs)
 
   /* ------------------------------------------------------------------ intents on the wire */
-  const BITS = ['jump', 'attackPress', 'attackDown', 'shield', 'dodge', 'grab', 'slam', 'splash', 'special', 'special2', 'ranged', 'ultimate', 'taunt'];
-  const TAPS = BITS.filter(k => k !== 'attackDown' && k !== 'shield').reduce((a, k) => a | (1 << BITS.indexOf(k)), 0);
+  const BITS = ['jump', 'attackPress', 'attackDown', 'shield', 'dodge', 'grab', 'slam', 'splash', 'special', 'special2', 'ranged', 'ultimate', 'taunt', 'rangedDown'];
+  const TAPS = BITS.filter(k => k !== 'attackDown' && k !== 'shield' && k !== 'rangedDown').reduce((a, k) => a | (1 << BITS.indexOf(k)), 0);
   const AIM = 1 << BITS.length;
   const q = v => Math.round((isFinite(v) ? v : 0) * 1000);
   net.NEUTRAL = [0, 0, 0, 0, 0, 0];

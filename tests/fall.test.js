@@ -27,7 +27,7 @@ console.log('Fall Llama — definition');
 t('registered with the spec text, ratings, slots; the roster has all 13', () => {
   ok(Fl); eq(Fl.name, 'Fall Llama'); eq(Fl.description, 'A self-appointed dictator who monitors every inch of his parents’ cabin, enforces ridiculous rules, and has never been wrong in his entire life. At least according to him.'.replace(/’/g, Fl.description.indexOf('’') >= 0 ? '’' : "'"));
   const r = Fl.ratings; eq([r.speed, r.power, r.attackSpeed, r.defense, r.range, r.recovery, r.crowdControl, r.battlefieldControl, r.unpredictability, r.difficulty].join(), '7,7,7,8,8,7,10,10,8,8');
-  eq(Fl.ranged.ability, 'on_camera'); eq(Fl.special.ability, 'cabin_regulations'); eq(Fl.special2.ability, 'mandatory_meeting'); eq(Fl.splash.ability, 'executive_escort'); eq(Fl.ultimate.ability, 'fourth_llama_reich');
+  eq(Fl.ranged.ability, 'charged_shot'); eq(Fl.ranged.id, 'fore'); eq(Fl.special.ability, 'cabin_regulations'); eq(Fl.special2.ability, 'mandatory_meeting'); eq(Fl.splash.ability, 'executive_escort'); eq(Fl.ultimate.ability, 'fourth_llama_reich');
   eq(Fl.moves.combo.length, 3); ok(Fl.splash.recovery, 'escort is the recovery slot');
   const ids = LR.characters.ids().filter(i => i !== 'training_dummy'); eq(ids.length, 13); for (const i of ['neon', 'black', 'blue', 'orange', 'gold', 'red', 'green', 'white', 'aqua', 'ice', 'grey', 'blank', 'fall']) ok(ids.indexOf(i + '_llama') >= 0, i);
 });
@@ -58,17 +58,33 @@ t('decays only when passive for a while', () => {
 });
 
 console.log('Fall Llama — abilities');
-t('You’re On Camera: deploys a destructible, limited, expiring camera that scans, marks and boosts the next hit', () => {
-  const g = duel(null, 7, 4); g.tick({ ranged: true, aim: { x: 1, z: 0 } }); g.run(40);
-  eq(mine(g.m, 'camera').length, 1); ok(ev(g.log, 'camera_deploy').length === 1, 'deploy event (the scan area is shown)'); ok(ev(g.log, 'camera_detect').length >= 1, 'detects'); ok(ev(g.log, 'mark_on').length >= 1, 'marks');
-  ok(g.a.p.marks[1], 'mark on the foe');
-  for (let k = 0; k < 4; k++) { g.run(Fl.ranged.cooldown + 20); g.tick({ ranged: true, aim: { x: 1, z: 0 } }); g.run(30); }
-  ok(mine(g.m, 'camera').length <= Fl.ranged.camera.max, 'cap ' + mine(g.m, 'camera').length);
-  g.run(Fl.ranged.camera.life + 60); eq(mine(g.m, 'camera').length, 0, 'expires');
+/* FORE!: press Q, keep it held for `hold` frames (aiming along `aim`), then release; returns the ball and the fire event */
+function fore(hold, aim, d) {
+  const g = duel(null, 7, d == null ? 30 : d); g.a.cd.ranged = 0; const A = aim || { x: 1, z: 0 };
+  g.tick({ ranged: true, rangedDown: true, aim: A }); for (let i = 1; i < hold; i++) g.tick({ rangedDown: true, aim: A }); let ball = null;
+  for (let i = 0; i < 40 && !ball; i++) { g.tick({ aim: A }); ball = g.m.entities.find(e => e.visual && e.visual.id === 'golf_ball'); }
+  return { g, ball, fire: ev(g.log, 'shot_fire')[0] };
+}
+t('FORE!: a tap is a quick, weak chip; a full charge is a fast, hard-hitting drive (damage, knockback, speed scale with the charge)', () => {
+  const q = fore(1), f = fore(70); ok(q.ball && f.ball, 'balls');
+  const sq = Math.hypot(q.ball.vx, q.ball.vz), sf = Math.hypot(f.ball.vx, f.ball.vz); ok(sf > sq * 2, 'faster: ' + sq.toFixed(2) + ' -> ' + sf.toFixed(2));
+  ok(f.ball.hit.damage > q.ball.hit.damage * 2.5, 'damage ' + q.ball.hit.damage.toFixed(1) + ' -> ' + f.ball.hit.damage.toFixed(1)); ok(f.ball.hit.knockback.base > q.ball.hit.knockback.base * 3, 'knockback');
+  ok(q.fire.frac < .05 && f.fire.full, 'charge fraction carried'); ok(ev(f.g.log, 'shot_full').length === 1, 'a max-charge cue');
+  const qt = ev(q.g.log, 'shot_swing')[0].f - ev(q.g.log, 'shot_charge')[0].f, ft = ev(f.g.log, 'shot_swing')[0].f - ev(f.g.log, 'shot_charge')[0].f; ok(qt < 6 && ft >= 58, 'quick swings come out fast: ' + qt + ' vs ' + ft);
+  eq(f.g.a.act && f.g.a.act.move.id, 'fore', 'a real swing move with a club');
 });
-t('a destroyed camera costs Authority and cooldown (vulnerability)', () => {
-  const g = duel(null, 7, 30); g.a.p.auth = 40; g.tick({ ranged: true, aim: { x: 1, z: 0 } }); g.run(40); const e = mine(g.m, 'camera')[0]; ok(e); g.a.cd.ranged = 0;
-  sim.breakDecoy(g.m, e, g.b, 'melee'); ok(g.a.p.auth < 40, 'auth ' + g.a.p.auth); ok(g.a.cd.ranged >= Fl.ranged.camera.penalty.cooldown - 2); ok(ev(g.log.concat(g.m.events), 'camera_broken').length >= 1);
+t('FORE!: aimable while charging, never charges forever, lands hits with the golf fx, and the ball bounces and ricochets off the rim', () => {
+  const r = fore(30, { x: 0, z: 1 }); ok(r.ball.vz > Math.abs(r.ball.vx) * 3, 'aimed along +z');
+  const g = duel(null, 7, 30); g.a.cd.ranged = 0; g.tick({ ranged: true, rangedDown: true }); for (let i = 0; i < 200; i++) g.tick({ rangedDown: true }); ok(ev(g.log, 'shot_fire').length === 1, 'auto-release at max charge');
+  const h = fore(70, { x: 1, z: 0 }, 5); h.g.b.hitstop = 0; h.g.run(30); ok(h.g.b.dmg > 8, 'a full drive hurts: ' + h.g.b.dmg.toFixed(1)); ok(ev(h.g.log, 'hit').some(e => e.fx === 'golf'), 'golf hit fx');
+  const b = fore(20, { x: 1, z: 0 }); b.g.run(150); ok(ev(b.g.log, 'golf_bounce').length >= 1, 'bounces'); ok(ev(b.g.log, 'golf_ricochet').length >= 1 || ev(b.g.log, 'golf_stop').length >= 1, 'ricochets / stops at the rim');
+});
+t('FORE! balls ricochet off barn walls on Kahler Farms instead of vanishing', () => {
+  const m = sim.createMatch({ arena: 'kahler_farms', ruleset: 'ffa', seed: 3, roster: [{ character: 'fall_llama', controller: 'human' }, { character: 'training_dummy', controller: 'bot' }], match: { preset: 'competitive' } });
+  const A = m.arena, w = A.walls && A.walls[0]; ok(w, 'farm has walls'); const f = m.fighters[0]; const alongZ = w.hd < w.hw, nx = alongZ ? 0 : -Math.sign(w.x), nz = alongZ ? -Math.sign(w.z) : 0;
+  f.x = w.x + nx * ((alongZ ? w.hd : w.hw) + 4); f.z = w.z + nz * ((alongZ ? w.hd : w.hw) + 4); f.y = w.y0; f.inv = 0; m.fighters[1].x = 40; const aim = { x: -nx, z: -nz };   // in front of the wall, facing it
+  run(m, 3); const L = []; step(m, { ranged: true, rangedDown: true, aim }); for (let i = 0; i < 40; i++) step(m, { rangedDown: true, aim }); for (let i = 0; i < 120; i++) { step(m, {}); for (const e of m.events) L.push(e.type); m.events.length = 0; }
+  ok(L.indexOf('golf_ricochet') >= 0, 'ricochet off the wall: ' + L.filter(x => /golf|shot|projectile_wall/.test(x)).join(','));
 });
 t('marked foe takes a bonus on the next hit, and the mark is consumed', () => {
   const g = duel(null, 7, 1.6); g.run(2); const h = sim.makeHit(Fl.moves.combo[0].hit || { damage: 5, knockback: { base: 1, scale: 1 } }, {});
@@ -163,11 +179,6 @@ t('cooldown limits repeats; the system can be disabled', () => {
 });
 
 console.log('Fall Llama — roster overhaul');
-t('Surveillance Network: a camera fires slow shots at a foe in its area (limited rate) without eating the mark', () => {
-  const g = duel(null, 7, 4); g.tick({ ranged: true, aim: { x: 1, z: 0 } }); g.run(260);
-  const shots = ev(g.log, 'camera_shot'); ok(shots.length >= 2 && shots.length <= 4, 'shots ' + shots.length);
-  ok(g.b.dmg > 0, 'shots land'); ok(g.a.p.marks[1], 'mark survives camera shots');
-});
 t('Cabin Security: NO TRESPASSING shoves intruders and shields Fall inside it', () => {
   const R = Fl.special.rules, i = R.findIndex(r => r.id === 'no_trespassing'); ok(i >= 0, 'rule exists');
   const hitAt = guard => { const g = duel('neon_llama', 7, 1.6); g.a.p.ruleIdx = i; g.tick({ special: true, aim: { x: -1, z: 0 } }); g.run(40);

@@ -42,6 +42,13 @@
   A.onEvent('camera_pull', (ev, s) => { beep(s, .04, 1500); });
   A.onEvent('camera_deploy', (ev, s) => { beep(s, .06, 1500); beep(s, .06, 2000, .08); slap(s, .08, .02); });
   A.onEvent('camera_detect', (ev, s) => { const t = now(); if (t - lastDet < 150) return; lastDet = t; beep(s, .07, 1760); beep(s, .07, 1760, .09); beep(s, .07, 2349, .18); });             // a camera notification
+  /* FORE!: a club whoosh, a crisp metal-on-ball strike (bigger with the charge), bounces and ricochet pings */
+  A.onEvent('shot_charge', (ev, s) => { if (ev.kind === 'fore') s.noise({ dur: .25, gain: .03, f0: 400, f1: 900, q: 1.2 }); });
+  A.onEvent('shot_full', (ev, s) => { if (ev.kind === 'fore') s.tone({ f0: 1568, f1: 1568, dur: .12, gain: .04, type: 'sine' }); });
+  A.onEvent('shot_swing', (ev, s) => { if (ev.kind === 'fore') s.noise({ dur: .14 + .1 * ev.frac, gain: .08 + .06 * ev.frac, f0: 700, f1: 4200, q: 2 }); });
+  A.onEvent('shot_fire', (ev, s) => { if (ev.kind !== 'fore') return; const k = ev.frac || 0; s.noise({ dur: .03, gain: .2 + .15 * k, f0: 8000, f1: 4000, q: 1, type: 'highpass' }); s.tone({ f0: 2350, f1: 2200, dur: .12 + .12 * k, gain: .05 + .05 * k, type: 'sine' }); s.tone({ f0: 180, f1: 90, dur: .08, gain: .1 + .12 * k }); });
+  A.onEvent('golf_bounce', (ev, s) => { s.tone({ f0: 900, f1: 700, dur: .04, gain: .04, type: 'triangle' }); });
+  A.onEvent('golf_ricochet', (ev, s) => { s.tone({ f0: 2600, f1: 1800, dur: .07, gain: .05, type: 'square', lp: 5000 }); });
   let lastShot = 0;
   A.onEvent('camera_shot', (ev, s) => { const t = now(); if (t - lastShot < 120) return; lastShot = t; s.tone({ f0: 2600, f1: 900, dur: .09, gain: .05, type: 'square', lp: 4200 }); s.noise({ dur: .05, gain: .05, f0: 6000, f1: 2500, q: 1 }); });   // a surveillance zap
   A.onEvent('cabin_security', (ev, s) => { beep(s, .05, 660); beep(s, .05, 660, .1); });                                                                         // security alarm chirp
