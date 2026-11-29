@@ -261,7 +261,7 @@ b.k{color:var(--fg)}
 #cine .w-beans,#cine .w-sand,#cine .w-cloud,#cine .w-smoke,#cine .w-debris,#cine .w-yarn{opacity:0;background:var(--wc);clip-path:circle(calc(var(--p) * 80%) at 50% 50%)}
 #cine .w-beans{--wc:radial-gradient(circle at 30% 40%,#8a4b1c 0 18%,transparent 19%),radial-gradient(circle at 70% 60%,#9a5520 0 22%,transparent 23%),#6b3812}
 #cine .w-sand{--wc:linear-gradient(100deg,#e8c35a,#b98a2a)}#cine .w-cloud{--wc:radial-gradient(circle at 50% 50%,#9fe25a,#4f8f1c)}#cine .w-smoke{--wc:radial-gradient(circle,#f4f4f4,#bdbdbd)}
-#cine .w-debris{--wc:linear-gradient(160deg,#8a5a2a 0 40%,#6b4420 40% 60%,#9b6a35 60%)}#cine .w-yarn{--wc:repeating-radial-gradient(circle at 50% 50%,#e23b3b 0 3%,#b51f2a 3% 6%)}
+#cine .w-debris{--wc:linear-gradient(150deg,#eaf8ff 0 18%,#bfe8f4 18% 34%,#ffffff 34% 41%,#9fd3e4 41% 63%,#dff4fb 63% 78%,#86c6da 78%)}#cine .w-yarn{--wc:repeating-radial-gradient(circle at 50% 50%,#e23b3b 0 3%,#b51f2a 3% 6%)}
 #cine .w-quake,#cine .w-flash,#cine .w-fade{background:var(--wc,#fff);opacity:var(--p)!important}#cine .w-fade{--wc:#000}
 #cine .w-error{background:linear-gradient(#fff,#fff);clip-path:inset(calc(50% - var(--p) * 50%) calc(50% - var(--p) * 50%))}#cine .w-error span{color:#c00;border:0;transform:none;font-family:ui-monospace,monospace;font-size:7em}
 #cine .w-stamp{background:rgba(255,255,255,calc(var(--p) * .85))}
@@ -1008,54 +1008,69 @@ LR.sim = LR.sim || {};
      kind: structure | ramp | prop | bale. destructible props may be removed at runtime; NONE of them is needed for an essential route. ---- */
   const P = (id, kind, x, z, hw, hd, top, o) => Object.assign({ id, kind, x, z, hw, hd, top }, o || {});
   const platforms = [
-    /* RED BARN: centre (-17,-13.5), footprint x -24..-10, z -18.5..-8.5. Interior open (platforms only, no side collision). */
-    P('barn_porch', 'structure', -17, -8.0, 5.0, 1.0, 1.0, { group: 'barn' }),
-    P('barn_ramp1', 'ramp', -11.2, -8.0, .8, 1.0, .5, { group: 'barn' }),                        // wooden ramps: a 0.5 m step up to the porch deck, from the east ...
-    P('barn_ramp2', 'ramp', -22.8, -8.0, .8, 1.0, .5, { group: 'barn' }),                        // ... and from the west
-    P('barn_hay1', 'bale', -10.6, -11.4, 1.3, 1.3, 1.2, { group: 'barn', major: false }),      // hay stack, first tier (left in place, never destructible)
-    P('barn_hay2', 'bale', -12.4, -13.4, 1.3, 1.3, 2.4, { group: 'barn', major: false }),       // second tier
-    P('barn_ladder1', 'ramp', -8.9, -13.0, .8, .8, 1.2, { group: 'barn' }),                     // exterior ladder (as a stair of narrow steps)
-    P('barn_ladder2', 'ramp', -8.9, -15.0, .8, .8, 2.4, { group: 'barn' }),
+    /* RED BARN: centre (-17,-13.5), footprint x -24..-10, z -18.5..-8.5. Solid walls (see `walls`) with a front door opening x -20..-14;
+       inside: hay stacks up to the hayloft. `solid: true` = the platform is also solid from the side (you jump onto it, not through it). */
+    P('barn_porch', 'structure', -17, -7.5, 5.0, 1.0, 1.0, { group: 'barn', solid: true }),
+    P('barn_ramp1', 'ramp', -11.2, -7.5, .8, 1.0, .5, { group: 'barn' }),                        // wooden ramps: a 0.5 m step up to the porch deck, from the east ...
+    P('barn_ramp2', 'ramp', -22.8, -7.5, .8, 1.0, .5, { group: 'barn' }),                        // ... and from the west
+    P('barn_hay1', 'bale', -11.4, -11.4, 1.3, 1.3, 1.2, { group: 'barn', major: false, solid: true }),      // hay stack, first tier, inside the east wall (never destructible)
+    P('barn_hay2', 'bale', -12.6, -13.4, 1.3, 1.3, 2.4, { group: 'barn', major: false, solid: true }),       // second tier
+    P('barn_ladder1', 'ramp', -8.9, -13.0, .8, .8, 1.2, { group: 'barn', solid: true }),                     // exterior ladder (as a stair of narrow steps)
+    P('barn_ladder2', 'ramp', -8.9, -15.0, .8, .8, 2.4, { group: 'barn', solid: true }),
     P('barn_loft', 'structure', -17, -15.6, 6.4, 2.9, 3.6, { group: 'barn' }),                  // hayloft (partially accessible: open to the front)
     P('barn_roof_s', 'structure', -17, -12.0, 7.0, 2.4, 6.2, { group: 'barn', roof: true }),     // roof, south eave
     P('barn_roof_n', 'structure', -17, -16.9, 7.0, 2.3, 6.2, { group: 'barn', roof: true }),     // roof, north eave
     P('barn_ridge', 'structure', -17, -14.5, 7.0, .9, 7.0, { group: 'barn', roof: true }),       // roof ridge (highest standard platform)
     /* GRAIN SILO: body (-6.5,-17), r 2.0 (blocker). Maintenance deck top 4.4; stairs from the farmyard side. */
-    P('silo_step1', 'ramp', -3.2, -13.4, 1.0, 1.0, 1.6, { group: 'silo' }),
-    P('silo_step2', 'ramp', -3.6, -15.6, 1.0, 1.0, 3.2, { group: 'silo' }),
+    P('silo_step1', 'ramp', -3.2, -13.4, 1.0, 1.0, 1.6, { group: 'silo', solid: true }),
+    P('silo_step2', 'ramp', -3.6, -15.6, 1.0, 1.0, 3.2, { group: 'silo', solid: true }),
     P('silo_deck', 'structure', -6.5, -17, 3.0, 3.0, 4.4, { group: 'silo' }),
     /* EQUIPMENT SHED (east): footprint x 15..24, z 8.5..15.5; low roof top 3.8 reachable with jump + double jump or by stacks */
     P('shed_roof', 'structure', 19.5, 12, 4.5, 3.5, 3.8, { group: 'shed', roof: true }),
-    P('shed_tire1', 'prop', 13.4, 10.4, .9, .9, .9, { group: 'shed', major: false }),            // tire stacks (route 1)
-    P('shed_tire2', 'prop', 14.4, 12.6, .9, .9, 1.8, { group: 'shed', major: false }),
-    P('shed_bench', 'prop', 22.4, 14.4, 1.5, .8, 1.1, { group: 'shed', major: false }),          // workbench (route 2)
-    P('shed_shelf', 'prop', 22.8, 10.4, .8, 1.2, 2.2, { group: 'shed', major: false }),          // shelving
+    P('shed_tire1', 'prop', 13.4, 10.4, .9, .9, .9, { group: 'shed', major: false, solid: true }),            // tire stacks (route 1)
+    P('shed_tire2', 'prop', 13.6, 12.6, .9, .9, 1.8, { group: 'shed', major: false, solid: true }),
+    P('shed_bench', 'prop', 22.4, 14.4, 1.5, .8, 1.1, { group: 'shed', major: false, solid: true }),          // workbench (route 2)
+    P('shed_shelf', 'prop', 22.8, 10.4, .8, 1.2, 2.2, { group: 'shed', major: false, solid: true }),          // shelving
     /* TRACTOR AREA (south-west): classic green tractor, trailer, tyres. Low platforms; bodies never hurt. */
-    P('tractor_hood', 'structure', -20, 14.5, 1.5, .9, 1.7, { group: 'tractor' }),
-    P('tractor_cab', 'structure', -17.8, 14.5, 1.1, 1.2, 3.0, { group: 'tractor' }),
-    P('trailer', 'structure', -19.5, 17.6, 3.0, 1.3, 1.2, { group: 'tractor' }),
+    P('tractor_hood', 'structure', -20, 14.5, 1.5, .9, 1.7, { group: 'tractor', solid: true }),
+    P('tractor_cab', 'structure', -17.8, 14.5, 1.1, 1.2, 3.0, { group: 'tractor', solid: true }),
+    P('trailer', 'structure', -19.5, 17.6, 3.0, 1.3, 1.2, { group: 'tractor', solid: true }),
     P('pallet_stack', 'prop', -13.5, 17.4, 1.1, 1.1, .5, { group: 'tractor', destructible: true, major: false }),
-    P('crate_stack', 'prop', -9.5, 17.8, 1.0, 1.0, 1.0, { group: 'tractor', destructible: true, major: false }),
+    P('crate_stack', 'prop', -9.5, 17.8, 1.0, 1.0, 1.0, { group: 'tractor', destructible: true, major: false, solid: true }),
     /* HAY BALES: four low bales around the farmyard (cover, small elevation changes) */
-    P('bale_ne', 'bale', 14.5, -9.5, 1.2, 1.2, 1.0, { group: 'hay', destructible: true, major: false }),
-    P('bale_nw', 'bale', -15.5, .5, 1.2, 1.2, 1.0, { group: 'hay', destructible: true, major: false }),
-    P('bale_se', 'bale', 15.5, .5, 1.2, 1.2, 1.0, { group: 'hay', destructible: true, major: false }),
-    P('bale_sw', 'bale', -9.5, 11.5, 1.2, 1.2, 1.0, { group: 'hay', destructible: true, major: false }),
+    P('bale_ne', 'bale', 14.5, -9.5, 1.2, 1.2, 1.0, { group: 'hay', destructible: true, major: false, solid: true }),
+    P('bale_nw', 'bale', -15.5, .5, 1.2, 1.2, 1.0, { group: 'hay', destructible: true, major: false, solid: true }),
+    P('bale_se', 'bale', 15.5, .5, 1.2, 1.2, 1.0, { group: 'hay', destructible: true, major: false, solid: true }),
+    P('bale_sw', 'bale', -9.5, 11.5, 1.2, 1.2, 1.0, { group: 'hay', destructible: true, major: false, solid: true }),
     /* two-tier perimeter stacks: recovery platforms near the edge (standard) */
-    P('stack_e1', 'bale', 25.2, -1.5, 1.9, 1.5, 1.2, { group: 'perimeter', v: 's', major: false }),
-    P('stack_e2', 'bale', 25.6, -1.5, 1.0, 1.0, 2.4, { group: 'perimeter', v: 's', major: false }),
-    P('stack_w1', 'bale', -25.2, -3.5, 1.9, 1.5, 1.2, { group: 'perimeter', v: 's', major: false }),
-    P('stack_w2', 'bale', -25.6, -3.5, 1.0, 1.0, 2.4, { group: 'perimeter', v: 's', major: false }),
-    P('stack_s1', 'bale', 6.0, 17.0, 1.9, 1.5, 1.2, { group: 'perimeter', major: false }),
-    P('stack_s2', 'bale', 6.0, 17.2, 1.0, 1.0, 2.4, { group: 'perimeter', major: false }),
-    P('stack_n1', 'bale', -1.0, -17.4, 1.9, 1.5, 1.2, { group: 'perimeter', major: false }),
-    P('stack_n2', 'bale', -1.0, -17.6, 1.0, 1.0, 2.4, { group: 'perimeter', major: false }),
-    P('stack_ce1', 'bale', 21.0, -1.5, 1.9, 1.5, 1.2, { group: 'perimeter', v: 'c', major: false }),     // compact-only edge recovery stacks
-    P('stack_ce2', 'bale', 21.4, -1.5, 1.0, 1.0, 2.4, { group: 'perimeter', v: 'c', major: false }),
-    P('stack_cw1', 'bale', -21.0, -3.5, 1.9, 1.5, 1.2, { group: 'perimeter', v: 'c', major: false }),
-    P('stack_cw2', 'bale', -21.4, -3.5, 1.0, 1.0, 2.4, { group: 'perimeter', v: 'c', major: false }),
+    P('stack_e1', 'bale', 25.2, -1.5, 1.9, 1.5, 1.2, { group: 'perimeter', v: 's', major: false, solid: true }),
+    P('stack_e2', 'bale', 25.6, -1.5, 1.0, 1.0, 2.4, { group: 'perimeter', v: 's', major: false, solid: true }),
+    P('stack_w1', 'bale', -25.2, -3.5, 1.9, 1.5, 1.2, { group: 'perimeter', v: 's', major: false, solid: true }),
+    P('stack_w2', 'bale', -25.6, -3.5, 1.0, 1.0, 2.4, { group: 'perimeter', v: 's', major: false, solid: true }),
+    P('stack_s1', 'bale', 6.0, 17.0, 1.9, 1.5, 1.2, { group: 'perimeter', major: false, solid: true }),
+    P('stack_s2', 'bale', 6.0, 17.2, 1.0, 1.0, 2.4, { group: 'perimeter', major: false, solid: true }),
+    P('stack_n1', 'bale', -1.0, -17.4, 1.9, 1.5, 1.2, { group: 'perimeter', major: false, solid: true }),
+    P('stack_n2', 'bale', -1.0, -17.6, 1.0, 1.0, 2.4, { group: 'perimeter', major: false, solid: true }),
+    P('stack_ce1', 'bale', 21.0, -1.5, 1.9, 1.5, 1.2, { group: 'perimeter', v: 'c', major: false, solid: true }),     // compact-only edge recovery stacks
+    P('stack_ce2', 'bale', 21.4, -1.5, 1.0, 1.0, 2.4, { group: 'perimeter', v: 'c', major: false, solid: true }),
+    P('stack_cw1', 'bale', -21.0, -3.5, 1.9, 1.5, 1.2, { group: 'perimeter', v: 'c', major: false, solid: true }),
+    P('stack_cw2', 'bale', -21.4, -3.5, 1.0, 1.0, 2.4, { group: 'perimeter', v: 'c', major: false, solid: true }),
     /* CORNFIELD (north-east): wide paths, no collision on stalks. One low wagon in the corn as a platform. */
-    P('corn_wagon', 'prop', 21.0, -14.5, 1.8, 1.0, 1.1, { group: 'corn', major: false })
+    P('corn_wagon', 'prop', 21.0, -14.5, 1.8, 1.0, 1.1, { group: 'corn', major: false, solid: true })
+  ];
+
+  /* solid walls (x,z centre, hw/hd half-extents, y0..y1 height). Barn: W 14, D 10, walls 6 m high, front door opening x -20..-14 under a
+     lintel at 4.8 m. Shed: back + two sides 3.7 m high, open to the south. Matches render/kahler.js exactly. */
+  const walls = [
+    { id: 'barn_back', x: -17, z: -18.5, hw: 7.0, hd: .2, y0: 0, y1: 6.0 },
+    { id: 'barn_west', x: -24, z: -13.5, hw: .2, hd: 5.0, y0: 0, y1: 6.0 },
+    { id: 'barn_east', x: -10, z: -13.5, hw: .2, hd: 5.0, y0: 0, y1: 6.0 },
+    { id: 'barn_front_w', x: -22, z: -8.5, hw: 2.0, hd: .2, y0: 0, y1: 6.0 },
+    { id: 'barn_front_e', x: -12, z: -8.5, hw: 2.0, hd: .2, y0: 0, y1: 6.0 },
+    { id: 'barn_lintel', x: -17, z: -8.5, hw: 3.0, hd: .2, y0: 4.8, y1: 6.0 },
+    { id: 'shed_back', x: 19.5, z: 8.6, hw: 4.7, hd: .15, y0: 0, y1: 3.7 },
+    { id: 'shed_west', x: 14.9, z: 12.0, hw: .15, hd: 3.4, y0: 0, y1: 3.7 },
+    { id: 'shed_east', x: 24.1, z: 12.0, hw: .15, hd: 3.4, y0: 0, y1: 3.7 }
   ];
 
   /* silo body: solid below the maintenance deck so players cannot walk through the tank */
@@ -1128,7 +1143,7 @@ LR.sim = LR.sim || {};
       { id: 'centre', x: 0, z: 0, r: 9 }, { id: 'north', x: 0, z: -12, r: 5 }, { id: 'south', x: 0, z: 13, r: 5 },
       { id: 'west', x: -17, z: 2, r: 4 }, { id: 'east', x: 17, z: 0, r: 4 }
     ],
-    environmentZones: [                    // where a temporary ultimate environment (Blank's bathroom, Gold's sandstorm eye) may be placed
+    environmentZones: [                    // where a temporary ultimate environment (Clear's bathroom, Gold's sandstorm eye) may be placed
       { id: 'centre', x: 0, z: 0, r: 8 }, { id: 'east_yard', x: 12, z: -1, r: 5 }, { id: 'west_yard', x: -12, z: 1, r: 5 }
     ],
     largeCharacterClearance: 2.0,          // radius around any large form that must be free of platforms (Grey rage form, etc.)
@@ -1200,7 +1215,7 @@ LR.sim = LR.sim || {};
       stepUp: .55,
       respawn: { x: 0, y: 8, z: 0 },
       spawns: spawns(rx, rz), respawns: respawns(rx * .55, rz * .55),
-      platforms: plats, blockers,
+      platforms: plats, blockers, walls: walls.filter(w => Math.abs(w.x) - w.hw < S.hx && Math.abs(w.z) - w.hd < S.hz),
       majorPlatforms: plats.filter(p => p.kind === 'structure' && p.major !== false && !p.destructible && p.top >= 1.0 && p.hd >= 1.0),
       props: ps, hazards, farmFrequency, ultimates, cameraObstructors, lighting, audio, assets, intro,
       players: { min: 2, max: 8, recommended: S.players }, hazardsDefault: 'off',
@@ -1211,7 +1226,7 @@ LR.sim = LR.sim || {};
     return Object.freeze(A);
   }
 
-  LR.kahler = { SIZES, platforms, props, hazards, scaleHint: 80 / 56, makeArena };
+  LR.kahler = { SIZES, platforms, walls, props, hazards, scaleHint: 80 / 56, makeArena };
   LR.arenas.register('kahler_farms', Object.freeze({
     id: 'kahler_farms', name: 'Kahler Farms', location: 'Cadillac, Michigan', selectable: true,
     radius: 21, killY: -14, spawnRing: 15, respawn: { x: 0, y: 8, z: 0 }, platforms: [], visuals: { theme: 'kahler' },
@@ -1399,7 +1414,7 @@ LR.sim = LR.sim || {};
     reducedChewing: { value: false, label: 'Reduced chewing sounds (soft cartoon blips instead; sequence and warnings unchanged)' },
     invertY: { value: false, label: 'Invert vertical look' },
     voice: { value: true, label: 'Character voice lines (speech)' },
-    fictionalBeer: { value: false, label: 'Blank Llama: use the fictional green-bottle beer ("Green Lager") instead of the real brand' }
+    fictionalBeer: { value: false, label: 'Clear Llama: use the fictional green-bottle beer ("Green Lager") instead of the real brand' }
   };
   Object.assign(settings, LR.hudConfig.settings);                          // battle-HUD settings (config/hud.js) share the same store and pause-menu renderer
 
@@ -1536,6 +1551,9 @@ LR.sim = LR.sim || {};
      blast:{x,z,top}       knockout boundary (rectangle) -- falling below killY also knocks out
      stepUp                a platform whose top is at most this much above the feet is stepped onto (ramps = stacks of small steps)
      blockers:[{x,z,r,top}] solid cylinders (silo body) that push fighters out sideways below `top`
+     walls:[{x,z,hw,hd,y0,y1}] solid boxes (barn / shed walls): fighters cannot pass through them between y0 and y1
+     platforms[].solid     a platform standing on the ground is also solid from the side (hay bales, tractor, crates...): you jump ONTO it, not through it
+     props (destructible)  intact fences, crates, barrels, signs, scarecrows and loose bales block walking; a hard-launched fighter crashes through (and breaks them)
      spawns:[{x,z}]        8 ordered spawn points; sim.spawnSet picks the best-spaced subset for fewer players
      respawns:[{x,y,z}]    elevated drop points; sim.pickRespawn chooses by enemy distance and active danger
      majorPlatforms        platforms that count as "the" stage structures (random-step abilities use them)
@@ -1599,6 +1617,54 @@ LR.sim = LR.sim || {};
         const kn = f.kx * nx + f.kz * nz; if (kn < 0) { f.kx -= kn * nx; f.kz -= kn * nz; }
       }
     }
+  };
+
+  /* ---- solid boxes (walls, the sides of ground-standing platforms, intact props) ----
+     One rule for all of them: push the fighter out along the axis of least penetration and remove the velocity / knockback going
+     into the box, so movement slides along walls instead of sticking. A launched fighter keeps a little rebound (wall bounce). */
+  const FIGHTER_R = .42, FIGHTER_H = 1.8;
+  function pushBox(f, bx, bz, hw, hd, launched) {
+    const R = FIGHTER_R + (f.bodyR || 0) * .5, ex = hw + R - Math.abs(f.x - bx), ez = hd + R - Math.abs(f.z - bz);
+    if (ex <= 0 || ez <= 0) return false;
+    if (ex < ez) {
+      const s = f.x >= bx ? 1 : -1; f.x = bx + s * (hw + R);
+      if (f.vx * s < 0) f.vx = 0;
+      if (f.kx * s < 0) f.kx = launched ? -f.kx * .3 : 0;
+    } else {
+      const s = f.z >= bz ? 1 : -1; f.z = bz + s * (hd + R);
+      if (f.vz * s < 0) f.vz = 0;
+      if (f.kz * s < 0) f.kz = launched ? -f.kz * .3 : 0;
+    }
+    return true;
+  }
+  sim.solidPlatform = q => !!q.solid;
+  const PROP_H = { fence: 1.2, crate: 1.0, barrel: 1.0, loosebale: 1.0, scarecrow: 2.0, sign: 1.8, baleprop: 0, pallet: 0 };   // pallets are flat (walk over); bale props are covered by their solid platform
+  sim.CRASH_SPEED = .55;                                                         // launched-fighter speed (m/frame) that ploughs through scenery
+  /* prev = the fighter's feet height before this frame's move */
+  sim.pushOutSolids = function (m, f, prev) {
+    const A = m.arena, su = A.stepUp || 0, launched = !!f.launched, fast = launched && Math.hypot(f.vx + f.kx, f.vz + f.kz) > sim.CRASH_SPEED;
+    let hit = false;
+    if (A.walls) for (const w of A.walls) if (f.y < w.y1 && f.y + FIGHTER_H > w.y0 && pushBox(f, w.x, w.z, w.hw, w.hd, launched)) hit = true;
+    for (const q of A.platforms) {
+      if (!q.solid) continue;
+      if (prev >= q.top - .05 || f.y >= q.top - .05) continue;                  // above it: that is landing, handled by the platform pass
+      if (q.top - prev <= su) continue;                                          // a low step: walked onto, never a wall
+      if (pushBox(f, q.x, q.z, q.hw, q.hd, launched)) hit = true;
+    }
+    if (m.props && !fast) for (const p of m.props) {
+      if (p.broken) continue; const h = PROP_H[p.kind]; if (!h || f.y >= h - .05 || prev >= h - .05) continue;
+      if (pushBox(f, p.x, p.z, p.hw, p.hd, launched)) hit = true;
+    }
+    f.blockedT = hit ? 8 : Math.max(0, (f.blockedT || 0) - 1);                 // the AI reads this to hop over / around what it ran into
+    return hit;
+  };
+  /* is (x,z) at feet height y inside something solid? (spawn / teleport safety and tests) */
+  sim.insideSolid = function (m, x, z, y) {
+    const A = m.arena; y = y || 0;
+    if (A.walls) for (const w of A.walls) if (y < w.y1 && y + FIGHTER_H > w.y0 && Math.abs(x - w.x) < w.hw && Math.abs(z - w.z) < w.hd) return true;
+    for (const q of A.platforms) if (q.solid && y < q.top - .05 && Math.abs(x - q.x) < q.hw && Math.abs(z - q.z) < q.hd) return true;
+    if (A.blockers) for (const b of A.blockers) if (y < b.top && Math.hypot(x - b.x, z - b.z) < b.r) return true;
+    return false;
   };
 
   /* The structures that "count" for abilities that pick random steps (Neon / Ice): small hay bales and boxes are excluded so those
@@ -1984,6 +2050,11 @@ LR.sim = LR.sim || {};
     return false;
   }
 
+  function inWall(A, e) {
+    if (!A.walls) return false;
+    for (const w of A.walls) if (e.y >= w.y0 && e.y < w.y1 && Math.abs(e.x - w.x) < w.hw && Math.abs(e.z - w.z) < w.hd) return true;
+    return false;
+  }
   function detonate(m, e) {
     const c = e.explode;
     sim.emit(m, { type: 'explosion', x: e.x, y: e.y, z: e.z, radius: c.radius, fx: c.fx || null, owner: e.owner });
@@ -2035,6 +2106,10 @@ LR.sim = LR.sim || {};
       }
       if (!gone && e.fuse != null) { if (e.age >= e.fuse) { detonate(m, e); gone = true; } else if (e.y < A.killY) gone = true; }          // a timed bomb
       if (!gone && e.explode && e.fuse == null && onSurface(m, e, py)) { detonate(m, e); gone = true; }
+      if (!gone && e.shape && e.despawnOnHit && !e.zone && !(e.shape.type === 'box' && Math.hypot(e.vx, e.vz) > .2) && inWall(A, e)) {     // projectiles stop at barn / shed walls (vehicles and puddles don't)
+        if (e.explode) detonate(m, e); else sim.emit(m, { type: 'projectile_wall', x: e.x, y: e.y, z: e.z, owner: e.owner, v: e.visual });
+        gone = true;
+      }
       if (!gone && e.hit && e.shape && e.fuse == null && sim.decoyShot(m, m.fighters[e.owner], e.x, e.y, e.z) && e.despawnOnHit) gone = true;   // a shot that strikes a decoy
       if (!gone && (e.hit || e.explode) && e.fuse == null) {
         const owner = m.fighters[e.owner], sp = Math.hypot(e.vx, e.vz) || 1, dir = { x: e.vx / sp, z: e.vz / sp };
@@ -2355,6 +2430,7 @@ LR.sim = LR.sim || {};
     const prev = f.y, vyBefore = f.vy;
     f.x += f.vx + f.kx; f.z += f.vz + f.kz; f.y += f.vy; f.ground = false;
     if (A.blockers) sim.pushOutBlockers(A, f);
+    sim.pushOutSolids(m, f, prev);
     if (f.vy <= 0 && prev >= -.01 && f.y <= 0 && sim.rimDist(A, f.x, f.z) > 0) { f.y = 0; f.vy = 0; f.ground = true; }
     const su = A.stepUp || 0;
     for (const q of A.platforms) {
@@ -2872,7 +2948,7 @@ LR.sim = LR.sim || {};
 (function () {
   const LR = globalThis.LR, sim = LR.sim;
   const STRONG = { heavy: 1, finisher: 1, slam: 1, throw: 1, ultimate: 2 };
-  const CRASH_SPEED = .55;                       // launched-fighter speed (m/frame) that breaks scenery
+  const CRASH_SPEED = sim.CRASH_SPEED || .55;   // launched-fighter speed (m/frame) that breaks scenery (shared with sim.pushOutSolids)
   const PROP_R = p => Math.max(p.hw, p.hd);
 
   sim.initProps = function (m) {
@@ -3596,7 +3672,17 @@ LR.sim = LR.sim || {};
       run(n, t, p, f, tg, d) { if (f.sprinting && d < P.runRange[1] && d > 1.8) click(n, t > 4); }
     };
 
-    return {
+    /* obstacle handling (walls, hay bales, the tractor...): sim.pushOutSolids sets f.blockedT while the bot is pressing into something
+       solid. Low things are hopped onto; if it is still stuck (a tall wall), it slides sideways around it for a moment. Deterministic. */
+    function unstick(m, f, n) {
+      if (!(f.blockedT > 0) || f.state !== 'neutral' || !(n.mx || n.mz)) { mem.stuck = 0; return n; }
+      mem.stuck = (mem.stuck || 0) + 1;
+      if (f.ground && mem.stuck % 20 === 1) n.jump = true;
+      if (mem.stuck > 24) { if (!mem.side) mem.side = rng() < .5 ? 1 : -1; const mx = n.mx, mz = n.mz; n.mx = -mz * mem.side + mx * .2; n.mz = mx * mem.side + mz * .2; }
+      if (mem.stuck > 110) { mem.stuck = 0; mem.side = -(mem.side || 1); }
+      return n;
+    }
+    const core = {
       think(m, f) {
         const n = sim.neutralIntent(), def = sim.defOf(f), R = m.arena.radius;
         if (P.idle) return n;                                                          // training: stationary opponent
@@ -3696,6 +3782,7 @@ LR.sim = LR.sim || {};
         return n;
       }
     };
+    return Object.assign({}, core, { think(m, f) { return unstick(m, f, core.think(m, f)); } });
   };
 })();
 
@@ -7001,7 +7088,7 @@ LR.sim = LR.sim || {};
       if (f.state !== 'ult') addRage(m, f, R.perSecond / 60 * (p.drinkT > 0 ? B.rateMult : 1));
       const lvl = levelOf(c, p.rage);
       if (lvl !== p.lvl) { sim.emit(m, { type: 'rage_level', id: f.id, level: lvl, name: c.levels[lvl].name, up: lvl > p.lvl, x: f.x, y: f.y, z: f.z }); p.lvl = lvl; }
-      p.shake = p.drinkT > 0 || p.relaxT > 0 ? 0 : lvl;                                              // cosmetic only: how much he shakes (the renderer reads this)
+      p.shake = 0;                                              // kept for save/replay compatibility: Green Llama no longer trembles
       const L = c.levels[lvl];
       f.mod.dmg = L.dmg; f.mod.atk = L.atk; f.mod.speed = Math.min(R.speedCap, L.speed + (p.momT > 0 ? R.momentum.speed : 0));
       f.mod.res = L.res + (p.drinkT > 0 ? B.res : 0);
@@ -7040,12 +7127,12 @@ LR.sim = LR.sim || {};
     }
   });
 
-  /* idle gestures: casual beer, laughter, accidental toots, pocket checks, shaky fists (cosmetic; the renderer reads f.p.gest) */
+  /* idle gestures: casual beer, laughter, accidental toots, pocket checks, raised fists (cosmetic; the renderer reads f.p.gest) */
   function tickGesture(m, f, c) {
     const p = f.p, G = c.celebrate;
     if (p.gestT > 0) { p.gestT--; if (f.state !== 'neutral' || !f.ground || f.idleT < 2) { p.gestT = 0; p.gest = null; } else if (p.gestT === 0) p.gest = null; }
     else if (f.state === 'neutral' && f.ground && f.idleT >= p.gestAt && f.tauntT <= 0) {
-      const K = [['beer', 'laugh', 'toot'], ['pockets', 'beer', 'toot'], ['shake', 'pockets', 'toot'], ['rage', 'shake']][p.lvl || 0], kind = K[ri(m, 0, K.length - 1)];
+      const K = [['beer', 'laugh', 'toot'], ['pockets', 'beer', 'toot'], ['pockets', 'rage', 'toot'], ['rage', 'pockets']][p.lvl || 0], kind = K[ri(m, 0, K.length - 1)];
       p.gest = kind; p.gestT = ri(m, G.idleFrames[0], G.idleFrames[1]); p.gestAt = ri(m, G.idleAfter[0], G.idleAfter[1]); f.idleT = 0;
       sim.emit(m, { type: 'green_gesture', id: f.id, kind, x: f.x, y: f.y, z: f.z });
       if (kind === 'toot') { sim.emit(m, { type: 'toot', id: f.id, x: f.x, y: f.y, z: f.z }); say(m, f, 'toot'); } else if (kind === 'beer') say(m, f, 'beer'); else say(m, f, kind === 'rage' || kind === 'shake' ? 'rage' : 'idle');
@@ -7187,7 +7274,7 @@ LR.sim = LR.sim || {};
     },
     cutsceneTick(m, f, c, t) {
       const S = c.cutscene, pos = { owner: f.id, x: f.x, y: f.y, z: f.z };
-      if (t === S.shakeAt) sim.emit(m, Object.assign({ type: 'goy_shake' }, pos));
+      if (t === S.pauseAt) sim.emit(m, Object.assign({ type: 'goy_pause' }, pos));
       if (t === S.pocketsAt) sim.emit(m, Object.assign({ type: 'goy_pockets' }, pos));
       if (t === S.noBeerAt) { sim.emit(m, Object.assign({ type: 'goy_nobeer' }, pos)); sayId(m, f, 'anyone'); }
       if (t === S.rageMaxAt) { f.p.rage = defOf(f).passive.rage.max; sim.emit(m, Object.assign({ type: 'rage_max' }, pos)); }
@@ -7328,7 +7415,7 @@ LR.sim = LR.sim || {};
     id: 'green_llama',
     name: 'Green Llama',
     title: 'The Fastest Llama Alive',
-    description: 'The fastest Llama alive is surprisingly laid-back, provided there’s plenty of beer. When the beer runs out, the shakes begin, the heavy metal starts playing, and the battlefield prepares for the longest and most devastating fart imaginable: the Goy Blast.',
+    description: 'The fastest Llama alive is surprisingly laid-back, provided there’s plenty of beer. When the beer runs out, the rage builds, the heavy metal starts playing, and the battlefield prepares for the longest and most devastating fart imaginable: the Goy Blast.',
     archetype: 'High-speed rushdown fighter',
     color: GREEN,
     accent: 0xf2e03a,
@@ -7337,7 +7424,7 @@ LR.sim = LR.sim || {};
     tips: [
       'Click x4: Green Machine. Two quick punches, a spinning kick, then a finisher that launches. Short reach: stay on them.',
       'Hold click: Beerless Breakdown. A readable two-handed smash with an expanding shockwave. Stronger at high Rage, wide open if it misses.',
-      'Rage rises while you go without beer: 25 Getting Thirsty (+5% power), 50 The Shakes (+10% power, +5% attack speed), 75 Absolute Rage (+15% power, +10% attack speed, +5% speed, a little less knockback resistance).',
+      'Rage rises while you go without beer: 25 Getting Thirsty (+5% power), 50 Running Dry (+10% power, +5% attack speed), 75 Absolute Rage (+15% power, +10% attack speed, +5% speed, a little less knockback resistance).',
       'G Emergency Beer: chug to cut Rage by 35 and get a short defensive buff. The drink is short, but a strong hit still interrupts it.',
       'Q Crop Duster: a fast dash that leaves green gas clouds. Jump or dodge around them.',
       'E Fart Propulsion: a rocket dash (aim up in the air to recover). Once per airtime, shared with Crop Duster.',
@@ -7347,14 +7434,14 @@ LR.sim = LR.sim || {};
     ratings: { speed: 10, power: 7, attackSpeed: 10, defense: 5, range: 5, recovery: 9, crowdControl: 8, unpredictability: 9, difficulty: 7 },
     abilityText: [
       { name: 'Green Machine (click)', text: 'A lightning-fast four-hit combo: left punch, right punch, spinning kick and a launching finisher. Also running and airborne attacks. Faster and meaner at high Rage.' },
-      { name: 'Beerless Breakdown (hold)', text: 'He shakes with rage, then delivers a devastating two-handed strike with an expanding green shockwave. Stronger at higher Rage. A readable windup; if it misses he is vulnerable.' },
-      { name: 'Emergency Beer (G)', text: 'Pulls out a beer, cracks it open and chugs it. Rage -35, brief damage reduction and knockback resistance, the shaking calms down, and the empty can is thrown as a small projectile. Short and punishable.' },
+      { name: 'Beerless Breakdown (hold)', text: 'He raises both fists in rage, then delivers a devastating two-handed strike with an expanding green shockwave. Stronger at higher Rage. A readable windup; if it misses he is vulnerable.' },
+      { name: 'Emergency Beer (G)', text: 'Pulls out a beer, cracks it open and chugs it. Rage -35, brief damage reduction and knockback resistance, he calms right down, and the empty can is thrown as a small projectile. Short and punishable.' },
       { name: 'Crop Duster (Q)', text: 'A fast dash that leaves a trail of green gas clouds: minor periodic damage and a small shove. His speed is kept. Jump or dodge around the clouds; they fade on their own.' },
       { name: 'Fart Propulsion (E)', text: 'A concentrated fart that rockets him in the chosen direction (aim upward in the air to recover). Damages opponents caught behind him, leaves an exhaust trail. Once per airtime.' },
       { name: 'Gas Counter (tap shield)', text: 'He braces. If an opponent hits him in the window, a sudden fart explosion interrupts the attack and launches everyone nearby. If not: a small disappointing fart, a shrug and a smile.' },
       { name: 'Natural Speed (passive)', text: 'Dodging and finishing combos add Rage; movement-based hits give a short, capped momentum bonus. Casual cosmetics: beer sips, laughter, accidental toots, pocket checks and shaky hands.' }
     ],
-    ultimateText: 'He stops, shakes and searches his pockets: no beer. Rage maxes out, the arena goes silent, heavy metal begins, green lightning strikes and he unleashes one impossibly long, continuous fart for about ten seconds. Aim it with your orientation: it grows through Ignition, Maximum Pressure and Goy Overdrive. After a comedic silence comes one tiny squeak, a clearly warned delayed explosion, and a very casual beer.',
+    ultimateText: 'He stops and searches his pockets: no beer. Rage maxes out, the arena goes silent, heavy metal begins, green lightning strikes and he unleashes one impossibly long, continuous fart for about ten seconds. Aim it with your orientation: it grows through Ignition, Maximum Pressure and Goy Overdrive. After a comedic silence comes one tiny squeak, a clearly warned delayed explosion, and a very casual beer.',
 
     appearance: {
       model: 'humanoid', scale: 1.0, widthMul: .92,
@@ -7447,7 +7534,7 @@ LR.sim = LR.sim || {};
       levels: [
         { at: 0, name: 'Satisfied', dmg: 0, atk: 0, speed: 0, res: 0 },
         { at: 25, name: 'Getting Thirsty', dmg: .05, atk: 0, speed: 0, res: 0 },
-        { at: 50, name: 'The Shakes', dmg: .10, atk: .05, speed: 0, res: 0 },
+        { at: 50, name: 'Running Dry', dmg: .10, atk: .05, speed: 0, res: 0 },
         { at: 75, name: 'Absolute Rage', dmg: .15, atk: .10, speed: .05, res: -.1 }
       ],
       breakdown: { dmgPerRage: .003, kbPerRage: .0022 },               // Beerless Breakdown: up to +30% damage and +22% knockback at 100 Rage
@@ -7456,18 +7543,18 @@ LR.sim = LR.sim || {};
         lines: {
           anyone: 'Anyone got a beer?', goodone: "That's a good one.", another: 'Here comes another.', cheers: 'Cheers.', bad: "Oh, that's a bad one.", better: 'Much better.',
           long: 'That was a long one.', metal: 'Put some metal on.', inme: "I've got another one in me.", impressive: "That's impressive.",
-          need: 'I NEED A BEER!', where: "WHERE'S MY BEER?!", shakes: "I'm getting the shakes!", somebody: 'SOMEBODY GET ME A BEER!', turnup: 'TURN THAT SHIT UP!', comes: 'HERE IT COMES!',
+          need: 'I NEED A BEER!', where: "WHERE'S MY BEER?!", somebody: 'SOMEBODY GET ME A BEER!', turnup: 'TURN THAT SHIT UP!', comes: 'HERE IT COMES!',
           goy: 'GOY BLAST!', more: "There's still more!", notdone: "I'm not done yet!"
         },
         groups: { idle: ['anyone', 'cheers', 'inme', 'metal'], combo: ['goodone', 'impressive', 'another'], ko: ['impressive', 'goodone'], toot: ['bad', 'long'], beer: ['better', 'cheers'],
-          rage: ['need', 'where', 'shakes', 'somebody', 'turnup'], heavy: ['comes'], counter: ['impressive'], prop: ['another'] }
+          rage: ['need', 'where', 'somebody', 'turnup'], heavy: ['comes'], counter: ['impressive'], prop: ['another'] }
       },
       celebrate: { idleAfter: [360, 720], idleFrames: [90, 150], celebrate: 150 }
     },
 
     hudMeter: {
       label: 'RAGE', key: 'rage', max: 100, icon: 'can', color: '#4cc36b', empowerAt: 75, invert: true,
-      levels: [{ at: 0, name: 'Satisfied' }, { at: 25, name: 'Getting Thirsty' }, { at: 50, name: 'The Shakes' }, { at: 75, name: 'Absolute Rage' }]
+      levels: [{ at: 0, name: 'Satisfied' }, { at: 25, name: 'Getting Thirsty' }, { at: 50, name: 'Running Dry' }, { at: 75, name: 'Absolute Rage' }]
     },
 
     /* F: Goy Blast.  Music grid: one beat = 18 frames (200 bpm). Cutscene 240 (13.3 beats), blast 648 = 36 beats (10.8 s), relief 72, warning 54. */
@@ -7479,7 +7566,7 @@ LR.sim = LR.sim || {};
       cutscene: {
         frames: 240, title: 'GREEN LLAMA', accent: '#4cc36b', lights: true, lightsFrom: 100, lightsTheme: 'green',
         dialogue: 'GOY BLAST!', typeStart: 214, typeFrames: 16,
-        animation: 'goy_blast', shakeAt: 10, pocketsAt: 34, noBeerAt: 96, rageMaxAt: 104, hushAt: 108, turnAt: 146, bendAt: 184, musicAt: 204,
+        animation: 'goy_blast', pauseAt: 10, pocketsAt: 34, noBeerAt: 96, rageMaxAt: 104, hushAt: 108, turnAt: 146, bendAt: 184, musicAt: 204,
         camera: { startDist: 6.2, endDist: 4.4, lateral: .6, height: 1.7, zoomFrames: 200, fovFrom: 60, fovTo: 46 }
       },
       blast: {
@@ -7902,8 +7989,8 @@ LR.sim = LR.sim || {};
 
 
 /* ==== characters/white_llama/character.js — White Llama (PURE data) ====
-   A filthy, technology-rejecting triple-IPA enthusiast with a personal vendetta against wooden furniture. A destructive HEAVYWEIGHT BRUISER.
-   Signature beverage: triple IPAs.  Weapons: wooden furniture, beer cans, bare hands (his infamous "Poopy Fingers").  NO modern technology anywhere in his kit.
+   A filthy, technology-rejecting triple-IPA enthusiast with a personal vendetta against glass tables. A destructive HEAVYWEIGHT BRUISER.
+   Signature beverage: triple IPAs.  Weapons: glass tables (and other furniture), beer cans, bare hands (his infamous "Poopy Fingers").  NO modern technology anywhere in his kit.
    Ratings (1..10): speed 7, attack power 9, attack speed 6, defense 9, range 6, recovery 7, crowd control 9, unpredictability 8, difficulty 5.
    Relative to Neon Llama: speed 103% (about 97% of the roster average: competitive mobility despite the heavyweight style), weight 122%, knockback resistance +12%.
    DESIGN RULES
@@ -7924,7 +8011,7 @@ LR.sim = LR.sim || {};
     id: 'white_llama',
     name: 'White Llama',
     title: 'The Triple IPA Meltdown',
-    description: 'A filthy, technology-rejecting triple IPA enthusiast with a personal vendetta against wooden furniture. His infamous Poopy Fingers are disgusting enough, but when the tables start breaking, nobody is safe.',
+    description: 'A filthy, technology-rejecting triple IPA enthusiast with a personal vendetta against glass tables. His infamous Poopy Fingers are disgusting enough, but when the tables start breaking, nobody is safe.',
     archetype: 'Destructive heavyweight bruiser',
     color: WHITE,
     accent: 0x8a5a2a,
@@ -7943,10 +8030,10 @@ LR.sim = LR.sim || {};
     ratings: { speed: 7, power: 9, attackSpeed: 6, defense: 9, range: 6, recovery: 7, crowdControl: 9, unpredictability: 8, difficulty: 5 },
     abilityText: [
       { name: 'Poopy Fingers (click)', text: 'A three-hit combo: a disgusting finger poke, an open-handed slap, then a powerful two-handed shove that launches. Hits leave cartoon brown puffs and the occasional fly. Also running and airborne attacks.' },
-      { name: 'Table Smasher (hold)', text: 'He summons a wooden table, raises both fists and smashes it to pieces: a ground shockwave that launches nearby opponents and sends wooden debris flying. Generates Table Rage and gets stronger with it. Readable windup, and a long recovery if it hits nothing.' },
+      { name: 'Table Smasher (hold)', text: 'He summons a glass table, raises both fists and smashes it to pieces: a ground shockwave that launches nearby opponents and sends shattered glass flying. Generates Table Rage and gets stronger with it. Readable windup, and a long recovery if it hits nothing.' },
       { name: 'Triple IPA (G)', text: 'Pulls out an oversized triple IPA, cracks it open and chugs it. About +25 Table Rage, temporary knockback resistance, and the empty can is thrown. Interruptible by strong attacks. He sometimes inspects the can and nods.' },
       { name: 'Poopy Finger Flick (Q)', text: 'Flicks disgusting cartoon brown glops from his fingers: a dodgeable short-to-medium range projectile with moderate damage. A hit applies Disgusted: a small temporary attack-power reduction that cannot stack.' },
-      { name: 'Furniture Throw (V)', text: 'Pulls a random piece of wooden furniture out of nowhere and throws it: a chair, coffee table, dining table, bar stool, bench or nightstand. Each flies differently; all break apart on impact. Empowered at 75+ Rage.' },
+      { name: 'Furniture Throw (V)', text: 'Pulls a random piece of furniture out of nowhere and throws it: a chair, glass coffee table, glass dining table, bar stool, bench or nightstand. Each flies differently; all break apart on impact. Empowered at 75+ Rage.' },
       { name: 'Table Tackle (E)', text: 'Grabs a table and charges behind it: rapid movement, damage and knockback in his path, light frontal protection, and the table breaks at the end. Usable in midair as a recovery. Leaves him open if it misses.' },
       { name: 'Don’t Touch Me (tap shield)', text: 'He raises his hands. If an opponent attacks in the window he grabs them with his Poopy Fingers and throws them away (and they are Disgusted). If nobody does, he looks at his hands and shrugs.' },
       { name: 'Questionable Hygiene (passive)', text: 'He leaks cartoon dirt and attracts flies. Opponents who stay too close for too long become Disgusted: they should reposition. It never immobilises anyone and never does passive damage. He is immune to his own hygiene.' }
@@ -10473,7 +10560,7 @@ LR.sim = LR.sim || {};
 })();
 
 
-/* ==== characters/blank_llama/abilities.js — Blank Llama's abilities (PURE) ====
+/* ==== characters/blank_llama/abilities.js — Clear Llama's abilities (PURE) ====
    Plain data manipulation only (entities / emitters / cutscene): no meshes, no DOM, no Math.random (seeded m.rng).
      extremely_particular  passive: the OPTIMIZATION METER (levels, gains with per-source gaps, decay, cooldown recovery), crit messages, cosmetic fidgets, voice, the rivalry hook
      spreadsheet_warfare   Q  laptop opens, a ROW of spreadsheet cells is launched (more cells / knockback when optimized)
@@ -11016,7 +11103,7 @@ LR.sim = LR.sim || {};
 })();
 
 
-/* ==== characters/blank_llama/character.js — Blank Llama, the 12th main (PURE data) ====
+/* ==== characters/blank_llama/character.js — Clear Llama, the 12th main (PURE data) ====
    A precision-based tactical fighter who has calculated every outcome... until the Heineken and a crooked floating shelf.  Provisional numbers (the first real playtest is after the Unreal migration).
      * OPTIMIZATION METER (f.p.opt, 0-100, separate from the ultimate meter): gained by consecutive hits, defensive counters, projectiles that land, mixing abilities in a combination, dodging
        and finishing spreadsheet casts.  Levels: Unorganized / Spreadsheet Created (+5% attack) / Formulas Applied (+10%, 5% faster cooldowns, aim indicators) / Fully Optimized (+15%, 10% faster
@@ -11065,7 +11152,7 @@ LR.sim = LR.sim || {};
 
   LR.defineCharacter({
     id: 'blank_llama',
-    name: 'Blank Llama',
+    name: 'Clear Llama',
     title: 'The Shelving Incident',
     description: 'A meticulous spreadsheet enthusiast and RuneScape fanatic who calculates every possible outcome. Give him enough Heineken and a poorly installed floating shelf, however, and all calculations go out the bathroom window.',
     archetype: 'Precision-based tactical fighter',
@@ -11264,7 +11351,7 @@ LR.sim = LR.sim || {};
       line: 'WHO PUT THESE FUCKING SHELVES HERE?',
       music: { beat: 24, bpm: 150 },
       cutscene: {
-        frames: 330, title: 'BLANK LLAMA', accent: '#cfd8dc', lights: true, lightsFrom: 200, lightsTheme: 'blank',
+        frames: 330, title: 'CLEAR LLAMA', accent: '#cfd8dc', lights: true, lightsFrom: 200, lightsTheme: 'blank',
         dialogue: 'WHO PUT THESE FUCKING SHELVES HERE?', typeStart: 264, typeFrames: 40,
         animation: 'blank_ult', deskAt: 4, sheetAt: 22, satisfiedAt: 62, bottlesAt: 84, drinks: [110, 138, 166, 194], errorsAt: 214, slamAt: 250, rageAt: 258, bathAt: 268, stareAt: 292, ripAt: 320,
         camera: { startDist: 6.2, endDist: 4.2, lateral: .35, height: 1.6, zoomFrames: 320, fovFrom: 54, fovTo: 44 }
@@ -11492,7 +11579,7 @@ LR.sim = LR.sim || {};
     },
     onEvent(m, f, ev) {
       const p = f.p; if (p.auth == null) return;
-      sim.rivalry.onEvent(m, f, ev);                                                                                                               // Blue / Blank / Ice reactions (cosmetic)
+      sim.rivalry.onEvent(m, f, ev);                                                                                                               // Blue / Clear / Ice reactions (cosmetic)
       if (ev.type === 'ko' && ev.by === f.id && ev.id !== f.id) say(m, f, 'ko', true);
       else if (ev.type === 'form_end' && ev.id === f.id) { p.reich = false; p.guard = null; p.ultOn = false; p.detail = null; cleanUlt(m, f); sim.emit(m, { type: 'ult_music', on: false, owner: f.id, ko: true }); }
     }
@@ -11846,7 +11933,7 @@ LR.sim = LR.sim || {};
        E Executive Escort (two guards carry him: recovery, once per airtime); tap shield = Actually, You're Wrong (counter window, a red X).
      * F The Fourth Llama Reich: security-monitor cutscene -> ~11 s of FULL control in the `reich` form (+20% attack, +20% knockback resistance) while marching groups (WARNED lanes), cameras and signs fill the
        arena in 3 phases (the last adds a parade float) -> The Final Decree (a warned stamp) -> everything disappears. Nothing is ever unavoidable and nothing permanently immobilises anyone.
-     * Reusable rivalry system (sim/rivalry.js): event-triggered cosmetic shouts toward Blue / Blank / Ice Llama; never a combat bonus.
+     * Reusable rivalry system (sim/rivalry.js): event-triggered cosmetic shouts toward Blue / Clear / Ice Llama; never a combat bonus.
    Every number below is provisional until Unreal playtesting. */
 (function () {
   const LR = globalThis.LR;
@@ -12171,7 +12258,19 @@ LR.sim = LR.sim || {};
   const GROUND = { id: 'ground', top: 0, ground: true };
 
   /* can a fighter standing on `a` get onto `b`?  returns 'walk' | 'jump' | 'double' | null */
+  /* does a solid wall (barn / shed) stand between two platforms at the height of the jump? */
+  function walled(A, a, b) {
+    if (!A.walls || !A.walls.length) return false;
+    const cl = (v, c, h) => Math.max(c - h, Math.min(c + h, v));
+    const ax = cl(b.x, a.x, a.hw), az = cl(b.z, a.z, a.hd), bx = cl(ax, b.x, b.hw), bz = cl(az, b.z, b.hd), hi = Math.max(a.top, b.top);
+    for (const w of A.walls) {
+      if (w.y1 <= hi + .1 || w.y0 >= hi + 2.0) continue;                       // the jump arc clears it (over) or passes under it (lintel)
+      for (let k = 0; k <= 12; k++) { const x = ax + (bx - ax) * k / 12, z = az + (bz - az) * k / 12; if (Math.abs(x - w.x) < w.hw + .05 && Math.abs(z - w.z) < w.hd + .05) return true; }
+    }
+    return false;
+  }
   function edge(A, a, b) {
+    if (!a.ground && walled(A, a, b)) return null;
     if (a.ground) {                                    // from the ground: the platform footprint must touch the ground region
       if (b.top <= (A.stepUp || 0) + 1e-6) return 'walk';
       return b.top <= REACH.single ? 'jump' : b.top <= REACH.double ? 'double' : null;
@@ -12427,13 +12526,13 @@ LR.sim = LR.sim || {};
       prototype: 'Red with his real ultimate animation (corn), red motion streaks, a flying-yarn wipe.',
       anims: ['AS_Red_WatchTV', 'AS_Red_YarnThrow'], props: ['SM_TVWall', 'SM_YarnBall', 'SM_SportsGear'], vfx: ['NS_RedTrails', 'NS_CornEruption'], sfx: ['sfx_cine_yarn_whoosh', 'sfx_cine_corn_pop'], musicCue: 'drive' },
     { character: 'green_llama', seq: 'LS_Intro_GreenLlama', spot: [-8, 8, .6], transition: 'cloud', ms: 2550, set: 'Farmyard',
-      storyboard: 'Green Llama finishes a beer, finds the can empty, his hands shake; crash zoom to his face; he launches forward on fart propulsion leaving a green trail across the farm. Heavy-metal breakdown.',
+      storyboard: 'Green Llama finishes a beer, finds the can empty; crash zoom to his face; he launches forward on fart propulsion leaving a green trail across the farm. Heavy-metal breakdown.',
       prototype: 'Green with his real ultimate animation (the Goy Blast), crash zoom, green-cloud wipe. Score drops into the first breakdown.',
-      anims: ['AS_Green_Drink', 'AS_Green_Shake', 'AS_Green_Propulsion'], props: ['SM_BeerCan'], vfx: ['NS_GreenTrail', 'NS_GasCloud'], sfx: ['sfx_cine_can_crush', 'sfx_cine_fart_boost'], musicCue: 'breakdown_green' },
-    { character: 'white_llama', seq: 'LS_Intro_WhiteLlama', spot: [8, -10, .2], transition: 'debris', set: 'Wooden table with empty triple IPA cans',
-      storyboard: 'White Llama sits among empty triple IPA cans, drinks, notices something, stands and smashes the table; wood flies at the camera in slow motion; a close-up of his dirty fingers as he readies to fight.',
-      prototype: 'White with his real ultimate animation (the table smash), slow-motion freeze, flying-plank wipe.',
-      anims: ['AS_White_Drink', 'AS_White_TableSmash', 'AS_White_FingerCloseup'], props: ['SM_WoodTable', 'SM_IPACan'], vfx: ['NS_WoodDebris', 'NS_ImpactWhite'], sfx: ['sfx_cine_table_smash'], musicCue: 'drive' },
+      anims: ['AS_Green_Drink', 'AS_Green_Propulsion'], props: ['SM_BeerCan'], vfx: ['NS_GreenTrail', 'NS_GasCloud'], sfx: ['sfx_cine_can_crush', 'sfx_cine_fart_boost'], musicCue: 'breakdown_green' },
+    { character: 'white_llama', seq: 'LS_Intro_WhiteLlama', spot: [8, -10, .2], transition: 'debris', set: 'Glass table with empty triple IPA cans',
+      storyboard: 'White Llama sits among empty triple IPA cans, drinks, notices something, stands and smashes the glass table; shards of glass fly at the camera in slow motion; a close-up of his dirty fingers as he readies to fight.',
+      prototype: 'White with his real ultimate animation (the table smash), slow-motion freeze, flying-glass wipe.',
+      anims: ['AS_White_Drink', 'AS_White_TableSmash', 'AS_White_FingerCloseup'], props: ['SM_GlassTable', 'SM_IPACan'], vfx: ['NS_GlassShatter', 'NS_ImpactWhite'], sfx: ['sfx_cine_table_smash'], musicCue: 'drive' },
     { character: 'aqua_llama', seq: 'LS_Intro_AquaLlama', spot: [-15, 9, -2.3], transition: 'smoke', set: 'Tire shop',
       storyboard: 'In his tire shop Aqua Llama lights cartoon dynamite and tosses it behind him; the blast launches him into flips that end in the seat of a stunt car, which hits a ramp and flies over the camera.',
       prototype: 'Aqua by the tractor with his real ultimate animation (Highway to Hell), tire-smoke wipe.',
@@ -12446,10 +12545,10 @@ LR.sim = LR.sim || {};
       storyboard: 'Grey Llama in firefighter gear, socks half off, drinks milk to heavy metal; someone chews loudly; the music cuts; slow push-in, eye twitch; he transforms into the grey rage monster and roars, synced to the heaviest breakdown; ground-shattering impact.',
       prototype: 'Grey with his real ultimate animation (Misophonia transformation). The score cuts to silence on the chewing, then the biggest breakdown on the roar; shockwave-crack wipe.',
       anims: ['AS_Grey_MilkIdle', 'AS_Grey_EyeTwitch', 'AS_Grey_Transform', 'AS_Grey_Roar'], props: ['SM_MilkGlass', 'SM_Headphones'], vfx: ['NS_RageTransform', 'NS_GroundCrack'], sfx: ['sfx_cine_chewing', 'sfx_cine_rage_roar', 'sfx_cine_ground_slam'], musicCue: 'breakdown_grey' },
-    { character: 'blank_llama', seq: 'LS_Intro_BlankLlama', spot: [-4, 4, 1.57], transition: 'error', set: 'Desk of spreadsheets, RPG gear, green bottles -> a bathroom with a crooked floating shelf',
-      storyboard: 'Blank Llama tunes a spreadsheet among RPG gear and beer bottles; a calculation error pops; smash-cut to a bathroom where a floating shelf is slightly crooked; he rips it off the wall and toiletries fly.',
-      prototype: 'Blank with his real ultimate animation (The Shelving Incident), floating-cell overlay and an expanding #ERROR wipe.',
-      anims: ['AS_Blank_Typing', 'AS_Blank_ErrorReact', 'AS_Blank_ShelfRip'], props: ['SM_Desk', 'SM_Monitor', 'SM_FloatingShelf', 'SM_BathroomSet'], vfx: ['NS_SpreadsheetCells', 'NS_WoodDebris'], sfx: ['sfx_cine_keyboard', 'sfx_cine_error_beep', 'sfx_cine_shelf_rip'], musicCue: 'drive' },
+    { character: 'blank_llama', seq: 'LS_Intro_ClearLlama', spot: [-4, 4, 1.57], transition: 'error', set: 'Desk of spreadsheets, RPG gear, green bottles -> a bathroom with a crooked floating shelf',
+      storyboard: 'Clear Llama tunes a spreadsheet among RPG gear and beer bottles; a calculation error pops; smash-cut to a bathroom where a floating shelf is slightly crooked; he rips it off the wall and toiletries fly.',
+      prototype: 'Clear with his real ultimate animation (The Shelving Incident), floating-cell overlay and an expanding #ERROR wipe.',
+      anims: ['AS_Clear_Typing', 'AS_Clear_ErrorReact', 'AS_Clear_ShelfRip'], props: ['SM_Desk', 'SM_Monitor', 'SM_FloatingShelf', 'SM_BathroomSet'], vfx: ['NS_SpreadsheetCells', 'NS_WoodDebris'], sfx: ['sfx_cine_keyboard', 'sfx_cine_error_beep', 'sfx_cine_shelf_rip'], musicCue: 'drive' },
     { character: 'fall_llama', seq: 'LS_Intro_FallLlama', spot: [4, -6, -.5], transition: 'stamp', set: 'Cabin surveillance room',
       storyboard: 'In a cabin surveillance room full of camera feeds, Fall Llama spots a pixelated rule-breaker, explodes, grabs a megaphone and barks orders as a column of fictional uniformed followers marches behind him with llama / autumn-leaf / camera banners (exaggerated comedy, no real extremist imagery).',
       prototype: 'Fall with his real ultimate animation, autumn tint, scan-lines, and a giant RULE VIOLATION stamp wipe.',
@@ -12457,7 +12556,7 @@ LR.sim = LR.sim || {};
   ];
   const TRANSITIONS = {
     shockwave: 'Expanding neon-green ring wipe', slash: 'Diagonal flaming slash wipe', beans: 'Brown bean splats cover the screen', portal: 'Orange swirl iris', sand: 'Gold sand sweep',
-    yarn: 'A ball of yarn flies at the lens', cloud: 'Green gas cloud fills the screen', debris: 'A plank flies at the lens', smoke: 'White tire smoke', teleport: 'Ice-blue sparkle iris',
+    yarn: 'A ball of yarn flies at the lens', cloud: 'Green gas cloud fills the screen', debris: 'Glass shards fly at the lens', smoke: 'White tire smoke', teleport: 'Ice-blue sparkle iris',
     quake: 'White flash + screen crack', error: 'Spreadsheet #ERROR cell expands', stamp: 'RULE VIOLATION stamp', flash: 'White flash', fade: 'Fade to black'
   };
 
@@ -12473,7 +12572,7 @@ LR.sim = LR.sim || {};
   for (const it of intros) shots.push(Object.assign({ id: it.character.replace('_llama', ''), kind: 'intro', ms: it.ms || INTRO_MS, nameAt: .3, freezeAt: .45, freezeMs: 320 }, it));
   shots.push(
     { id: 'montage', kind: 'montage', seq: 'LS_FinalBattleMontage', ms: 4400, transition: 'flash', cut: 330,
-      storyboard: 'All thirteen converge on the central farmyard. Rapid cuts: guitar, flaming sword, beans, Orange variants, sandstorm, yarn, Green rocketing past, White hurling furniture, Aqua car stunt, Ice teleporting between fighters, Grey transforming, Blank hurling a shelf, Fall commanding followers. Near-misses and rivalry beats, brief slow motion.',
+      storyboard: 'All thirteen converge on the central farmyard. Rapid cuts: guitar, flaming sword, beans, Orange variants, sandstorm, yarn, Green rocketing past, White hurling furniture, Aqua car stunt, Ice teleporting between fighters, Grey transforming, Clear hurling a shelf, Fall commanding followers. Near-misses and rivalry beats, brief slow motion.',
       prototype: 'All thirteen fighters in the farmyard; a 0.33 s cut to each in turn as they fire a real ability (ability, ranged or special), then everyone brawls.',
       sfx: ['sfx_cine_whoosh_cut'], musicCue: 'full_metal' },
     { id: 'group', kind: 'group', seq: 'LS_FinalGroupShot', ms: 3400, boomAt: 1500, chargeAt: 1900, freezeAt: 2650, transition: 'flash',
@@ -12552,10 +12651,10 @@ LR.sim = LR.sim || {};
       first: R('Runs rapid victory laps around the podium, cracks a beer, raises the trophy and launches into the air on fart propulsion to a short metal breakdown.', 'ult', { anims: ['AS_Green_Win_Laps', 'AS_Green_Win_FartLaunch'], props: ['SM_BeerCan'], vfx: ['NS_GreenTrail', 'NS_GasCloud'], sfx: ['sfx_cine_fart_boost', 'mus_vic_metal_breakdown'] }),
       second: R('Drinks a beer and gives the winner a friendly nod.', 'taunt', { anims: ['AS_Green_Second_Cheers'] }),
       respectable: R('Relaxed, drinking beer.', 'idle', { anims: ['AS_Green_Resp_Drink'], props: ['SM_BeerCan'] }),
-      last: R('Finds his beer empty; his hands shake; a short, disappointed fart.', 'dazed', { anims: ['AS_Green_Last_EmptyCan', 'AS_Green_Last_Shake'], props: ['SM_BeerCan'], sfx: ['sfx_vic_sad_fart'] }) },
+      last: R('Finds his beer empty, sighs; a short, disappointed fart.', 'dazed', { anims: ['AS_Green_Last_EmptyCan', 'AS_Green_Last_Sigh'], props: ['SM_BeerCan'], sfx: ['sfx_vic_sad_fart'] }) },
     white_llama: { stinger: { root: 38, feel: 'smash' }, fx: 0xe8e4dc,
-      first: R('Chugs a triple IPA, smashes a celebratory wooden table and raises the trophy with his notoriously dirty fingers.', 'ult', { anims: ['AS_White_Win_Chug', 'AS_White_Win_TableSmash', 'AS_White_Win_TrophyRaise'], props: ['SM_IPACan', 'SM_WoodTable'], vfx: ['NS_WoodDebris'], sfx: ['sfx_cine_table_smash'] }),
-      second: R('Glares at the winner, then smashes a smaller table.', 'taunt', { anims: ['AS_White_Second_SmallSmash'], props: ['SM_WoodTable_Small'], sfx: ['sfx_vic_small_smash'] }),
+      first: R('Chugs a triple IPA, smashes a celebratory glass table and raises the trophy with his notoriously dirty fingers.', 'ult', { anims: ['AS_White_Win_Chug', 'AS_White_Win_TableSmash', 'AS_White_Win_TrophyRaise'], props: ['SM_IPACan', 'SM_WoodTable'], vfx: ['NS_WoodDebris'], sfx: ['sfx_cine_table_smash'] }),
+      second: R('Glares at the winner, then smashes a smaller glass table.', 'taunt', { anims: ['AS_White_Second_SmallSmash'], props: ['SM_GlassTable_Small'], sfx: ['sfx_vic_small_smash'] }),
       respectable: R('Drinks a triple IPA beside the podium.', 'idle', { anims: ['AS_White_Resp_Drink'], props: ['SM_IPACan'] }),
       last: R('Furious, destroys his own placement platform (cosmetic only - nobody else is affected).', 'smash', { anims: ['AS_White_Last_PlatformSmash'], props: ['SM_PlacementBlock_Breakable'], vfx: ['NS_WoodDebris'], sfx: ['sfx_cine_table_smash'] }) },
     aqua_llama: { stinger: { root: 47, feel: 'stunt' }, fx: 0x2fd6d0,
@@ -12574,10 +12673,10 @@ LR.sim = LR.sim || {};
       respectable: R('Quietly drinks milk.', 'taunt', { anims: ['AS_Grey_Resp_Milk'], props: ['SM_MilkGlass'] }),
       last: R('Sits down, pulls his socks halfway off and says the line.', 'sleep', { line: 'I’m tired.', anims: ['AS_Grey_Last_SitSocks'] }) },
     blank_llama: { stinger: { root: 45, feel: 'office' }, fx: 0x3fd16a,
-      first: R('Opens a laptop: a spreadsheet of the final results, every cell green; opens a Heineken and centres the trophy perfectly.', 'ult', { anims: ['AS_Blank_Win_Laptop', 'AS_Blank_Win_CentreTrophy'], props: ['SM_Laptop', 'SM_BeerBottle_Green'], vfx: ['NS_SpreadsheetCells_Green'], sfx: ['sfx_cine_keyboard', 'sfx_vic_success_ding'] }),
-      second: R('Reviews his spreadsheet to find where it went wrong.', 'taunt', { anims: ['AS_Blank_Second_Review'], props: ['SM_Laptop'] }),
-      respectable: R('Updates his match statistics, drinks a Heineken.', 'idle', { anims: ['AS_Blank_Resp_Update'], props: ['SM_Laptop', 'SM_BeerBottle_Green'] }),
-      last: R('His spreadsheet fills with errors; furious, he tears a floating shelf off a temporary bathroom display.', 'ult', { anims: ['AS_Blank_Last_ErrorRage', 'AS_Blank_Last_ShelfRip'], props: ['SM_FloatingShelf', 'SM_BathroomDisplay'], vfx: ['NS_SpreadsheetErrors'], sfx: ['sfx_cine_error_beep', 'sfx_cine_shelf_rip'] }) },
+      first: R('Opens a laptop: a spreadsheet of the final results, every cell green; opens a Heineken and centres the trophy perfectly.', 'ult', { anims: ['AS_Clear_Win_Laptop', 'AS_Clear_Win_CentreTrophy'], props: ['SM_Laptop', 'SM_BeerBottle_Green'], vfx: ['NS_SpreadsheetCells_Green'], sfx: ['sfx_cine_keyboard', 'sfx_vic_success_ding'] }),
+      second: R('Reviews his spreadsheet to find where it went wrong.', 'taunt', { anims: ['AS_Clear_Second_Review'], props: ['SM_Laptop'] }),
+      respectable: R('Updates his match statistics, drinks a Heineken.', 'idle', { anims: ['AS_Clear_Resp_Update'], props: ['SM_Laptop', 'SM_BeerBottle_Green'] }),
+      last: R('His spreadsheet fills with errors; furious, he tears a floating shelf off a temporary bathroom display.', 'ult', { anims: ['AS_Clear_Last_ErrorRage', 'AS_Clear_Last_ShelfRip'], props: ['SM_FloatingShelf', 'SM_BathroomDisplay'], vfx: ['NS_SpreadsheetErrors'], sfx: ['sfx_cine_error_beep', 'sfx_cine_shelf_rip'] }) },
     fall_llama: { stinger: { root: 40, feel: 'march' }, fx: 0xd9742b,
       first: R('Steps up holding a megaphone; fictional followers march behind him with original autumn-coloured banners; he raises the trophy and declares the line.', 'ult', { line: 'I told you I was right!', anims: ['AS_Fall_Win_Megaphone', 'AS_Fall_Win_TrophyRaise'], props: ['SM_Megaphone', 'SK_FollowerCrowd', 'SM_Banner_LlamaLeafCamera'], sfx: ['sfx_cine_megaphone', 'sfx_cine_march'] }),
       second: R('Insists the official rankings are incorrect.', 'taunt', { anims: ['AS_Fall_Second_Protest'] }),
@@ -12749,7 +12848,7 @@ LR.sim = LR.sim || {};
     'Orange Llama becomes more powerful as his Buzz Meter increases.',
     'Green Llama is the fastest ground fighter.',
     'Fall Llama is probably watching the cameras.',
-    'Blank Llama has already calculated your chances of winning.',
+    'Clear Llama has already calculated your chances of winning.',
     'Never underestimate Grey Llama when someone starts chewing.',
     'Ice Llama might not show up.'
   ];
@@ -17066,12 +17165,12 @@ var LR=globalThis.LR;LR.assets={faces:{"neon_face":"data:image/jpeg;base64,/9j/4
 /* ==== characters/green_llama/visuals.js — Green Llama's body, poses and per-fighter effects (BROWSER) ====
    Plugs into the shared registries (nothing in the shared renderer mentions Green Llama):
      attackPoses  gm1 / gm2 (jabs) / gm3 (spin kick) / gm4 (finisher), breakdown (huge scream wind-up), duster (dash), beer (chug + throw), propel, brace (Gas Counter)
-     animations   goy_blast (cutscene: shaking, pocket search, no beer, rage up, turn, bend)
-     poseHooks    idle (relaxed, then the shakes by Rage level), taunt (green_taunt), victory, the blast (bent over, aimed), relief
+     animations   goy_blast (cutscene: pause, pocket search, no beer, rage up, turn, bend)
+     poseHooks    idle (relaxed, tenser as Rage builds), taunt (green_taunt), victory, the blast (bent over, aimed), relief
      posePost     fast loping stride; the SHAKES are an upper-body tremble only (movement is never affected)
      charFx       green shirt + jeans + sneakers, a beer can in hand, face states (relaxed -> twitching -> screaming), rage glow + sweat,
                   lightning around him in the ultimate, the exhaust flame while propelling, the green concert lighting, defeat pose
-   Everything here is COSMETIC: the shakes never change what he does. His hit-capsule is the same as every fighter's.
+   Everything here is COSMETIC: poses never change what he does. His hit-capsule is the same as every fighter's.
    Visual look is UNVERIFIED by execution (no GPU / browser in the build environment). */
 (function () {
   const LR = globalThis.LR, R = LR.render, K = LR.greenKit, C = K.C, ID = K.ID, PI = Math.PI, TAU = K.TAU, H = K.H;
@@ -17103,9 +17202,9 @@ var LR=globalThis.LR;LR.assets={faces:{"neon_face":"data:image/jpeg;base64,/9j/4
     else if (ph === 'a') { P.rR = lerp(3.0, H, out(p)); P.rS = lerp(.2, .8, p); P.lR = 1.0; P.lean = lerp(-.3, .5, out(p)); P.twist = lerp(.5, -.7, out(p)); P.hip = -.2; }
     else { P.rR = lerp(H, .3, ease(p)); P.lean = lerp(.5, .1, ease(p)); P.twist = lerp(-.7, 0, p); P.hip = lerp(-.2, 0, p); P.lR = .5; }
   };
-  A.breakdown = function (P, ph, p, a) {          // Heavy Beerless Breakdown: shaking fists overhead, a scream, then the slam
+  A.breakdown = function (P, ph, p, a) {          // Heavy Beerless Breakdown: fists raised overhead, a scream, then the slam
     P.rate = .7; P.legA = .3; P.legB = -.3;
-    if (ph === 'w') { const q = ease(p); P.lR = P.rR = lerp(.5, 3.1, q); P.lS = P.rS = .3; P.lean = -.3 * q; P.headX = -.45 * q; P.hip = -.1 * q; P.sway = Math.sin(a.t * 1.1) * .06 * q; }
+    if (ph === 'w') { const q = ease(p); P.lR = P.rR = lerp(.5, 3.1, q); P.lS = P.rS = .3; P.lean = -.3 * q; P.headX = -.45 * q; P.hip = -.1 * q; }
     else if (ph === 'a') { P.lR = P.rR = lerp(3.1, .9, out(p)); P.lean = lerp(-.3, .8, out(p)); P.headX = .25; P.hip = -.35; P.legA = .6; P.legB = -.5; }
     else { P.lR = P.rR = lerp(.9, .3, ease(p)); P.lean = lerp(.8, .1, ease(p)); P.hip = lerp(-.35, 0, p); P.headX = .2 * (1 - p); }
   };
@@ -17129,13 +17228,12 @@ var LR=globalThis.LR;LR.assets={faces:{"neon_face":"data:image/jpeg;base64,/9j/4
   /* ---------------------------------------------------------------- the cutscene (lines up with the pure timeline) */
   R.animations.register('goy_blast', (t, def) => {
     const c = def.ultimate.cutscene, P = { rate: .5, legA: .1, legB: -.1, rR: .3, rS: .12, lR: .3, lS: .12, hideHeld: false };
-    const shake = Math.sin(t * 2.6) * clamp((t - c.shakeAt) / 20, 0, 1) * .05;
-    P.sway = shake;
+    P.sway = 0;                                     // no trembling: Green Llama does not get 'the shakes'
     if (t < c.pocketsAt) { P.lR = P.rR = .5; P.lean = .05; }
     else if (t < c.noBeerAt) { const k = Math.floor((t - c.pocketsAt) / 9) % 2; P.lR = k ? -.4 : .2; P.rR = k ? .2 : -.4; P.lS = P.rS = -.25; P.hip = -.05; P.headX = .15; P.lean = .12; P.legA = Math.sin(t * .5) * .1; P.legB = -P.legA; }   // patting every pocket
-    else if (t < c.turnAt) { const q = ease(clamp((t - c.noBeerAt) / 10, 0, 1)); P.lR = P.rR = lerp(.2, 2.6, q); P.lS = P.rS = .6; P.headX = -.45 * q; P.lean = -.15 * q; P.sway = Math.sin(t * 3.3) * .06 * q; }          // NO BEER: arms up, shaking
-    else if (t < c.bendAt) { const q = ease(clamp((t - c.turnAt) / 36, 0, 1)); P.spin = q * PI; P.lR = P.rR = lerp(2.6, .6, q); P.lean = .1 * q; P.headX = lerp(-.45, .1, q); P.sway = Math.sin(t * 3.3) * .04; }              // turns around
-    else { const q = ease(clamp((t - c.bendAt) / 30, 0, 1)); P.spin = PI; P.lean = lerp(.1, 1.0, q); P.hip = -.25 * q; P.lR = P.rR = lerp(.6, -.6, q); P.lS = P.rS = .2; P.headX = -.35 * q; P.legA = .2 * q; P.legB = -.3 * q; P.sway = Math.sin(t * 3.8) * .05; }     // bends over (the camera stays tasteful)
+    else if (t < c.turnAt) { const q = ease(clamp((t - c.noBeerAt) / 10, 0, 1)); P.lR = P.rR = lerp(.2, 2.6, q); P.lS = P.rS = .6; P.headX = -.45 * q; P.lean = -.15 * q; }          // NO BEER: arms up in frustration
+    else if (t < c.bendAt) { const q = ease(clamp((t - c.turnAt) / 36, 0, 1)); P.spin = q * PI; P.lR = P.rR = lerp(2.6, .6, q); P.lean = .1 * q; P.headX = lerp(-.45, .1, q); }              // turns around
+    else { const q = ease(clamp((t - c.bendAt) / 30, 0, 1)); P.spin = PI; P.lean = lerp(.1, 1.0, q); P.hip = -.25 * q; P.lR = P.rR = lerp(.6, -.6, q); P.lS = P.rS = .2; P.headX = -.35 * q; P.legA = .2 * q; P.legB = -.3 * q; }     // bends over (the camera stays tasteful)
     return P;
   });
 
@@ -17156,10 +17254,10 @@ var LR=globalThis.LR;LR.assets={faces:{"neon_face":"data:image/jpeg;base64,/9j/4
     }
     if (f.state === 'ult') { info.relief = true; P.rate = .5; P.lR = P.rR = .35; P.lS = P.rS = .2; P.headX = Math.sin(t * .05) * .5; P.lean = -.05; P.hip = 0; return true; }       // relief: looks around
     if (f.state === 'neutral' && f.ground && Math.hypot(f.vx, f.vz) < .012 && !(f.respawnT > 0)) {
-      /* idle: relaxed slouch while satisfied; the shakes build with Rage (cosmetic) */
+      /* idle: relaxed slouch while satisfied; arms tense up a little as Rage builds (cosmetic, no trembling) */
       const sh = lvl >= 3 ? 1 : lvl >= 2 ? .6 : lvl >= 1 ? .2 : 0;
       P.rate = .5; P.hip = -.01 + (lvl >= 1 ? 0 : 0); P.legA = .06; P.legB = -.06; P.lR = P.rR = .35 + sh * .1; P.lS = P.rS = .12 + sh * .12; P.lean = lvl === 0 ? .03 : -.02;
-      P.sway = Math.sin(t * (lvl >= 3 ? 4.2 : 3.0)) * (.01 + sh * .045); if (lvl >= 3) { P.headX = Math.sin(t * 5.1) * .05; P.lR += Math.sin(t * 5.7) * .25; P.rR += Math.cos(t * 6.1) * .25; }
+      P.sway = Math.sin(t * .05) * .01;                                                // slow breathing sway only
       return true;
     }
     return false;
@@ -17169,7 +17267,6 @@ var LR=globalThis.LR;LR.assets={faces:{"neon_face":"data:image/jpeg;base64,/9j/4
     const sp = Math.hypot(f.vx, f.vz);
     if (f.state === 'neutral' && f.ground && sp > .012) {                                 // quick lope: shorter, faster steps
       P.legA *= 1.15; P.legB *= 1.15; P.lean += f.sprinting ? .22 : .06; P.hip += Math.abs(Math.sin(rig.phase)) * .015;
-      if (lvl >= 2) P.sway += Math.sin(t * 4) * .02 * (lvl - 1);                          // the shakes carry on while moving (upper body only)
     }
     if (!f.ground && f.state === 'neutral') { if (f.vy > .02) { P.lR = 2.0; P.rR = 2.0; P.legA = .8; P.legB = .3; } }
   });
@@ -17357,7 +17454,7 @@ var LR=globalThis.LR;LR.assets={faces:{"neon_face":"data:image/jpeg;base64,/9j/4
 
 
 /* ==== characters/green_llama/portrait.js — Green Llama's animated select-card portrait (BROWSER) ====
-   A green background. The preview loops: relaxed grin -> checks an empty hand -> the shakes -> a puff of green gas -> a tiny relieved shrug.
+   A green background. The preview loops: relaxed grin -> checks an empty hand -> a frustrated frown -> a puff of green gas -> a tiny relieved shrug.
    Pure SVG + CSS, no assets. Visual look is UNVERIFIED by execution (no browser in the build environment). */
 (function () {
   const LR = globalThis.LR;
@@ -17366,7 +17463,7 @@ var LR=globalThis.LR;LR.assets={faces:{"neon_face":"data:image/jpeg;base64,/9j/4
       '.gp .hd{transform-origin:50px 60px;animation:gpHead ' + T + ' ease-in-out infinite}.gp .sh{animation:gpShake ' + T + ' linear infinite}' +
       '.gp .gs{animation:gpGas ' + T + ' ease-out infinite;opacity:0;transform-origin:50px 90px}.gp .bl{animation:gpBolt 1.2s steps(2) infinite}' +
       '@keyframes gpHead{0%,30%{transform:rotate(0)}45%,60%{transform:rotate(-4deg)}75%,100%{transform:rotate(0)}}' +
-      '@keyframes gpShake{0%,35%{transform:translate(0,0)}40%{transform:translate(-1.2px,.6px)}45%{transform:translate(1.2px,-.6px)}50%{transform:translate(-1.4px,0)}55%{transform:translate(1.4px,.6px)}60%{transform:translate(-1px,-.6px)}65%,100%{transform:translate(0,0)}}' +
+      '@keyframes gpShake{0%,100%{transform:translate(0,0)}}' +
       '@keyframes gpGas{0%,62%{opacity:0;transform:scale(.3)}72%{opacity:.85;transform:scale(1)}95%,100%{opacity:0;transform:scale(1.9) translate(-8px,-4px)}}@keyframes gpBolt{0%{opacity:.2}100%{opacity:.8}}</style>';
     return css + '<svg class="gp" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs>' +
       '<radialGradient id="gpBg" cx=".5" cy=".3" r=".9"><stop offset="0" stop-color="#8affa0"/><stop offset=".55" stop-color="#2f9a4c"/><stop offset="1" stop-color="#06260f"/></radialGradient></defs>' +
@@ -17383,14 +17480,14 @@ var LR=globalThis.LR;LR.assets={faces:{"neon_face":"data:image/jpeg;base64,/9j/4
 
 /* ==== characters/white_llama/kit.js — shared look-and-feel helpers for White Llama (BROWSER) ====
    Palette, cached geometry / materials, the `part` mesh recipe, and the furniture models (a few boxes and cylinders each, all pooled by shape).
-   Nothing here reads or changes the simulation. Cartoon dirt only. NO technology props anywhere: wood, beer cans, bare hands.
+   Nothing here reads or changes the simulation. Cartoon dirt only. NO technology props anywhere: furniture (his tables are GLASS), beer cans, bare hands.
    Visual look is UNVERIFIED by execution (no GPU / browser in the build environment). */
 (function () {
   const LR = globalThis.LR, K = LR.whiteKit = {};
   const PI = Math.PI;
   K.ID = 'white_llama';
   K.C = { WHITE: 0xe8e4dc, DIRTY: 0xc9c0ac, STAIN: 0x9a7a4a, BROWN: 0x7a4a1a, WOOD: 0x8a5a2a, WOOD2: 0x6a4018, WOODL: 0xb5833f, CAN: 0xc8c8d0, CANG: 0xd2a22a, FOAM: 0xfff6dc, BEER: 0xe8a317,
-    RED: 0xff3a2a, GLOW: 0xffe9b0, FLY: 0x222222, DUST: 0xb59a74, SKIN: 0xe9d8c0, JEANS: 0x4a4a52, BOOT: 0x3a2a1a };
+    RED: 0xff3a2a, GLOW: 0xffe9b0, GLASS: 0xbfe8f4, GLASSE: 0x86c6da, STEEL: 0x9aa3ad, FLY: 0x222222, DUST: 0xb59a74, SKIN: 0xe9d8c0, JEANS: 0x4a4a52, BOOT: 0x3a2a1a };
   K.clamp = (v, a, b) => v < a ? a : v > b ? b : v;
   K.lerp = (a, b, k) => a + (b - a) * K.clamp(k, 0, 1);
   K.ease = p => p * p * (3 - 2 * p);
@@ -17411,17 +17508,22 @@ var LR=globalThis.LR;LR.assets={faces:{"neon_face":"data:image/jpeg;base64,/9j/4
   };
   K.parts = (list, into) => { const g = into || new THREE.Group(); list.forEach(p => g.add(K.part(p))); return g; };
   const W = K.C.WOOD, W2 = K.C.WOOD2;
+  const GL = { transparent: true, opacity: .42, roughness: .04, metalness: .15, depthWrite: false }, ST = { roughness: .3, metalness: .7 };
+  const sleg = (x, z, h) => ['cyl', K.C.STEEL, .035, h, .035, x, h / 2, z, 0, 0, 0, ST];          // thin steel legs for the glass tables
   /* furniture: [shape, colour, sx, sy, sz, x, y, z]; origin at the floor; sized in world units */
   const leg = (x, z, h, c) => ['box', c || W2, .07, h, .07, x, h / 2, z];
   K.FURN = {
     chair: [['box', W, .62, .08, .62, 0, .55, 0], ['box', W, .62, .7, .07, 0, .95, -.28], leg(-.26, -.26, .55), leg(.26, -.26, .55), leg(-.26, .26, .55), leg(.26, .26, .55)],
-    coffee_table: [['box', K.C.WOODL, 1.5, .09, .9, 0, .5, 0], leg(-.65, -.35, .5), leg(.65, -.35, .5), leg(-.65, .35, .5), leg(.65, .35, .5), ['box', W2, 1.3, .05, .7, 0, .22, 0]],
-    dining_table: [['box', W, 2.4, .12, 1.3, 0, .95, 0], leg(-1.05, -.5, .95), leg(1.05, -.5, .95), leg(-1.05, .5, .95), leg(1.05, .5, .95), ['box', K.C.DIRTY, .7, .02, .5, .3, 1.02, .1]],
+    coffee_table: [['box', K.C.GLASS, 1.5, .05, .9, 0, .5, 0, 0, 0, 0, GL], ['box', K.C.GLASSE, 1.52, .012, .92, 0, .526, 0, 0, 0, 0, GL], sleg(-.65, -.35, .5), sleg(.65, -.35, .5), sleg(-.65, .35, .5), sleg(.65, .35, .5), ['box', K.C.GLASS, 1.3, .03, .7, 0, .22, 0, 0, 0, 0, GL]],     // glass top + shelf, steel legs
+    dining_table: [['box', K.C.GLASS, 2.4, .06, 1.3, 0, .95, 0, 0, 0, 0, GL], ['box', K.C.GLASSE, 2.42, .014, 1.32, 0, .985, 0, 0, 0, 0, GL], sleg(-1.05, -.5, .95), sleg(1.05, -.5, .95), sleg(-1.05, .5, .95), sleg(1.05, .5, .95), ['box', K.C.DIRTY, .7, .02, .5, .3, .99, .1]],     // glass top, steel legs (and a dirty smudge)
     bar_stool: [['cyl', W, .3, .07, .3, 0, 1.0, 0], leg(-.15, -.15, 1.0, K.C.CAN), leg(.15, -.15, 1.0, K.C.CAN), leg(-.15, .15, 1.0, K.C.CAN), leg(.15, .15, 1.0, K.C.CAN), ['cyl', K.C.CAN, .22, .02, .22, 0, .45, 0]],
     bench: [['box', W, 1.9, .1, .5, 0, .55, 0], leg(-.8, 0, .55), leg(.8, 0, .55), ['box', W2, 1.8, .06, .06, 0, .3, 0]],
     nightstand: [['box', W, .75, .7, .6, 0, .45, 0], ['box', W2, .65, .04, .02, 0, .55, .31], ['sph', K.C.CAN, .035, .035, .03, 0, .55, .33], leg(-.32, -.25, .1), leg(.32, -.25, .1), leg(-.32, .25, .1), leg(.32, .25, .1)]
   };
   K.furn = function (kind, big) { const g = K.parts(K.FURN[kind] || K.FURN.chair); if (big) g.scale.setScalar(1.25); return g; };
+  K.isGlass = kind => typeof kind === 'string' && kind.indexOf('table') >= 0;                      // every table White Llama smashes is glass
+  K.shards = (c, x, y, z, n, o) => c.fx.burst(x, y, z, n, Object.assign({ color: [0xffffff, K.C.GLASS, 0xe6f7ff, K.C.GLASSE], speed: 6.5, up: 3.2, size: .09, life: .75, grav: 10, spread: 1.2 }, o || {}));
+  K.debris = (c, kind, x, y, z, n, o) => (K.isGlass(kind) ? K.shards : K.splinters)(c, x, y, z, n, o);
   K.splinters = (c, x, y, z, n, o) => c.fx.burst(x, y, z, n, Object.assign({ color: [W, W2, K.C.WOODL, K.C.DUST], speed: 5, up: 3, size: .13, life: .8, grav: 9, spread: 1.1 }, o || {}));
   K.dust = (c, x, y, z, n, o) => c.fx.burst(x, y, z, n, Object.assign({ color: [K.C.DUST, 0xd8c8a8, 0x8a7a5a], speed: 2, up: .8, size: .22, life: .8, grav: -.2, spread: 1.2 }, o || {}));
   K.isWhite = f => f && f.character === K.ID;
@@ -17437,7 +17539,7 @@ var LR=globalThis.LR;LR.assets={faces:{"neon_face":"data:image/jpeg;base64,/9j/4
      animations   ipa_meltdown (cutscene: pull the can, chug, crush, rage, the table, the raise, the smash)
      poseHooks    idle gestures (drink, inspect fingers, wipe on shirt, glance at a table), taunt, victory (smashes a table, sits on the remains, drinks), spawn (walks in with a chair), ult-ready (glowing fists)
      charFx       dirty white shirt + stains, brown fingers, a can in hand, a fly swarm around the hands, dirt, rage glow, fists glowing, defeat (collapses onto a table and breaks it)
-   Everything here is COSMETIC. No technology props: wood, beer cans, bare hands. All hygiene visuals are cartoon smudges, never graphic.
+   Everything here is COSMETIC. No technology props: furniture (tables are glass), beer cans, bare hands. All hygiene visuals are cartoon smudges, never graphic.
    Visual look is UNVERIFIED by execution (no GPU / browser in the build environment). */
 (function () {
   const LR = globalThis.LR, R = LR.render, K = LR.whiteKit, C = K.C, ID = K.ID, PI = Math.PI, TAU = K.TAU, H = K.H;
@@ -17632,7 +17734,7 @@ var LR=globalThis.LR;LR.assets={faces:{"neon_face":"data:image/jpeg;base64,/9j/4
       const lk = mine ? clamp((ct - cfg.lightsFrom) / 40, 0, 1) : (meltdown ? 1 : 0); S.lk = (S.lk || 0) + (lk - (S.lk || 0)) * .12; if (S.lk < .004) S.lk = 0;
       lights(S, scene, S.lk); if (S.lk > .1) S.spot.position.set(x, 8, z);
       /* ---- victory: a table smashed, he sits on the remains ---- */
-      if (alive && info.win) { if (S.winSmash) { S.winSmash = false; K.splinters(ctx, x + Math.sin(ang) * 1.6, y + .5, z + Math.cos(ang) * 1.6, 40, { speed: 8 }); } if (t % 5 === 0) fx.burst(x, y + 2.6, z, 2, { color: [C.BEER, C.FOAM, 0xffffff], speed: 2.5, up: 3, size: .09, life: .9, grav: 4 }); }
+      if (alive && info.win) { if (S.winSmash) { S.winSmash = false; K.shards(ctx, x + Math.sin(ang) * 1.6, y + .5, z + Math.cos(ang) * 1.6, 40, { speed: 8 }); } if (t % 5 === 0) fx.burst(x, y + 2.6, z, 2, { color: [C.BEER, C.FOAM, 0xffffff], speed: 2.5, up: 3, size: .09, life: .9, grav: 4 }); }
       /* ---- defeat: collapses onto a table, which breaks under him ---- */
       if (!alive && S.def.t >= 0) {
         const d = S.def; d.t++;
@@ -17644,7 +17746,7 @@ var LR=globalThis.LR;LR.assets={faces:{"neon_face":"data:image/jpeg;base64,/9j/4
           S.deathTable.visible = d.t < 380; S.deathTable.position.set(gx, 0, gz); S.deathTable.rotation.set(0, S.last.ang + PI / 2, broke ? ease(bk) * .5 : 0); S.deathTable.scale.set(1, broke ? 1 - ease(bk) * .55 : 1, 1);
           rig.group.visible = d.t < 380; rig.group.rotation.set(-q * 1.5, S.last.ang, 0); rig.group.position.set(gx, broke ? .1 : .55 * q, gz); rig.group.scale.setScalar(scl);
           rig.armL.rotation.set(2.4 * q, .3, 0); rig.armR.rotation.set(-1.8 * q, 0, -.4 * q); rig.legL.rotation.x = -.4 * q; rig.legR.rotation.x = .5 * q; rig.upper.rotation.set(0, 0, 0); rig.headG.rotation.set(.3 * q, 0, .3 * q);
-          if (d.t === 24) { K.splinters(ctx, gx, .6, gz, 34, { speed: 6 }); fx.ring('ground', gx, .06, gz, C.WOODL, .3, 2.4, .45, .5); }
+          if (d.t === 24) { K.shards(ctx, gx, .6, gz, 40, { speed: 7 }); fx.ring('ground', gx, .06, gz, C.GLASS, .3, 2.4, .45, .5); }
         }
       }
     }
@@ -17654,9 +17756,9 @@ var LR=globalThis.LR;LR.assets={faces:{"neon_face":"data:image/jpeg;base64,/9j/4
 
 /* ==== characters/white_llama/entities.js — White Llama's world objects and event effects (BROWSER) ====
    Entity visuals: white_furn (every flying / dropping / standing piece of furniture), white_can (the thrown empty IPA can), white_glob (the Poopy Finger Flick).
-   Transient props: the table that appears for Table Smasher / the cutscene / the Hand of Filth, then breaks into two tilted halves + splinters (K.tmp, ticked by the owner's charFx).
+   Transient props: the GLASS table that appears for Table Smasher / the cutscene / the Hand of Filth, then shatters into two tilted halves + glass shards (K.tmp, ticked by the owner's charFx).
    Event effects: Table Rage level-ups, smashes, throws, tackle, Don't Touch Me, hygiene dirt + flies, and the whole Triple IPA Meltdown.
-   Everything is a cartoon: brown smudges and wood splinters, never anything graphic. All meshes come from cached geometry; transient props are pooled and capped.
+   Everything is a cartoon: brown smudges, glass shards and wood splinters (chairs etc.), never anything graphic. All meshes come from cached geometry; transient props are pooled and capped.
    Visual look is UNVERIFIED by execution (no GPU / browser in the build environment). */
 (function () {
   const LR = globalThis.LR, R = LR.render, K = LR.whiteKit, C = K.C, PI = Math.PI;
@@ -17703,7 +17805,8 @@ var LR=globalThis.LR;LR.assets={faces:{"neon_face":"data:image/jpeg;base64,/9j/4
     if (!o || o.st === 'broke') return;
     o.st = 'broke'; o.t = 0; c.scene.remove(o.g);
     const h1 = K.furn(o.kind, o.big), h2 = K.furn(o.kind, o.big); [h1, h2].forEach((h, i) => { h.position.set(o.x + (i ? .5 : -.5), o.y, o.z); h.rotation.y = o.ang; h.userData.s = i ? 1 : -1; c.scene.add(h); }); o.halves = [h1, h2];
-    K.splinters(c, o.x, o.y + .8, o.z, force ? 36 : 22, { speed: force ? 8 : 5 });
+    K.debris(c, o.kind, o.x, o.y + .8, o.z, force ? 44 : 28, { speed: force ? 9 : 6 });
+    if (K.isGlass(o.kind)) c.fx.ring('sphere', o.x, o.y + .95, o.z, 0xe6f7ff, .3, force ? 2.6 : 1.8, .22, .5);     // a bright glass-burst flash
   }
   K.tickTmp = function (c) {
     for (let i = TMP.length - 1; i >= 0; i--) {
@@ -17722,8 +17825,8 @@ var LR=globalThis.LR;LR.assets={faces:{"neon_face":"data:image/jpeg;base64,/9j/4
   /* ---------------------------------------------------------------- hit effect recipes */
   const HF = R.hitFx, WD = [C.WOOD, C.WOODL, C.DUST, 0xffffff];
   HF.white_1 = { n: 5, c: [C.DIRTY, C.STAIN, 0xffffff], size: .09, ring: .7, rc: C.STAIN }; HF.white_2 = { n: 7, c: [C.DIRTY, C.STAIN, 0xffffff], size: .1, ring: .9, rc: C.STAIN };
-  HF.white_3 = { n: 16, c: [C.DIRTY, C.BROWN, 0xffffff], size: .14, ring: 2.0, rc: C.DUST }; HF.table_smash = { n: 28, c: WD, size: .18, ring: 3.2, rc: C.WOODL };
-  HF.flick = { n: 8, c: [C.BROWN, C.STAIN], size: .1, ring: .9, rc: C.STAIN }; HF.tackle = { n: 20, c: WD, size: .16, ring: 2.4, rc: C.WOODL };
+  HF.white_3 = { n: 16, c: [C.DIRTY, C.BROWN, 0xffffff], size: .14, ring: 2.0, rc: C.DUST }; HF.table_smash = { n: 30, c: [0xffffff, C.GLASS, 0xe6f7ff, C.GLASSE], size: .12, ring: 3.2, rc: C.GLASS };
+  HF.flick = { n: 8, c: [C.BROWN, C.STAIN], size: .1, ring: .9, rc: C.STAIN }; HF.tackle = { n: 22, c: [0xffffff, C.GLASS, 0xe6f7ff, C.GLASSE], size: .11, ring: 2.4, rc: C.GLASS };
   HF.dtm = { n: 14, c: [C.DIRTY, C.STAIN, 0xffffff], size: .12, ring: 1.6, rc: C.DIRTY }; HF.furn = { n: 18, c: WD, size: .15, ring: 2.0, rc: C.WOODL };
   HF.furn_wave = { n: 12, c: WD, size: .15, ring: 2.6, rc: C.GLOW }; HF.hand_of_filth = { n: 40, c: [C.WHITE, C.RED, C.BROWN, C.WOODL], size: .22, ring: 5, rc: C.GLOW };
   HF.can = HF.can || { n: 6, c: [C.CAN, C.BEER, C.FOAM], size: .09, ring: .9, rc: C.BEER };
@@ -17733,7 +17836,7 @@ var LR=globalThis.LR;LR.assets={faces:{"neon_face":"data:image/jpeg;base64,/9j/4
   on('rage_full', (ev, c) => { c.fx.ring('sphere', c.m.fighters[ev.id].x, c.m.fighters[ev.id].y + 1.2, c.m.fighters[ev.id].z, C.RED, .4, 3, .4, .5); });
   on('rage_spend', (ev, c) => { const f = c.m.fighters[ev.id]; if (f) K.splinters(c, f.x, f.y + 1.6, f.z, 10, { speed: 3 }); });
   on('table_summon', (ev, c) => { const o = addTmp(c, 'dining_table', ev.x, ev.y, ev.z, Math.atan2(ev.dx, ev.dz) + PI / 2, ev.emp); o.owner = ev.id; K.dust(c, ev.x, ev.y + .1, ev.z, 5); });
-  on('table_break', (ev, c) => { const o = latest(ev.id); if (o) breakTmp(c, o, ev.emp); else K.splinters(c, ev.x, ev.y + .8, ev.z, 22); c.shock.v = Math.max(c.shock.v, ev.emp ? .35 : .18); ring(c, ev.x, ev.y, ev.z, C.DUST, .5, ev.emp ? 5.2 : 3.4, .4, .6); K.dust(c, ev.x, ev.y + .2, ev.z, 12, { speed: 5 }); if (ev.emp) ring(c, ev.x, ev.y, ev.z, C.RED, .4, 4.4, .35, .5); });
+  on('table_break', (ev, c) => { const o = latest(ev.id); if (o) breakTmp(c, o, ev.emp); else K.shards(c, ev.x, ev.y + .8, ev.z, 28); c.shock.v = Math.max(c.shock.v, ev.emp ? .35 : .18); ring(c, ev.x, ev.y, ev.z, C.DUST, .5, ev.emp ? 5.2 : 3.4, .4, .6); K.dust(c, ev.x, ev.y + .2, ev.z, 12, { speed: 5 }); if (ev.emp) ring(c, ev.x, ev.y, ev.z, C.RED, .4, 4.4, .35, .5); });
   on('ipa_open', (ev, c) => { c.fx.ring('sphere', ev.x, ev.y + 1.3, ev.z, C.BEER, .3, 1.0, .3, .35); });
   on('ipa_drunk', (ev, c) => { c.fx.burst(ev.x, ev.y + 1.6, ev.z, 14, { color: [C.BEER, C.FOAM, 0xffffff], speed: 2.4, up: 2, size: .1, life: .6, grav: 5 }); ring(c, ev.x, ev.y, ev.z, C.BEER, .5, 2.2, .45, .45); });
   on('can_inspect', (ev, c) => { c.fx.burst(ev.x, ev.y + 1.8, ev.z, 3, { color: [C.FOAM, C.BEER], speed: .6, up: .6, size: .06, life: .5, grav: 0 }); });
@@ -17744,10 +17847,10 @@ var LR=globalThis.LR;LR.assets={faces:{"neon_face":"data:image/jpeg;base64,/9j/4
   on('hyg_disgust', (ev, c) => { c.fx.burst(ev.x, ev.y + .8, ev.z, 6, { color: [0x9aa84a, 0x7a8a2a, C.FLY], speed: 1.2, up: 1.5, size: .1, life: .7, grav: -.5 }); });
   on('furn_summon', (ev, c) => { K.dust(c, ev.x, ev.y + .2, ev.z, 4, { speed: 1.2 }); });
   on('furn_throw', (ev, c) => { c.fx.burst(ev.x, ev.y, ev.z, 5, { color: WD, speed: 2.4, size: .1, life: .4, grav: 1, dirX: ev.dx, dirZ: ev.dz, bias: 3 }); if (ev.emp) c.fx.ring('sphere', ev.x, ev.y, ev.z, C.RED, .3, 1.5, .3, .5); });
-  on('furn_break', (ev, c) => { K.splinters(c, ev.x, ev.y + .3, ev.z, ev.emp ? 34 : 20, { speed: ev.emp ? 8 : 5 }); ring(c, ev.x, ev.y, ev.z, C.WOODL, .4, ev.emp ? 4 : 2.6, .35, .55); c.shock.v = Math.max(c.shock.v, ev.emp ? .22 : .1); });
+  on('furn_break', (ev, c) => { K.debris(c, ev.kind, ev.x, ev.y + .3, ev.z, ev.emp ? 34 : 20, { speed: ev.emp ? 8 : 5 }); ring(c, ev.x, ev.y, ev.z, C.WOODL, .4, ev.emp ? 4 : 2.6, .35, .55); c.shock.v = Math.max(c.shock.v, ev.emp ? .22 : .1); });
   on('tackle_start', (ev, c) => { const o = addTmp(c, 'dining_table', ev.x + ev.dx * .9, ev.y + (ev.air ? 0 : 0), ev.z + ev.dz * .9, Math.atan2(ev.dx, ev.dz) + PI / 2, ev.emp); o.owner = ev.id; o.tackle = true; K.dust(c, ev.x, ev.y + .2, ev.z, 8, { speed: 3 }); });
   on('tackle_dust', (ev, c) => { K.dust(c, ev.x, ev.y + .15, ev.z, 3, { dirX: -ev.dx, dirZ: -ev.dz, bias: 2, speed: 1.4 }); });
-  on('tackle_break', (ev, c) => { const o = latest(ev.id); if (o) breakTmp(c, o, ev.emp); else K.splinters(c, ev.x, ev.y, ev.z, 20); c.shock.v = Math.max(c.shock.v, ev.hit ? .22 : .08); ring(c, ev.x, ev.y - .5, ev.z, C.WOODL, .4, ev.hit ? 3.4 : 2.2, .35, .55); });
+  on('tackle_break', (ev, c) => { const o = latest(ev.id); if (o) breakTmp(c, o, ev.emp); else K.shards(c, ev.x, ev.y, ev.z, 26); c.shock.v = Math.max(c.shock.v, ev.hit ? .22 : .08); ring(c, ev.x, ev.y - .5, ev.z, C.WOODL, .4, ev.hit ? 3.4 : 2.2, .35, .55); });
   on('dtm_start', (ev, c) => { c.fx.ring('sphere', ev.x, ev.y + 1.2, ev.z, C.DIRTY, 1.5, .7, ev.frames / 60, .3); });
   on('dtm_catch', (ev, c) => { c.shock.v = Math.max(c.shock.v, .16); c.fx.burst(ev.x, ev.y, ev.z, 16, { color: [C.DIRTY, C.STAIN, 0xffffff], speed: 5, size: .14, life: .5, grav: 1 }); c.fx.ring('sphere', ev.x, ev.y, ev.z, 0xffffff, .4, 2.4, .3, .5); });
   on('dtm_fizzle', (ev, c) => { K.dust(c, ev.x, ev.y + 1, ev.z, 3, { speed: .8, size: .12 }); });
@@ -17762,10 +17865,10 @@ var LR=globalThis.LR;LR.assets={faces:{"neon_face":"data:image/jpeg;base64,/9j/4
   on('rage_max', (ev, c) => { c.shock.v = Math.max(c.shock.v, .22); c.fx.ring('sphere', ev.x, ev.y + 1.2, ev.z, C.RED, .4, 4.5, .55, .55); ring(c, ev.x, ev.y, ev.z, C.RED, .6, 6, .6, .55); });
   on('ult_table', (ev, c) => { const o = addTmp(c, 'dining_table', ev.x + ev.dx * 2.2, ev.y, ev.z + ev.dz * 2.2, Math.atan2(ev.dx, ev.dz) + PI / 2, true); o.owner = ev.id; o.huge = true; o.g.scale.setScalar(.01); K.dust(c, o.x, o.y + .1, o.z, 10, { speed: 3 }); });
   on('ult_raise', (ev, c) => { c.shock.v = Math.max(c.shock.v, .06); ring(c, ev.x, ev.y, ev.z, C.GLOW, .5, 3, .6, .35); });
-  on('ult_smash', (ev, c) => { const o = latest(ev.id); if (o) breakTmp(c, o, true); c.shock.v = Math.max(c.shock.v, .6); ring(c, ev.x, ev.y, ev.z, 0xffffff, .5, 9, .6, .85); ring(c, ev.x, ev.y, ev.z, C.RED, .5, 7, .5, .6); K.splinters(c, ev.x + ev.dx * 2.2, ev.y + 1, ev.z + ev.dz * 2.2, 40, { speed: 9 }); });
+  on('ult_smash', (ev, c) => { const o = latest(ev.id); if (o) breakTmp(c, o, true); c.shock.v = Math.max(c.shock.v, .6); ring(c, ev.x, ev.y, ev.z, 0xffffff, .5, 9, .6, .85); ring(c, ev.x, ev.y, ev.z, C.RED, .5, 7, .5, .6); K.shards(c, ev.x + ev.dx * 2.2, ev.y + 1, ev.z + ev.dz * 2.2, 50, { speed: 9 }); });
   on('ult_shock', (ev, c) => { c.shock.v = Math.max(c.shock.v, .5); ring(c, ev.x, ev.y, ev.z, 0xffffff, .6, ev.radius, .7, .8); ring(c, ev.x, ev.y, ev.z, C.RED, .5, ev.radius * .8, .55, .6); K.dust(c, ev.x, ev.y + .3, ev.z, 24, { speed: 8 }); });
   on('furn_appear', (ev, c) => { ring(c, ev.x, ev.y, ev.z, C.GLOW, .3, 1.2, ev.drop / 60 + .1, .25); });
-  on('furn_smash', (ev, c) => { c.shock.v = Math.max(c.shock.v, .22); K.splinters(c, ev.x, ev.y + .6, ev.z, 26, { speed: 7 }); ring(c, ev.x, ev.y, ev.z, 0xffffff, .5, ev.radius, .4, .75); ring(c, ev.x, ev.y, ev.z, C.RED, .4, ev.radius * .75, .35, .5); });
+  on('furn_smash', (ev, c) => { c.shock.v = Math.max(c.shock.v, .22); K.debris(c, ev.kind, ev.x, ev.y + .6, ev.z, 26, { speed: 7 }); ring(c, ev.x, ev.y, ev.z, 0xffffff, .5, ev.radius, .4, .75); ring(c, ev.x, ev.y, ev.z, C.RED, .4, ev.radius * .75, .35, .5); });
   on('furn_fade', (ev, c) => { K.dust(c, ev.x, ev.y + .4, ev.z, 5, { speed: 1.5, size: .16 }); });
   on('ult_phase', (ev, c) => { c.fx.ring('sphere', ev.x, ev.y + 1.2, ev.z, ev.ph === 3 ? C.GLOW : C.RED, .4, 3.2, .4, .5); });
   on('hof_table', (ev, c) => { const o = addTmp(c, 'dining_table', ev.x, ev.y, ev.z, 0, true); o.owner = ev.id; o.huge = true; });
@@ -17779,7 +17882,7 @@ var LR=globalThis.LR;LR.assets={faces:{"neon_face":"data:image/jpeg;base64,/9j/4
 
 
 /* ==== characters/white_llama/portrait.js — White Llama's animated select-card portrait (BROWSER) ====
-   A dirty-white background. The preview loops: a calm nod over a can of IPA -> the can is crushed -> a table slams down -> flies buzz around the fingers.
+   A dirty-white background. The preview loops: a calm nod over a can of IPA -> the can is crushed -> a glass table slams down -> flies buzz around the fingers.
    Pure SVG + CSS, no assets. Visual look is UNVERIFIED by execution (no browser in the build environment). */
 (function () {
   const LR = globalThis.LR;
@@ -17797,7 +17900,7 @@ var LR=globalThis.LR;LR.assets={faces:{"neon_face":"data:image/jpeg;base64,/9j/4
       '<path d="M33 48q17 24 34 0q-4 10-17 13q-13-3-17-13z" fill="#cfc6b2"/><ellipse cx="43" cy="37" rx="4" ry="4.4" fill="#fff"/><ellipse cx="57" cy="37" rx="4" ry="4.4" fill="#fff"/><circle cx="44" cy="38" r="2" fill="#2a1a10"/><circle cx="58" cy="38" r="2" fill="#2a1a10"/>' +
       '<path d="M37 30l9 2M63 30l-9 2" stroke="#4a3a2a" stroke-width="2.4" stroke-linecap="round"/><path d="M42 49q8 3 16 0" fill="none" stroke="#6a3a2a" stroke-width="2" stroke-linecap="round"/></g>' +
       '<g class="cn"><rect x="66" y="64" width="9" height="14" rx="2" fill="#d2a22a"/><rect x="66" y="68" width="9" height="4" fill="#fff6dc"/></g><circle cx="60" cy="78" r="4.5" fill="#e9d8c0"/><circle cx="60" cy="78" r="2.6" fill="#7a4a1a" opacity=".7"/>' +
-      '<g class="tb"><rect x="14" y="80" width="72" height="7" rx="1.5" fill="#8a5a2a"/><rect x="20" y="86" width="5" height="12" fill="#6a4018"/><rect x="75" y="86" width="5" height="12" fill="#6a4018"/></g>' +
+      '<g class="tb"><rect x="14" y="80" width="72" height="5" rx="1" fill="#bfe8f4" fill-opacity=".55" stroke="#86c6da" stroke-width=".8"/><rect x="18" y="81" width="20" height="1.2" fill="#ffffff" fill-opacity=".8"/><rect x="21" y="85" width="2.5" height="13" fill="#9aa3ad"/><rect x="76.5" y="85" width="2.5" height="13" fill="#9aa3ad"/></g>' +
       '<g class="fl" fill="#222"><circle cx="30" cy="68" r="1.2"/><circle cx="70" cy="60" r="1.2"/><circle cx="44" cy="76" r="1"/></g></svg>';
   });
 })();
@@ -19709,7 +19812,7 @@ var LR=globalThis.LR;LR.assets={faces:{"neon_face":"data:image/jpeg;base64,/9j/4
 })();
 
 
-/* ==== characters/blank_llama/kit.js — shared look-and-feel helpers for Blank Llama (BROWSER) ====
+/* ==== characters/blank_llama/kit.js — shared look-and-feel helpers for Clear Llama (BROWSER) ====
    Palette, cached geometry/materials, canvas text sprites (spreadsheet cells, formulas, damage numbers, messages), and original cartoon props:
    laptop, calculator, oversized fantasy sword, green beer bottle (branding is a settings flag), RPG item set, teleport tablet, and the bathroom set
    (floating shelf, mirror, vanity + sink, toilet, towels, accessories). Nothing here reads or changes the simulation.
@@ -19942,8 +20045,8 @@ var LR=globalThis.LR;LR.assets={faces:{"neon_face":"data:image/jpeg;base64,/9j/4
 })();
 
 
-/* ==== characters/blank_llama/visuals.js — Blank's body, poses and per-fighter effects (BROWSER) ====
-   Plugs into the shared registries (nothing in the shared renderer mentions Blank Llama):
+/* ==== characters/blank_llama/visuals.js — Clear's body, poses and per-fighter effects (BROWSER) ====
+   Plugs into the shared registries (nothing in the shared renderer mentions Clear Llama):
      props         blank_laptop, blank_sword, blank_bottle_held, blank_calc, blank_tablet, blank_shelfhold
      attackPoses   bpunch / bcalc / blaptop (combo), bsword (Critical Hit), bsheet, bexchange, bdrink, btablet, bcalc_guard, then the drunk set: bswing / bupper / bslam / brip / bthrow / bvanity / bcharge / bshield
      animations    blank_ult (the whole cutscene: desk, drinks, rage, stare, rip), blank_taunt
@@ -20282,7 +20385,7 @@ var LR=globalThis.LR;LR.assets={faces:{"neon_face":"data:image/jpeg;base64,/9j/4
 })();
 
 
-/* ==== characters/blank_llama/entities.js — Blank's world objects and event effects (BROWSER) ====
+/* ==== characters/blank_llama/entities.js — Clear's world objects and event effects (BROWSER) ====
    Entity visuals: blank_cell (spreadsheet-cell projectile), blank_item (Grand Exchange item), blank_bottle (the thrown empty bottle), blank_glyph (teleport symbols),
    bath_prop (shelf / mirror / vanity / sink / toilet / towels; also the flying vanity), bath_acc (accessories: Bathroom Barrage + ambient flying).
    Event effects: every ability beat, Optimization, the whole Shelving Incident (bathroom build, shelf tearing, debris, plumbing spray, the WARNED collapse), the rivalry pop-ups.
@@ -20566,8 +20669,8 @@ var LR=globalThis.LR;LR.assets={faces:{"neon_face":"data:image/jpeg;base64,/9j/4
 })();
 
 
-/* ==== characters/blank_llama/portrait.js — Blank Llama's animated select-card portrait (BROWSER) ====
-   A desk scene: a spreadsheet on the monitor and an RPG-stats window, a green bottle on the desk, floating cells; the preview loops: Blank types, a cell turns green, a formula floats up, he takes a sip.
+/* ==== characters/blank_llama/portrait.js — Clear Llama's animated select-card portrait (BROWSER) ====
+   A desk scene: a spreadsheet on the monitor and an RPG-stats window, a green bottle on the desk, floating cells; the preview loops: Clear types, a cell turns green, a formula floats up, he takes a sip.
    A neutral grey llama (placeholder colour). Pure SVG + CSS, no extra assets. Visual look is UNVERIFIED by execution (no browser in the build environment). */
 (function () {
   const LR = globalThis.LR;
@@ -20709,8 +20812,8 @@ var LR=globalThis.LR;LR.assets={faces:{"neon_face":"data:image/jpeg;base64,/9j/4
       for (let k = 0; k < 4; k++) box(13, .22, .22, mat(C.woodDk), bx, 5.5, -17.5 + k * 1.6, barn, false);
       for (let k = 0; k < 6; k++) box(R(1, 1.8), R(.5, .9), R(1, 1.6), mat(C.hay), bx - 5.5 + k * 2, 3.95, R(-18, -14), barn);
       /* porch deck, ramps (0.5 m steps), exterior ladder, tools */
-      box(10, 1.0, 2.0, mat(C.wood), -17, .5, -8.0, barn); box(1.6, .5, 2.0, mat(C.wood), -11.2, .25, -8.0, barn); box(1.6, .5, 2.0, mat(C.wood), -22.8, .25, -8.0, barn);
-      for (let k = 0; k < 9; k++) box(.1, 1.0, .1, mat(C.woodDk), -21.8 + k * 1.1, 1.5, -7.1, barn, false); box(10, .1, .1, mat(C.woodDk), -17, 2.0, -7.1, barn, false);            // porch rail
+      box(10, 1.0, 2.0, mat(C.wood), -17, .5, -7.5, barn); box(1.6, .5, 2.0, mat(C.wood), -11.2, .25, -7.5, barn); box(1.6, .5, 2.0, mat(C.wood), -22.8, .25, -7.5, barn);      // porch in front of the (solid) front wall
+      for (let k = 0; k < 9; k++) box(.1, 1.0, .1, mat(C.woodDk), -21.8 + k * 1.1, 1.5, -6.6, barn, false); box(10, .1, .1, mat(C.woodDk), -17, 2.0, -6.6, barn, false);            // porch rail
       [[-8.9, -13, 1.2], [-8.9, -15, 2.4]].forEach(([x, z, top]) => { box(1.6, top, 1.6, mat(C.wood), x, top / 2, z, barn); });                                         // ladder as a stair of wooden steps
       for (let k = 0; k < 8; k++) box(.08, .08, 1.5, mat(C.woodDk), -9.7, .4 + k * .33, -14, barn, false);
       cyl(.35, .35, .9, 10, mat(C.metalDk), -21.5, .45, -6.8, barn); box(.12, 1.5, .12, mat(C.woodDk), -22.2, .75, -6.7, barn, false); box(.5, .1, .1, mat(C.metal), -22.2, 1.5, -6.7, barn, false);   // barrel + pitchfork
@@ -23807,7 +23910,7 @@ var LR=globalThis.LR;LR.assets={faces:{"neon_face":"data:image/jpeg;base64,/9j/4
 
 
 /* ==== characters/white_llama/audio.js — White Llama's sound cues, voice lines and ultimate sounds (BROWSER) ====
-   Everything reacts to simulation events: slaps and pokes, the table breaking (a wood crack + debris rattle), the beer, the flick, thrown furniture,
+   Everything reacts to simulation events: slaps and pokes, the table breaking (a glass shatter + tinkling shards), the beer, the flick, thrown furniture,
    the tackle, Don't Touch Me, Rage level-ups, and the whole Triple IPA Meltdown (chug, can crush, the big smash, the warning beeps, the final slam).
    No music slot: the sound of breaking furniture is the soundtrack. Synthesised placeholders; every sound is short and capped by cooldowns.
    VOICE: speechSynthesis (may be missing / blocked -> wrapped). Calm lines are low and slow, Rage lines fast and loud. THE ULTIMATE LINE plays on EVERY activation.
@@ -23817,6 +23920,9 @@ var LR=globalThis.LR;LR.assets={faces:{"neon_face":"data:image/jpeg;base64,/9j/4
   const now = () => (globalThis.performance ? globalThis.performance.now() : Date.now());
   ['poopy_poke', 'open_slap', 'two_hand_shove', 'finger_flick', 'dont_touch_me'].forEach(id => { A.tables.QUIET[id] = true; });
   const volume = () => (LR.settings && LR.settings.volume != null ? LR.settings.volume : .6);
+  /* glass table shatter: a sharp bright crack, a burst of high noise, then a few falling 'tinkles' */
+  const shatter = (s, g) => { s.noise({ dur: .05, gain: g * 1.1, f0: 9000, f1: 4000, q: 1.5, type: 'highpass' }); s.noise({ dur: .45, gain: g * .7, f0: 7000, f1: 2500, q: .7, type: 'bandpass', delay: .02 });
+    [0, 1, 2, 3, 4, 5].forEach(i => s.tone({ f0: 2600 + ((i * 1733) % 2400), f1: 2400 + ((i * 977) % 2000), dur: .07, gain: g * .22, type: 'sine', delay: .08 + i * .055 })); };
   const crack = (s, g, lo) => { s.noise({ dur: .07, gain: g, f0: 5200, f1: 1800, q: 1.2, type: 'highpass' }); s.tone({ f0: lo || 170, f1: 60, dur: .16, gain: g * 1.2, type: 'square', lp: 900 }); s.noise({ dur: .3, gain: g * .6, f0: 2600, f1: 500, q: .5, delay: .05 }); };   // wood snap + rattling debris
   const boom = (s, g, d) => { s.tone({ f0: 80, f1: 26, dur: d || .6, gain: g }); s.noise({ dur: (d || .6) * .8, gain: g * .5, f0: 2400, f1: 80, q: .5, type: 'lowpass' }); };
 
@@ -23827,7 +23933,7 @@ var LR=globalThis.LR;LR.assets={faces:{"neon_face":"data:image/jpeg;base64,/9j/4
       case 'white_1': s.tone({ f0: 360, f1: 170, dur: .05, gain: .09, type: 'triangle' }); s.noise({ dur: .03, gain: .05, f0: 3000, f1: 1500, q: .8 }); break;
       case 'white_2': s.noise({ dur: .07, gain: .12, f0: 2800, f1: 900, q: .5 }); s.tone({ f0: 260, f1: 110, dur: .08, gain: .14 }); break;
       case 'white_3': s.tone({ f0: 160, f1: 55, dur: .2, gain: .32 }); s.noise({ dur: .12, gain: .15, f0: 2200, f1: 500, q: .8 }); break;
-      case 'table_smash': crack(s, .3, 150); boom(s, .35, .4); break;
+      case 'table_smash': shatter(s, .32); boom(s, .3, .35); break;
       case 'flick': s.tone({ f0: 300, f1: 140, dur: .07, gain: .08, type: 'triangle' }); s.noise({ dur: .08, gain: .06, f0: 900, f1: 400, q: 1.2 }); break;     // a wet little splat
       case 'tackle': crack(s, .26, 130); s.tone({ f0: 110, f1: 40, dur: .25, gain: .3 }); break;
       case 'dtm': s.tone({ f0: 140, f1: 50, dur: .3, gain: .36 }); s.noise({ dur: .2, gain: .14, f0: 1600, f1: 300, q: .7 }); break;
@@ -23837,7 +23943,7 @@ var LR=globalThis.LR;LR.assets={faces:{"neon_face":"data:image/jpeg;base64,/9j/4
     }
   });
   A.onEvent('table_summon', (ev, s) => { s.noise({ dur: .18, gain: .06, f0: 400, f1: 900, q: 1 }); s.tone({ f0: 160, f1: 220, dur: Math.min(.5, ev.frames / 60), gain: .06, type: 'sawtooth', lp: 700 }); });
-  A.onEvent('table_break', (ev, s) => { crack(s, ev.emp ? .38 : .28, 140); boom(s, ev.emp ? .5 : .32, ev.emp ? .7 : .45); });
+  A.onEvent('table_break', (ev, s) => { shatter(s, ev.emp ? .4 : .3); boom(s, ev.emp ? .5 : .32, ev.emp ? .7 : .45); });
   A.onEvent('ipa_open', (ev, s) => { s.noise({ dur: .08, gain: .1, f0: 5000, f1: 3000, q: 2 }); s.tone({ f0: 1900, f1: 1400, dur: .05, gain: .06, type: 'square', lp: 4000, delay: .05 }); });
   A.onEvent('ipa_drunk', (ev, s) => { for (let i = 0; i < 6; i++) s.tone({ f0: 200 + (i % 3) * 40, f1: 120, dur: .06, gain: .05, delay: i * .05 }); s.tone({ f0: 130, f1: 85, dur: .28, gain: .1, type: 'sawtooth', lp: 500, delay: .36 }); });
   A.onEvent('can_inspect', (ev, s) => { s.tone({ f0: 700, f1: 500, dur: .05, gain: .05, type: 'square', lp: 2000 }); s.tone({ f0: 520, f1: 420, dur: .05, gain: .04, type: 'square', lp: 2000, delay: .1 }); });
@@ -24445,7 +24551,7 @@ var LR=globalThis.LR;LR.assets={faces:{"neon_face":"data:image/jpeg;base64,/9j/4
 })();
 
 
-/* ==== characters/blank_llama/music.js — the ORIGINAL placeholder track for Blank's ultimate music slot "blank_ult" (BROWSER) ====
+/* ==== characters/blank_llama/music.js — the ORIGINAL placeholder track for Clear's ultimate music slot "blank_ult" (BROWSER) ====
    NOT a recording and NOT derived from any existing song or game soundtrack (nothing from RuneScape): an original piece written for this game, 150 bpm (the sim's beat = 24 frames).
    It travels through the cutscene's moods, driven by `stage` cues from the simulation:
      rpg     (start)   relaxed, medieval-fantasy-RPG flavoured: a plucked lute-like line in D dorian over a soft drone and a hand-drum, half-time
@@ -24558,7 +24664,7 @@ var LR=globalThis.LR;LR.assets={faces:{"neon_face":"data:image/jpeg;base64,/9j/4
 })();
 
 
-/* ==== characters/blank_llama/audio.js — Blank's sound cues, voice lines and ultimate sounds (BROWSER) ====
+/* ==== characters/blank_llama/audio.js — Clear's sound cues, voice lines and ultimate sounds (BROWSER) ====
    SFX are synthesised (typing, spreadsheet notifications, formula errors, bottle opening, drinking, shelves cracking, screws falling, accessories breaking, water spray, cartoon impacts, angry vocalisations).
    NO RuneScape audio. The beverage name in spoken / captioned lines honours the `fictionalBeer` setting ({beer} token).
    ULTIMATE "The Shelving Incident": `ult_duck` fades the battlefield music; `ult_line` speaks the mandatory line LOUDLY (regardless of the Voice toggle; only master Volume 0 silences it);
@@ -24699,7 +24805,7 @@ var LR=globalThis.LR;LR.assets={faces:{"neon_face":"data:image/jpeg;base64,/9j/4
       growl(s, .16, .7); if (!ok) thud(s, .3, .5);
     } catch (e) { /* never let audio break the game */ }
   });
-  A.onEvent('rivalry_line', (ev, s) => {                                                                       // the rival's shout (Red Llama): cosmetic, captioned, cooldown-limited; Blank ignores it
+  A.onEvent('rivalry_line', (ev, s) => {                                                                       // the rival's shout (Red Llama): cosmetic, captioned, cooldown-limited; Clear ignores it
     if (/^(blue_clothes|blank_shelves|ice_noshow)$/.test(ev.rivalry)) return;                                                                  // Fall Llama's rivalries are voiced by his own audio file
     try {
       const t = now(); if (t - V.rival < 4000) return; V.rival = t; caption(ev.text, 2200, '#e0313a');
