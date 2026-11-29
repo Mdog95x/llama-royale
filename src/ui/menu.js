@@ -21,6 +21,7 @@
     let expanded = {}, focusKey = null, dialog = null, boot = null, load = { p: 0, tip: '', label: '' }, results = null, victory = null, toast = null, toastT = 0;
     let csSlot = 0, csChar = PR.lastCharacter, rosterChar = PR.lastCharacter, setCat = 'graphics', draft = null, draftB = null, rebind = null, presetName = false;
     let device = 'kbm', lastHtml = '', padPrev = {}, padRepeat = 0, hoverLock = 0;
+    let onName = PR.onlineName || 'Llama', onCode = '';                 // online screen text fields
 
     /* ------------------------------------------------------------------ small builders */
     const btn = (label, act, arg, cls, extra) => '<button class="mb ' + (cls || '') + '" data-f data-act="' + act + '"' + (arg != null ? ' data-arg="' + esc(arg) + '"' : '') + (extra || '') + '>' + label + '</button>';
@@ -59,6 +60,33 @@
       main_menu() {
         const cur = C.mainMenu.find(m => 'main:' + m.id === focusKey) || C.mainMenu[0];
         return chrome('', '<nav class="mm">' + C.mainMenu.map(m => '<button class="mi' + (m.primary ? ' pri' : '') + '" data-f data-act="main" data-arg="' + m.id + '">' + m.label + '</button>').join('') + '<p class="desc" id="mmDesc">' + esc(cur.desc) + '</p></nav>' + quickBar(), { cls: 'main' });
+      },
+      /* ---- ONLINE: host or join (net/netplay.js + net/lockstep.js through cb.online) ---- */
+      online() {
+        const O = cb.online, st = O ? O.status() : { busy: false, error: 'Online play is not available in this build.' };
+        return chrome('Online', '<div class="onl">' +
+          '<section class="card"><h3>YOUR NAME</h3><input id="onName" class="tin" maxlength="16" autocomplete="off" spellcheck="false" value="' + esc(onName) + '"><p class="hint">Shown to the other players.</p></section>' +
+          '<section class="card"><h3>HOST A LOBBY</h3><p>Create a room, then send the code or the invite link to up to 7 friends. You pick the rules and start the match.</p>' + btn(st.busy === 'host' ? 'CREATING…' : 'HOST LOBBY', 'onHost', null, 'pri' + (st.busy ? ' off' : '')) + '</section>' +
+          '<section class="card"><h3>JOIN A LOBBY</h3><p>Type the 5-character room code your host gave you.</p><input id="onCode" class="tin code" maxlength="5" autocomplete="off" spellcheck="false" placeholder="CODE" value="' + esc(onCode) + '">' + btn(st.busy === 'join' ? 'JOINING…' : 'JOIN', 'onJoin', null, 'pri' + (st.busy ? ' off' : '')) + '</section>' +
+          '</div>' + (st.error ? '<p class="err onerr">' + esc(st.error) + '</p>' : st.busy ? '<p class="hint onerr">Connecting…</p>' : '<p class="hint onerr">Everyone needs the same version of the game: reload the page before playing if it has been open a while.</p>') +
+          '<div class="mbar">' + btn('BACK', 'back', null, 'ghost') + '</div>', { cls: 'onlw' });
+      },
+      online_lobby() {
+        const O = cb.online, L = O && O.lobby(); if (!L) return chrome('Online lobby', '<p class="desc">Connecting…</p><div class="mbar">' + btn('LEAVE', 'onLeave', null, 'ghost') + '</div>');
+        const host = O.role() === 'host', meId = O.meId(), me = L.players.find(p => p.id === meId) || L.players[0], N = LR.net, err = N.canStart(L);
+        const cpus = Math.min(L.rules.cpus, N.MAX_PLAYERS - L.players.length);
+        const rows = L.players.map(p => '<div class="opl' + (p.id === meId ? ' me' : '') + '" style="--c:' + colorOf(p.character) + '">' + portrait(p.character, 'sm') + '<b>' + esc(p.name) + (p.host ? ' <i class="crown">HOST</i>' : '') + (p.id === meId ? ' <i class="you">YOU</i>' : '') + '</b><span>' + esc(nameOf(p.character)) + '</span><em class="' + (p.ready ? 'rdy' : 'nrd') + '">' + (p.host ? '' : p.ready ? 'READY' : 'NOT READY') + '</em><small>' + (p.host ? '' : (p.ping || 0) + ' ms') + '</small></div>').join('') +
+          new Array(cpus).fill(0).map((x, i) => '<div class="opl cpu"><div class="mpt sm rnd"><svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#1b2027"/><text x="50" y="66" text-anchor="middle" font-size="40" font-weight="800" fill="#9AA6B5">CPU</text></svg></div><b>CPU ' + (L.players.length + i + 1) + '</b><span>Random · ' + esc(diffText(L.rules.cpuDifficulty)) + '</span><em></em><small></small></div>').join('') +
+          new Array(Math.max(0, N.MAX_PLAYERS - L.players.length - cpus)).fill(0).map(() => '<div class="opl open"><b>Open slot</b><span>Waiting for a friend…</span></div>').join('');
+        const tiles = PLAY.concat(['random']).map(id => '<button class="ctile sm' + (me.character === id ? ' sel cur' : '') + '" style="--c:' + colorOf(id) + '" data-f data-act="onPick" data-arg="' + id + '">' + portrait(id) + '<span>' + esc(nameOf(id)) + '</span></button>').join('');
+        const R = N.RULES, rt = { lives: v => String(v), minutes: v => v ? v + ' min' : 'Unlimited', ultFreq: v => v[0].toUpperCase() + v.slice(1), hazards: v => v === 'farm' ? 'Farm Chaos' : 'Off', arenaSize: v => v[0].toUpperCase() + v.slice(1), cpus: v => String(Math.min(v, N.MAX_PLAYERS - L.players.length)), cpuDifficulty: v => diffText(v), duplicates: v => v ? 'Allowed' : 'Off' };
+        const labels = { lives: 'Lives', minutes: 'Time limit', ultFreq: 'Ultimates', hazards: 'Farm hazards', arenaSize: 'Arena size', cpus: 'CPU fighters', cpuDifficulty: 'CPU difficulty', duplicates: 'Duplicate llamas' };
+        const rules = Object.keys(R).map(k => host ? stepper(labels[k], 'onRule', k, rt[k](L.rules[k])) : '<div class="row"><span>' + labels[k] + '</span><b><em>' + esc(rt[k](L.rules[k])) + '</em></b></div>').join('');
+        return chrome('Online lobby', '<div class="olob"><section class="ocode"><small>ROOM CODE</small><b>' + esc(L.code) + '</b>' + btn('COPY INVITE LINK', 'onCopy', null, 'chip') + '<p class="hint">' + L.players.length + ' / ' + N.MAX_PLAYERS + ' players' + (L.inMatch ? ' · match in progress' : '') + '</p></section>' +
+          '<section class="oplist">' + rows + '</section>' +
+          '<section class="opick"><h3>Your llama</h3><div class="grid">' + tiles + '</div></section>' +
+          '<section class="orules"><h3>Rules' + (host ? '' : ' <small>(set by the host)</small>') + '</h3>' + rules + '</section></div>' +
+          '<div class="mbar">' + btn('LEAVE LOBBY', 'onLeave', null, 'ghost') + (host ? btn('START MATCH', 'onStart', null, 'pri xl' + (err ? ' off' : '')) : btn(me.ready ? 'NOT READY' : 'READY', 'onReady', null, me.ready ? 'ghost' : 'pri')) + '</div>' + (host && err ? '<p class="err">' + esc(err) + '</p>' : !host && me.ready ? '<p class="hint">Waiting for the host to start…</p>' : ''), { cls: 'olw' });
       },
       mode_select: () => chrome('Select game mode', '<div class="tiles">' + C.modeOrder.map(id => { const M = C.modes[id]; return '<button class="tile' + (M.primary ? ' pri' : '') + '" data-f data-act="mode" data-arg="' + id + '"><h3>' + esc(M.name.toUpperCase()) + '</h3><p>' + esc(M.desc) + '</p><small>' + (M.teams ? M.teams.join(' · ') : M.fighters[0] === M.fighters[1] ? M.fighters[0] + ' fighters' : M.fighters[0] + '–' + M.fighters[1] + ' fighters') + '</small></button>'; }).join('') + '</div><div class="mbar">' + btn('BACK', 'back', null, 'ghost') + '</div>'),
       match_config() {
@@ -155,6 +183,7 @@
       },
       credits: () => chrome('Credits', '<div class="cred">' + C.credits.map((s, i) => '<section' + (i === 0 ? ' class="top"' : '') + '><h3>' + esc(s.title) + '</h3>' + s.lines.map(l => '<p>' + esc(l) + '</p>').join('') + '</section>').join('') + '<section><h3>Version</h3><p>' + esc(BR.game.fullTitle) + ' ' + esc(BR.versionLabel) + '</p></section></div><div class="mbar">' + btn('BACK', 'back', null, 'ghost') + btn('WATCH OPENING CINEMATIC', 'watchOpening', null, 'pri') + '</div>'),
       paused() {
+        if (cb.online && cb.online.inMatch()) return '<div class="pausew"><div class="panel"><small>ONLINE MATCH · ' + esc(cb.online.code()) + '</small><h2>MENU</h2><p class="hint">The match keeps running for everyone while this menu is open.</p>' + btn('RESUME', 'resume', null, 'mi pri') + btn('SETTINGS', 'go', 'settings', 'mi') + btn('LEAVE MATCH', 'onAskLeave', null, 'mi') + '</div></div>';
         const tr = cb.matchMode() === 'training';
         return '<div class="pausew"><div class="panel"><small>' + esc(BR.game.fullTitle.toUpperCase()) + '</small><h2>PAUSED</h2>' + btn('RESUME', 'resume', null, 'mi pri') + btn('RESTART MATCH', 'askRestart', null, 'mi') + btn('SETTINGS', 'go', 'settings', 'mi') + (tr ? btn('TRAINING OPTIONS', 'go', 'training', 'mi') : btn('RETURN TO CHARACTER SELECTION', 'askChars', null, 'mi')) + btn('RETURN TO MAIN MENU', 'askMenu', null, 'mi') + quickBar() + '</div></div>';
       },
@@ -164,7 +193,7 @@
         return '<div class="vic cer"><p class="skip">Press any button to skip to the results</p></div>';
       },
       results() {
-        const r = results; if (!r) return ''; const tr = cb.matchMode() === 'training';
+        const r = results; if (!r) return ''; const tr = cb.matchMode() === 'training', onl = cb.online && cb.online.active() && cb.matchMode() === 'online';
         const nAw = id => r.awards.filter(a => a.playerId === id).length;
         const aw = id => r.awards.filter(a => a.playerId === id).map(a => '<i class="aw" title="' + esc(a.text) + '">' + esc(a.title) + '</i>').join('');
         const head = r.draw ? 'DRAW' : r.winnerTeam ? C.teamNames[r.winnerTeam] : r.rows.filter(x => x.place === 1).map(x => x.characterName).join(' & ');
@@ -174,7 +203,7 @@
         return chrome('Results', '<div class="res"><div class="rh" style="--c:' + (r.winnerCharacter ? colorOf(r.winnerCharacter) : '#FACC15') + '"><small>' + (r.draw ? 'NO WINNER' : r.winnerTeam ? 'WINNING TEAM' : 'WINNER') + '</small><h3>' + esc(head.toUpperCase()) + '</h3><em>' + esc(reason) + ' · ' + r.durationText + '</em>' +
           (r.awards.length ? '<ul class="awl">' + r.awards.map(a => '<li><b>' + esc(a.title) + '</b><span>' + esc(r.rows.find(x => x.id === a.playerId).characterName) + ' · ' + esc(a.text) + '</span></li>').join('') + '</ul>' : '') + '</div>' +
           '<div class="rtab"><table><tr><th></th><th>Fighter</th><th>Lives</th><th>KOs</th><th>Deaths</th><th>Dealt</th><th>Taken</th><th>Ultimates</th><th title="Lives lost to Kahler Farms hazards">Hazard KOs</th><th></th></tr>' + r.rows.map(row).join('') + '</table></div></div>' +
-          '<div class="mbar">' + btn('RETURN TO MAIN MENU', 'go', 'main_menu', 'ghost') + btn('VIEW DETAILED STATISTICS', 'go', 'stats', 'ghost') + (tr ? btn('TRAINING OPTIONS', 'go', 'training', 'ghost') : btn('CHANGE ARENA', 'go', 'arena_select', 'ghost') + btn('CHANGE MATCH RULES', 'go', 'match_config', 'ghost') + btn('CHANGE CHARACTERS', 'go', 'character_select', 'ghost')) + btn('REMATCH', 'launch', 'rematch', 'pri') + '</div>', { cls: 'rscr' });
+          (onl ? '<div class="mbar">' + btn('LEAVE ONLINE', 'onLeave', null, 'ghost') + btn('VIEW DETAILED STATISTICS', 'go', 'stats', 'ghost') + btn('BACK TO LOBBY', 'onBackLobby', null, 'pri') + '</div>' : '') + (onl ? '' : '<div class="mbar">' + btn('RETURN TO MAIN MENU', 'go', 'main_menu', 'ghost') + btn('VIEW DETAILED STATISTICS', 'go', 'stats', 'ghost') + (tr ? btn('TRAINING OPTIONS', 'go', 'training', 'ghost') : btn('CHANGE ARENA', 'go', 'arena_select', 'ghost') + btn('CHANGE MATCH RULES', 'go', 'match_config', 'ghost') + btn('CHANGE CHARACTERS', 'go', 'character_select', 'ghost')) + btn('REMATCH', 'launch', 'rematch', 'pri') + '</div>'), { cls: 'rscr' });
       },
       stats() {
         const r = results, CAR = LR.profile.career; if (!r) return '';
@@ -187,7 +216,7 @@
     const dialogHTML = () => !dialog ? '' : '<div class="dlg"><div class="panel"><h2>' + esc(dialog.title) + '</h2>' + (dialog.text ? '<p>' + esc(dialog.text) + '</p>' : '') + (dialog.input ? '<input id="dlgIn" maxlength="24" value="' + esc(dialog.input) + '">' : '') + '<div class="mbar">' + btn(esc(dialog.no || 'CANCEL'), 'dlgNo', null, 'ghost') + btn(esc(dialog.yes), 'dlgYes', null, 'pri') + '</div></div></div>';
 
     /* ------------------------------------------------------------------ render + focus */
-    const DEFAULT_FOCUS = { main_menu: 'main:play', mode_select: 'mode:ffa', lobby: 'launch:battle', results: 'launch:rematch', stats: 'go:results', paused: 'resume:', title: 'go:main_menu', arena_select: 'go:lobby', credits: 'back:', training: 'launch:training', radio: 'radioToggle:' };
+    const DEFAULT_FOCUS = { online: 'onHost:', online_lobby: 'onStart:', main_menu: 'main:play', mode_select: 'mode:ffa', lobby: 'launch:battle', results: 'launch:rematch', stats: 'go:results', paused: 'resume:', title: 'go:main_menu', arena_select: 'go:lobby', credits: 'back:', training: 'launch:training', radio: 'radioToggle:' };
     const keyOf = el => el ? (el.dataset.act || '') + ':' + (el.dataset.arg == null ? '' : el.dataset.arg) : null;
     const focusables = () => { const scope = dialog && root.querySelector ? root.querySelector('.dlg') : root; return scope && scope.querySelectorAll ? Array.prototype.slice.call(scope.querySelectorAll('[data-f]')) : []; };
     function setFocus(el, quiet) {
@@ -239,6 +268,7 @@
       if (st === 'paused') { act('resume'); return; }
       if (st === 'settings') { act('setCancel'); return; }
       if (st === 'stats') { sound('ui_back'); go('results'); return; }
+      if (st === 'online_lobby') { act('onLeave'); return; }
       if (st === 'results' || st === 'title' || st === 'loading' || st === 'victory') return;
       const t = LR.app.backTarget(app); if (t) { sound('ui_back'); go(t); }
     }
@@ -314,8 +344,20 @@
       watchOpening() { sound('ui_select'); watchOpening(); },
       begin() { beginBoot(); },
       rowToggle(arg) { expanded[arg] = !expanded[arg]; sound('ui_move'); render(true); },
-      roster(arg) { if (arg !== rosterChar) { rosterChar = arg; cb.highlight(arg); } sound('ui_char'); cb.confirmChar(arg); render(true); }
+      roster(arg) { if (arg !== rosterChar) { rosterChar = arg; cb.highlight(arg); } sound('ui_char'); cb.confirmChar(arg); render(true); },
+      /* ---- online ---- */
+      onHost() { const O = cb.online; if (!O || O.status().busy) return; readFields(); sound('ui_select'); PR.onlineName = onName; LR.saveSettings(); O.host(onName); render(true); },
+      onJoin() { const O = cb.online; if (!O || O.status().busy) return; readFields(); if (LR.net.cleanCode(onCode).length !== 5) { sound('ui_error'); say('Enter the 5-character room code'); return; } sound('ui_select'); PR.onlineName = onName; LR.saveSettings(); O.join(onCode, onName); render(true); },
+      onPick(arg) { const O = cb.online; if (!O) return; sound('ui_char'); O.pick(arg); if (arg !== 'random') cb.confirmChar(arg); render(true); },
+      onReady() { const O = cb.online; if (!O) return; sound('ui_ready'); O.toggleReady(); render(true); },
+      onRule(arg, dir) { const O = cb.online; if (!O) return; sound('ui_move'); O.rule(arg, dir || 1); render(true); },
+      onStart() { const O = cb.online; if (!O) return; const e = O.start(); if (e) { sound('ui_error'); say(e); } else sound('ui_launch'); },
+      onCopy() { const O = cb.online; if (!O) return; const url = O.inviteLink(); try { navigator.clipboard.writeText(url).then(() => say('Invite link copied — paste it to your friends'), () => say(url)); } catch (e) { say(url); } sound('ui_select'); },
+      onLeave() { const O = cb.online; ask('LEAVE THE LOBBY?', O && O.role() === 'host' ? 'You are the host: everyone else will be disconnected.' : 'You can rejoin with the same code.', 'LEAVE', () => { if (O) O.leave(); go('main_menu'); }); },
+      onAskLeave() { const O = cb.online; ask('LEAVE THE MATCH?', O && O.role() === 'host' ? 'You are the host: the match ends for everyone.' : 'A CPU takes over your llama for the rest of the match.', 'LEAVE', () => { if (O) O.leave(); go('main_menu'); }); },
+      onBackLobby() { sound('ui_select'); go('online_lobby'); }
     };
+    function readFields() { try { const a = root.querySelector('#onName'), b = root.querySelector('#onCode'); if (a) onName = LR.net.cleanName(a.value); if (b) onCode = LR.net.cleanCode(b.value); } catch (e) { /* not on the online screen */ } }
     function act(name, arg, dir) { const fn = ACT[name]; if (!fn) return false; fn(arg, dir); return true; }
     function activate(el, dir) {
       if (!el) return; if (el.classList.contains('off')) { sound('ui_error'); const e = MC.validate(app.mc); if (e.length) say(e[0]); return; }
@@ -345,7 +387,8 @@
       if (!active()) return;
       device = 'kbm';
       if (rebind) { e.preventDefault(); e.stopPropagation(); if (e.code === 'Escape') { rebind = null; render(true); } else captureBind(e.code); return; }
-      const typing = dialog && dialog.input && e.target && e.target.id === 'dlgIn';
+      const typing = (dialog && dialog.input && e.target && e.target.id === 'dlgIn') || (!dialog && e.target && e.target.tagName === 'INPUT');
+      if (typing && e.code === 'Enter' && !dialog && e.target.id === 'onCode') { e.preventDefault(); e.stopPropagation(); act('onJoin'); return; }
       if (typing && e.code !== 'Enter' && e.code !== 'Escape') { e.stopPropagation(); return; }
       e.stopPropagation(); if (e.repeat && !/^Arrow|^Key[WASD]$/.test(e.code)) return;
       if (app.state === 'loading') { e.preventDefault(); return; }
@@ -400,6 +443,7 @@
       padPrev = now;
     }
     addEventListener('keydown', onKey, true);
+    root.addEventListener('input', e => { const t = e.target; if (!t) return; if (t.id === 'onName') onName = t.value.slice(0, 16); else if (t.id === 'onCode') { const v = LR.net.cleanCode(t.value); if (v !== t.value) t.value = v; onCode = v; } });
     root.addEventListener('click', onClick); root.addEventListener('mousedown', onClick); root.addEventListener('mouseover', onOver); root.addEventListener('contextmenu', e => { if (rebind && e.preventDefault) e.preventDefault(); });
     addEventListener('resize', layout);
 
@@ -464,6 +508,7 @@
 
     render();
     return {
+      setOnlineCode(c) { onCode = LR.net.cleanCode(c); },
       render, tick, act, go, back, startBoot, skipBoot, startVictory, endVictory, active, say,
       setLoading(p, label, info) { load.p = p; load.label = label || ''; if (info) Object.assign(load, info); if (app.state === 'loading') render(true); },
       get device() { return device; }, get results() { return results; }, get boot() { return boot; }, get victory() { return victory; }, get focus() { return focusKey; }, get dialog() { return dialog; },

@@ -25,7 +25,7 @@
     return true;
   };
   /* where "Back" leads from each state (consistent, never a dead end) */
-  const BACK = { main_menu: 'title', mode_select: 'main_menu', match_config: 'mode_select', character_select: 'match_config', arena_select: 'character_select', lobby: 'arena_select', training: 'main_menu', roster: 'main_menu', credits: 'main_menu', radio: 'main_menu', paused: 'match' };
+  const BACK = { online: 'main_menu', main_menu: 'title', mode_select: 'main_menu', match_config: 'mode_select', character_select: 'match_config', arena_select: 'character_select', lobby: 'arena_select', training: 'main_menu', roster: 'main_menu', credits: 'main_menu', radio: 'main_menu', paused: 'match' };
   app.backTarget = a => a.state === 'settings' ? (a.overlayFrom || 'main_menu') : a.state === 'training' && a.prev === 'paused' ? 'paused' : BACK[a.state] || null;
   app.back = a => { const t = app.backTarget(a); return t ? app.go(a, t) : false; };
   app.on = (a, fn) => { a.listeners.push(fn); };

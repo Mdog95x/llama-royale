@@ -17,6 +17,7 @@
   const gfx = LR.render.create({ mount: wrap, arena, view });
   const audio = LR.audio.create();
   let paused = false, lastForced = 0, match = null, brains = [], localId = 0, scoreShown = false;
+  let online = null, onlineBusy = false, onlineErr = null;                 // online play: { role: 'host'|'client', h (net/netplay.js handle), sess (net/lockstep.js session), code }
   let scene = AUTO ? 'battle' : 'none', lastSetup = null, loadJob = null, sceneT = 0, shot = 0, shotT = 0, showYaw = .5, showFor = null, showWant = null, showWait = 0, showVoice = 0, showTaunt = false, intro = null, vicT = 0, menu = null;
   const app = LR.app.create({ mc: LR.profile.matchConfig, training: LR.profile.training });
 
@@ -67,11 +68,13 @@
   }
   /* the real match. `su` = a setup object (LR.matchConfig.toSetup / LR.training.toSetup), or null for the legacy default */
   function start(su) {
-    const seed = newSeed();
+    const seed = su && su.online && su.seed ? su.seed : newSeed();
     match = su ? LR.sim.createMatch(Object.assign({}, su, { seed })) : LR.sim.createMatch(Object.assign({}, setup, { seed, match: LR.settings.match, roster: LR.matchSetup.rosterFor(LR.settings.character) }));
     if (su) match.meta = { mode: su.mode, modeLabel: su.mode === 'training' ? 'TRAINING' : (C.modes[su.mode] ? C.modes[su.mode].name.toUpperCase() : 'BATTLE') };
     localId = Math.max(0, match.fighters.findIndex(f => f.controller === 'human'));
+    if (su && su.online) { localId = su.you | 0; match.meta = { mode: 'online', modeLabel: 'ONLINE' }; }
     makeBrains(seed);
+    if (su && su.online && (!online || online.role !== 'host')) brains = [];            // online clients never run CPUs: the host sends their inputs
     acc = 0; scene = 'battle';
   }
   function startView() { gfx.reset(match, localId); if (LR.audio.farm) { LR.audio.farm.stop(); if (match.arena.audio) LR.audio.farm.start(match); } }
@@ -146,10 +149,11 @@
     if (to === 'studio_intro' || to === 'game_intro' || to === 'startup') { /* scenes are built by onBoot */ }
     else if (SHOW_STATES[to]) { showWant = (menu && menu.preview()) || LR.profile.lastCharacter; showWait = 0; if (scene !== 'show' || showFor !== showWant) makeShow(showWant); }
     else if (scene !== 'bg' || !match) makeBg();
+    if (to === 'main_menu' && !joinUsed && menu) { joinUsed = true; menu.setOnlineCode(joinParam); setTimeout(() => { if (app.state === 'main_menu') menu.go('online'); }, 0); }
     sceneT = 0; syncChrome();
   }
-  function launch(kind) {
-    const su = kind === 'rematch' && lastSetup ? lastSetup : kind === 'training' ? LR.training.toSetup(app.training) : MC.toSetup(app.mc, Math.random);
+  function launch(kind, given) {
+    const su = given ? given : kind === 'rematch' && lastSetup ? lastSetup : kind === 'training' ? LR.training.toSetup(app.training) : MC.toSetup(app.mc, Math.random);
     lastSetup = su; const A = LR.arenas.resolve(su.arena, su.roster.length, su.match.arenaSize);
     loadJob = { su, step: 0, wait: 2 };
     menu.setLoading(0, 'Preparing the arena', { arena: A, arenaFull: A, tip: C.tips[Math.floor(Math.random() * C.tips.length)], roster: su.roster.map((r, i) => ({ character: r.character, tag: r.controller === 'human' ? 'P' + (i + 1) : 'CPU ' + (i + 1), team: r.team || 0 })) });
@@ -159,14 +163,80 @@
     const J = loadJob; if (J.wait-- > 0) return;                       // let the loading screen paint first
     if (J.step === 0) { stopMatchAudio(); start(J.su); scene = 'loading'; menu.setLoading(.35, 'Building Kahler Farms'); }
     else if (J.step === 1) { startView(); menu.setLoading(.8, 'Spawning fighters'); }
-    else if (J.step === 2) { ui.reset(match, localId); view.yaw = match.fighters[localId].ang + Math.PI; menu.setLoading(1, 'Ready'); }
+    else if (J.step === 2) { ui.reset(match, localId); view.yaw = match.fighters[localId].ang + Math.PI; menu.setLoading(1, 'Ready'); if (J.su.online && online) { if (online.role === 'host') online.sess.loaded(match); else online.sess.loaded(); } }
+    else if (J.su.online && online && !(online.role === 'host' ? online.sess.readyToGo() : online.sess.started)) { if (J.step === 3) { menu.setLoading(1, 'Waiting for the other players'); J.step = 4; } return; }   // everyone starts together
     else {
+      if (J.su.online) { ui.reset(match, localId); if (ui.skipCinematic) ui.skipCinematic(); }                                                      // online: no flyover, straight to 3-2-1
       loadJob = null; scene = 'battle'; paused = false; vicT = 0; audio.playHud(['ui_load_done'], S);
       if (!LR.app.go(app, ui.cinematic && ui.cinematic() ? 'arena_intro' : 'match')) LR.app.go(app, 'match');
       input.setEnabled(true); syncChrome(); menu.render(); return;      // the mouse is captured on the player's first click (browsers only allow it from a gesture)
     }
     J.step++; J.wait = 1;
   }
+  /* ------------------------------------------------------------------ ONLINE (net/netplay.js transport + net/lockstep.js sessions) */
+  const netNotice = (text, color) => { try { if (match && scene === 'battle') ui.handleEvents([{ type: 'net_notice', text, color }], match, localId); } catch (e) { /* HUD optional */ } try { if (menu && app.state !== 'match') menu.say(text); } catch (e) { /* menu optional */ } };
+  function forceState(to) { const from = app.state; if (from === to) return; if (!LR.app.go(app, to)) { app.state = to; } if (menu) { onState(to, from); menu.render(); } }
+  function endOnline(msg) {
+    const was = online; online = null; onlineBusy = false; heartbeat(false);
+    if (was) { try { was.h.close(); } catch (e) { /* already gone */ } }
+    if (!menu) return;
+    if (msg) onlineErr = msg;
+    if (scene === 'battle' || app.state === 'online_lobby' || app.state === 'results' || app.state === 'stats' || app.state === 'victory' || app.state === 'loading') {
+      if (scene === 'ceremony') { ceremony.dispose(); scene = 'none'; }
+      loadJob = null; if (app.state === 'match' || app.state === 'arena_intro') app.state = 'paused';
+      if (app.state === 'victory' || app.state === 'loading') app.state = 'results';
+      menu.go('main_menu'); if (msg) setTimeout(() => menu.go('online'), 0);
+    }
+  }
+  /* host or client: the host pressed START -> everyone builds the same match */
+  function launchOnline(setup, you) {
+    const su = Object.assign({}, setup, { you, mode: 'online' });
+    if (scene === 'ceremony') { ceremony.dispose(); scene = 'none'; match = null; }
+    loadJob = null;
+    if (app.state === 'match' || app.state === 'arena_intro' || app.state === 'victory') app.state = 'results';
+    if (app.state !== 'online_lobby') { const from = app.state; app.state = 'online_lobby'; onState('online_lobby', from); }
+    const from = app.state; LR.app.go(app, 'loading'); onState('loading', from); launch('online', su); menu.render();
+  }
+  function onNet(kind, d) {
+    switch (kind) {
+      case 'lobby': case 'joined': if (menu && (app.state === 'online_lobby' || app.state === 'results')) menu.render(true); break;
+      case 'dropped': if (d && d.name && !(online && online.sess.inMatch)) netNotice(d.name + ' left the lobby'); if (menu && app.state === 'online_lobby') menu.render(true); break;
+      case 'start': launchOnline(d.setup, d.you); break;
+      case 'left':
+        if (online && online.role === 'host' && match && d && match.fighters[d.fid]) { const f = match.fighters[d.fid]; brains[d.fid] = LR.ai.createBrain(LR.characters.get(f.character).ai, (match.seed || 1) + d.fid * 977, 'normal'); }
+        netNotice((d && d.name ? d.name : 'A player') + ' left — a CPU takes over', '#FACC15'); break;
+      case 'desync': console.warn('[net] desync', d); break;                                  // recovered automatically (host snapshot), see 'resynced'
+      case 'resynced': netNotice('Re-synced with the host', '#60A5FA'); break;
+      case 'reject': case 'closed': endOnline(typeof d === 'string' ? d : 'Disconnected'); break;
+      case 'neterror': netNotice(String(d)); break;
+    }
+  }
+  const onlineCtl = {
+    status: () => ({ busy: onlineBusy, error: onlineErr }),
+    active: () => !!online, role: () => online && online.role, code: () => online ? online.code : '',
+    lobby: () => online && online.sess.lobby, meId: () => online ? (online.role === 'host' ? 'host' : online.sess.me) : null,
+    inMatch: () => onlineMatch(),
+    inviteLink: () => (location.origin + location.pathname).replace(/index\.html$/, '') + '?join=' + (online ? online.code : ''),
+    host(name) {
+      if (onlineBusy || online) return; onlineBusy = 'host'; onlineErr = null;
+      LR.netplay.host({ name, onChange: onNet }).then(h => { online = { role: 'host', h, sess: h.session, code: h.code }; onlineBusy = false; heartbeat(true); menu.go('online_lobby'); })
+        .catch(e => { onlineBusy = false; onlineErr = e.message || String(e); menu.render(true); });
+    },
+    join(code, name) {
+      if (onlineBusy || online) return; onlineBusy = 'join'; onlineErr = null;
+      LR.netplay.join({ code, name, onChange: onNet }).then(h => { online = { role: 'client', h, sess: h.session, code: h.code }; onlineBusy = false; heartbeat(true); menu.go('online_lobby'); })
+        .catch(e => { onlineBusy = false; onlineErr = e.message || String(e); menu.render(true); });
+    },
+    pick(ch) { if (online) online.sess.pick(ch); },
+    toggleReady() { if (!online || online.role === 'host') return; const L = online.sess.lobby, me = L && L.players.find(p => p.id === online.sess.me); online.sess.ready(!(me && me.ready)); },
+    rule(k, dir) { if (online && online.role === 'host') online.sess.setRule(k, dir); },
+    start() { if (!online || online.role !== 'host') return 'Only the host can start'; return online.sess.start(Math.random); },
+    leave() { onlineErr = null; const was = online; online = null; onlineBusy = false; heartbeat(false); if (was) { try { was.h.close(); } catch (e) { /* gone */ } } }
+  };
+  LR.online = onlineCtl;
+  const joinParam = (() => { try { return LR.net.cleanCode(new URLSearchParams(location.search).get('join') || ''); } catch (e) { return ''; } })();
+  let joinUsed = !joinParam;
+
   if (!AUTO) {
     menu = LR.ui.createMenu({ root: document.getElementById('app'), wrap, app, callbacks: {
       sound: id => audio.playHud([id], S), onState, launch, applySettings,
@@ -174,7 +244,7 @@
       confirmChar(id) { showWant = id; if (showFor !== id) showWait = 0; showTaunt = true; showVoice = 2600; },
       rotate(d) { showYaw += d; },
       fullscreen() { try { if (document.fullscreenElement) document.exitFullscreen(); else if (wrap.requestFullscreen) wrap.requestFullscreen(); } catch (e) { /* unsupported */ } },
-      inMatch: () => scene === 'battle' && !!match, matchMode: () => lastSetup ? lastSetup.mode : null,
+      inMatch: () => scene === 'battle' && !!match, matchMode: () => lastSetup ? lastSetup.mode : null, online: onlineCtl,
       onBoot(id) {
         if (id === 'parent' && menu && menu.boot && menu.boot.steps.some(x => x.id === 'opening')) { opening.prepare(); scene = 'opening'; }   // built behind the black logo screens
         else if (id === 'opening') { if (LR.audio.menu) LR.audio.menu.stop(.3); opening.prepare(); scene = 'opening'; opening.start(); LR.profile.seenOpening = true; LR.saveSettings(); }
@@ -208,8 +278,36 @@
   const STEP = 1000 / LR.STEP_HZ;
   let last = performance.now(), acc = 0, alpha = 1;
 
+  /* ---- ONLINE: the host steps the match and sends each frame's inputs; clients step exactly those frames (net/lockstep.js) ---- */
+  const onlineMatch = () => !!(online && lastSetup && lastSetup.online && match && scene === 'battle');
+  function localPacked() { const f = match.fighters[localId]; return (app.state === 'match') && f && LR.sim.alive(f) ? LR.net.pack(input.getIntent(match, f)) : LR.net.NEUTRAL; }
+  function netStep(dt) {
+    input.pollLook(dt / 1000); ui.tickIntro(dt);
+    const N = online.sess;
+    if (online.role === 'host') {
+      if (ui.introBlocking() || match.over) acc = 0; else acc += dt;
+      let steps = 0;
+      while (acc >= STEP - 1e-6 && steps < 5) {
+        const ins = N.frame(match, localPacked(), fid => { const b = brains[fid], f = match.fighters[fid]; return b && LR.sim.alive(f) ? LR.net.pack(b.think(match, f)) : null; });
+        LR.sim.step(match, LR.net.intentsFrom(match, ins)); input.consumeTaps(); N.afterStep(match); acc -= STEP; steps++;
+      }
+      if (steps === 5) acc = 0;
+    } else {
+      acc += dt; let sent = 0;
+      while (acc >= STEP - 1e-6 && sent < 5) { N.sendInput(localPacked()); input.consumeTaps(); acc -= STEP; sent++; }
+      if (sent === 5) acc = 0;
+      const n = Math.min(8, Math.max(0, N.available() - 1));           // keep one frame in hand: smooths network jitter
+      let got = 0;
+      for (let k = 0; k < n; k++) { const b = N.pull(match); if (!b) break; LR.sim.step(match, LR.net.intentsFrom(match, b)); N.afterStep(match); got++; }
+      /* the host's game is the clock: if its tab is minimised / asleep, frames stop. Say so instead of looking frozen. */
+      if (got) { if (online.stallT > 2500) netNotice('Host is back', '#4ADE80'); online.stallT = 0; }
+      else if (!match.over && N.started && app.state === 'match') { const was = online.stallT || 0; online.stallT = was + dt; if (was < 2500 && online.stallT >= 2500) netNotice('Waiting for the host… (their game window may be minimised)', '#FACC15'); }
+    }
+    alpha = 1;
+  }
   function battleFrame(dt) {
-    if (!paused) {
+    if (onlineMatch()) netStep(dt);
+    else if (!paused) {
       input.pollLook(dt / 1000);
       ui.tickIntro(dt);                                                  // flyover + 3-2-1-FIGHT! (HUD state machine)
       const simDt = ui.introBlocking() ? 0 : dt;                         // the sim waits for FIGHT! (bots included)
@@ -231,10 +329,12 @@
     const cine = ui.cinematic && ui.cinematic(); let cam = cine && match.arena.intro ? LR.arenaTools.cinematicAt(match.arena, cine.t) : null;
     if (!AUTO) {
       if (app.state === 'arena_intro' && !cine) { LR.app.go(app, 'match'); syncChrome(); }
-      if (match.over && (app.state === 'match' || app.state === 'arena_intro')) {                    // GAME! -> winner shot -> results
+      if (match.over && (app.state === 'match' || app.state === 'arena_intro' || (onlineMatch() && (app.state === 'paused' || app.state === 'settings')))) {                    // GAME! -> winner shot -> results
+        if (app.state === 'paused' || app.state === 'settings') { app.state = 'match'; menu.render(); }
         if (app.state === 'arena_intro') LR.app.go(app, 'match');
+        if (onlineMatch() && online.role === 'host') online.sess.endMatch();
         LR.app.go(app, 'victory'); paused = false; input.setEnabled(false); input.releaseLock(); stopMatchAudio();
-        const res = LR.results.build(match); vicT = 0;
+        const res = LR.results.build(match, lastSetup && lastSetup.names); vicT = 0;
         if (lastSetup && lastSetup.mode !== 'training' && LR.profile.career) { LR.career.record(LR.profile.career, match.final); LR.saveSettings(); }
         menu.startVictory(res, { quick: !!S.quickResults }); syncChrome();
       }
@@ -252,6 +352,7 @@
         dbg.textContent = 'frame ' + match.frame + '\nyou  ' + f.state + '  ' + f.x.toFixed(1) + ', ' + f.y.toFixed(1) + ', ' + f.z.toFixed(1) + '  dmg ' + f.dmg.toFixed(0) + '%  meter ' + f.meter.toFixed(0) + '\nfoe  ' + o.state + '  dmg ' + o.dmg.toFixed(0) + '%  stun ' + (o.stun | 0) + '\nentities ' + match.entities.length;
       }
     }
+    if (hiddenTick) return;                                             // background tab (online): keep the match running, skip drawing
     gfx.draw(match, events, alpha, dt / 1000, cam);
     ui.update(match, localId);
   }
@@ -287,10 +388,21 @@
     if (scene === 'show' && showVoice > 0) audio.handleEvents(events.filter(e => e.type !== 'spawn'), match);       // a short taunt sound / voice line on confirmation only
     gfx.draw(match, events, 1, dt / 1000, menuCam(dt / 1000, animate));
   }
+  /* Browsers stop animation frames in background tabs. Online that would freeze the match for EVERYONE (the host is the clock; a client
+     would stop sending inputs), so while an online session is open a tiny worker keeps the game ticking when the tab is hidden. */
+  let hiddenTick = false, hb = null;
+  function heartbeat(on) {
+    if (on && !hb) { try { const w = new Worker(URL.createObjectURL(new Blob(['setInterval(function(){postMessage(0)},16)'], { type: 'text/javascript' }))); w.onmessage = () => { if (document.hidden && online) { hiddenTick = true; try { frame(performance.now()); } finally { hiddenTick = false; } } }; hb = w; } catch (e) { hb = null; } }
+    else if (!on && hb) { try { hb.terminate(); } catch (e) { /* gone */ } hb = null; }
+  }
   function loop(now) {
+    requestAnimationFrame(loop);                         // scheduled first: an error in one frame can never stop the game loop
+    frame(now);
+  }
+  function frame(now) {
     let dt = Math.min(100, now - last); last = now;
     if (Math.abs(dt - STEP) < 2.5) dt = STEP;          // snap ~60 Hz frames so they advance exactly one step
-    requestAnimationFrame(loop);                         // scheduled first: an error in one frame can never stop the game loop
+    if (online && online.role === 'host') { try { online.sess.tick(dt); } catch (e) { console.error('[net]', e); } }
     if (AUTO) { battleFrame(dt); return; }
     try { menu.tick(dt); } catch (e) { console.error('menu', e); }
     try { if (scene === 'battle' && match && !loadJob) battleFrame(dt); else sceneFrame(dt); }

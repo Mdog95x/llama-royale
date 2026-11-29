@@ -33,8 +33,10 @@ if (fs.existsSync(path.join(SD, 'analysis.json'))) {
   }
 }
 
+/* build fingerprint of every PURE (simulation) file: online players must run the identical simulation, so the lobby refuses mismatched builds */
+const buildId = require('crypto').createHash('sha1').update(manifest.filter(e => e.layer === 'pure').map(e => fs.readFileSync(path.join(SRC, e.file), 'utf8')).join('\n')).digest('hex').slice(0, 12);
 const parts = manifest.map(e => {
-  if (e.file === '@assets') return '/* ==== generated: embedded assets ==== */\nvar LR=globalThis.LR;LR.assets={faces:' + JSON.stringify(faces) + ',music:' + JSON.stringify(music) + ',soundtrack:' + JSON.stringify(soundtrack) + '};';
+  if (e.file === '@assets') return '/* ==== generated: embedded assets ==== */\nvar LR=globalThis.LR;LR.assets={faces:' + JSON.stringify(faces) + ',music:' + JSON.stringify(music) + ',soundtrack:' + JSON.stringify(soundtrack) + '};LR.buildId=' + JSON.stringify(buildId) + ';';
   return fs.readFileSync(path.join(SRC, e.file), 'utf8');
 });
 

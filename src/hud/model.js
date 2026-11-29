@@ -63,6 +63,7 @@
     const L = h.localId, F = C.feed;
     for (const e of events) {
       switch (e.type) {
+        case 'net_notice': notice(h, e.text, 'info', e.color, e.frames || 180); break;          // online messages (a player left, out of sync...) injected by main.js, never by the simulation
         case 'hit': {
           const v = h.by[e.target], a = e.attacker != null ? h.by[e.attacker] : null; if (!v) break;
           if (e.attacker != null && e.attacker !== e.target && e.damage > 0) { (h.hits[e.target] = h.hits[e.target] || []).push({ id: e.attacker, f: m.frame }); if (h.hits[e.target].length > 12) h.hits[e.target].shift(); }

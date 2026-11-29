@@ -33,7 +33,7 @@
       case 'victory': case 'results': case 'stats': return 'victory';
       case 'character_select': case 'arena_select': return 'select';
       case 'settings': case 'training': return inMatch ? 'battle' : 'menu';
-      case 'main_menu': case 'mode_select': case 'match_config': case 'lobby': case 'roster': case 'credits': case 'radio': return 'menu';
+      case 'main_menu': case 'mode_select': case 'match_config': case 'lobby': case 'roster': case 'credits': case 'radio': case 'online': case 'online_lobby': return 'menu';
       default: return 'none';                                                                 // the click-to-start gate (nothing can play before it) and loading
     }
   }

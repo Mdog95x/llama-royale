@@ -12,6 +12,19 @@ Thanks for helping test **The Llama Games: Llama Royale** (Schneeburg Gaming).
   and open the printed address. Serve it rather than double-clicking the file, or the soundtrack may not load.
   An internet connection is needed (three.js loads from a CDN).
 
+## Play online (up to 8)
+1. One person is the **host**: main menu -> **ONLINE** -> type a name -> **HOST A LOBBY**.
+2. Press **COPY INVITE LINK** and send it to friends (or read them the 5-letter room code).
+3. Friends open the link (or **ONLINE -> JOIN A LOBBY** and type the code), pick a llama and press **READY**.
+4. The host sets the rules, optionally fills empty slots with CPUs, and presses **START MATCH**.
+
+Good to know:
+- Everyone must be on the **same version**: if someone gets "Different game version", they reload with **Ctrl+F5**.
+- The host's computer keeps time for the match, so the host should have the best connection and keep the game open.
+- If someone leaves mid-match, a CPU takes over their llama. If the host leaves, the lobby closes.
+- If a friend's game ever drifts out of step, it re-syncs to the host automatically (you'll see "Re-synced with the host").
+- Some very strict school or work networks block peer-to-peer connections. If one friend can never connect, try another network.
+
 ## Controls
 See the in-game Settings -> Controls screen (keyboard + mouse, gamepad supported).
 

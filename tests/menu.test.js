@@ -85,9 +85,9 @@ t('Back is defined for every menu screen; settings returns to where it was opene
   while (a.state !== 'main_menu') ok(LR.app.back(a));
   LR.app.go(a, 'settings'); eq(LR.app.backTarget(a), 'main_menu'); a.state = 'paused'; LR.app.go(a, 'settings'); eq(LR.app.backTarget(a), 'paused');
 });
-t('widget catalogue names every Unreal widget of the spec; main menu has exactly the seven functional entries', () => {
+t('widget catalogue names every Unreal widget of the spec; main menu has exactly the eight functional entries (ONLINE added)', () => {
   for (const w of ['WBP_StartupScreen', 'WBP_StudioIntroduction', 'WBP_TitleScreen', 'WBP_MainMenu', 'WBP_GameModeSelection', 'WBP_MatchConfiguration', 'WBP_PlayerSlot', 'WBP_CharacterSelection', 'WBP_CharacterTile', 'WBP_CharacterPreview', 'WBP_ArenaSelection', 'WBP_PreMatchLobby', 'WBP_LoadingScreen', 'WBP_Settings', 'WBP_TrainingMenu', 'WBP_CharacterRoster', 'WBP_PauseMenu', 'WBP_VictoryScreen', 'WBP_MatchResults', 'WBP_Credits', 'WBP_ConfirmationDialog']) ok(C.widgets.some(x => x.id === w), w);
-  eq(C.mainMenu.map(m => m.label).join('|'), 'PLAY|TRAINING|CHARACTER ROSTER|LLAMA RADIO|SETTINGS|CREDITS|EXIT GAME'); ok(C.mainMenu[0].primary);
+  eq(C.mainMenu.map(m => m.label).join('|'), 'PLAY|ONLINE|TRAINING|CHARACTER ROSTER|LLAMA RADIO|SETTINGS|CREDITS|EXIT GAME'); ok(C.mainMenu[0].primary);
   const logos = C.startup.filter(x => x.state === 'studio_intro').reduce((s, x) => s + x.ms, 0); ok(logos >= 3500 && logos <= 5000, 'logos ' + logos + ' ms');
   eq(C.startup.find(x => x.id === 'opening').ms, LR.cinematic.totalMs); ok(C.startup.find(x => x.id === 'reveal').ms < 2000);
 });
