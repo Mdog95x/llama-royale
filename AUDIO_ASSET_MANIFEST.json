@@ -1,0 +1,1172 @@
+{
+  "schema": "llama-royale.audio-manifest/1",
+  "game": "The Llama Games: Llama Royale",
+  "version": "0.33.0",
+  "music": [
+    {
+      "id": "mus_opening_theme",
+      "use": "Opening cinematic (LS_Opening_Master), 44.9 s, E minor 138 bpm, sync points in OPENING_CINEMATIC_TIMELINE.json",
+      "browser": "audio/cinemusic.js (synth)",
+      "ue5": "SW_Mus_OpeningTheme + stems (drums, bass, rhythm, lead, orchestral hits)",
+      "bus": "SC_Cinematic"
+    },
+    {
+      "id": "mus_menu_theme",
+      "use": "All menu screens, loops; continues from the cinematic",
+      "browser": "audio/menuaudio.js (synth)",
+      "ue5": "MS_Mus_MenuTheme (Quartz, intensity layer)",
+      "bus": "SC_Music"
+    },
+    {
+      "id": "mus_kahler_country_rock",
+      "use": "Battle music, Kahler Farms",
+      "browser": "audio/farmaudio.js (synth)",
+      "ue5": "MS_Mus_KahlerFarms",
+      "bus": "SC_Music"
+    },
+    {
+      "id": "mus_victory_fanfare",
+      "use": "Championship fanfare (trophy + confetti), the Llama Games motif",
+      "browser": "audio/victoryaudio.js fanfare()",
+      "ue5": "SW_Mus_VictoryFanfare",
+      "bus": "SC_Music"
+    }
+  ],
+  "cinematicSfx": [
+    {
+      "id": "amb_kahler_wind",
+      "shots": [
+        "farm"
+      ],
+      "browser": "covered by the synthesised score hits (no separate sample)",
+      "ue5": "SW_Cine_kahler_wind",
+      "bus": "SC_Cinematic"
+    },
+    {
+      "id": "sfx_cine_distant_chord",
+      "shots": [
+        "farm"
+      ],
+      "browser": "covered by the synthesised score hits (no separate sample)",
+      "ue5": "SW_Cine_distant_chord",
+      "bus": "SC_Cinematic"
+    },
+    {
+      "id": "sfx_cine_power_chord",
+      "shots": [
+        "neon"
+      ],
+      "browser": "covered by the synthesised score hits (no separate sample)",
+      "ue5": "SW_Cine_power_chord",
+      "bus": "SC_Cinematic"
+    },
+    {
+      "id": "sfx_cine_car_passby",
+      "shots": [
+        "neon",
+        "group"
+      ],
+      "browser": "covered by the synthesised score hits (no separate sample)",
+      "ue5": "SW_Cine_car_passby",
+      "bus": "SC_Cinematic"
+    },
+    {
+      "id": "sfx_cine_sword_ignite",
+      "shots": [
+        "black"
+      ],
+      "browser": "covered by the synthesised score hits (no separate sample)",
+      "ue5": "SW_Cine_sword_ignite",
+      "bus": "SC_Cinematic"
+    },
+    {
+      "id": "sfx_cine_sword_slash",
+      "shots": [
+        "black"
+      ],
+      "browser": "covered by the synthesised score hits (no separate sample)",
+      "ue5": "SW_Cine_sword_slash",
+      "bus": "SC_Cinematic"
+    },
+    {
+      "id": "sfx_cine_siren",
+      "shots": [
+        "blue"
+      ],
+      "browser": "covered by the synthesised score hits (no separate sample)",
+      "ue5": "SW_Cine_siren",
+      "bus": "SC_Cinematic"
+    },
+    {
+      "id": "sfx_cine_can_open",
+      "shots": [
+        "blue",
+        "orange"
+      ],
+      "browser": "covered by the synthesised score hits (no separate sample)",
+      "ue5": "SW_Cine_can_open",
+      "bus": "SC_Cinematic"
+    },
+    {
+      "id": "sfx_cine_bean_splat",
+      "shots": [
+        "blue"
+      ],
+      "browser": "covered by the synthesised score hits (no separate sample)",
+      "ue5": "SW_Cine_bean_splat",
+      "bus": "SC_Cinematic"
+    },
+    {
+      "id": "sfx_cine_portal_open",
+      "shots": [
+        "orange"
+      ],
+      "browser": "covered by the synthesised score hits (no separate sample)",
+      "ue5": "SW_Cine_portal_open",
+      "bus": "SC_Cinematic"
+    },
+    {
+      "id": "sfx_cine_vape_exhale",
+      "shots": [
+        "gold"
+      ],
+      "browser": "covered by the synthesised score hits (no separate sample)",
+      "ue5": "SW_Cine_vape_exhale",
+      "bus": "SC_Cinematic"
+    },
+    {
+      "id": "sfx_cine_sandstorm",
+      "shots": [
+        "gold"
+      ],
+      "browser": "covered by the synthesised score hits (no separate sample)",
+      "ue5": "SW_Cine_sandstorm",
+      "bus": "SC_Cinematic"
+    },
+    {
+      "id": "sfx_cine_yarn_whoosh",
+      "shots": [
+        "red"
+      ],
+      "browser": "covered by the synthesised score hits (no separate sample)",
+      "ue5": "SW_Cine_yarn_whoosh",
+      "bus": "SC_Cinematic"
+    },
+    {
+      "id": "sfx_cine_corn_pop",
+      "shots": [
+        "red"
+      ],
+      "browser": "covered by the synthesised score hits (no separate sample)",
+      "ue5": "SW_Cine_corn_pop",
+      "bus": "SC_Cinematic"
+    },
+    {
+      "id": "sfx_cine_can_crush",
+      "shots": [
+        "green"
+      ],
+      "browser": "covered by the synthesised score hits (no separate sample)",
+      "ue5": "SW_Cine_can_crush",
+      "bus": "SC_Cinematic"
+    },
+    {
+      "id": "sfx_cine_fart_boost",
+      "shots": [
+        "green"
+      ],
+      "browser": "covered by the synthesised score hits (no separate sample)",
+      "ue5": "SW_Cine_fart_boost",
+      "bus": "SC_Cinematic"
+    },
+    {
+      "id": "sfx_cine_table_smash",
+      "shots": [
+        "white"
+      ],
+      "browser": "covered by the synthesised score hits (no separate sample)",
+      "ue5": "SW_Cine_table_smash",
+      "bus": "SC_Cinematic"
+    },
+    {
+      "id": "sfx_cine_fuse",
+      "shots": [
+        "aqua"
+      ],
+      "browser": "covered by the synthesised score hits (no separate sample)",
+      "ue5": "SW_Cine_fuse",
+      "bus": "SC_Cinematic"
+    },
+    {
+      "id": "sfx_cine_explosion",
+      "shots": [
+        "aqua"
+      ],
+      "browser": "covered by the synthesised score hits (no separate sample)",
+      "ue5": "SW_Cine_explosion",
+      "bus": "SC_Cinematic"
+    },
+    {
+      "id": "sfx_cine_tire_screech",
+      "shots": [
+        "aqua"
+      ],
+      "browser": "covered by the synthesised score hits (no separate sample)",
+      "ue5": "SW_Cine_tire_screech",
+      "bus": "SC_Cinematic"
+    },
+    {
+      "id": "sfx_cine_teleport",
+      "shots": [
+        "ice"
+      ],
+      "browser": "covered by the synthesised score hits (no separate sample)",
+      "ue5": "SW_Cine_teleport",
+      "bus": "SC_Cinematic"
+    },
+    {
+      "id": "sfx_cine_pager",
+      "shots": [
+        "ice"
+      ],
+      "browser": "covered by the synthesised score hits (no separate sample)",
+      "ue5": "SW_Cine_pager",
+      "bus": "SC_Cinematic"
+    },
+    {
+      "id": "sfx_cine_chewing",
+      "shots": [
+        "grey"
+      ],
+      "browser": "covered by the synthesised score hits (no separate sample)",
+      "ue5": "SW_Cine_chewing",
+      "bus": "SC_Cinematic"
+    },
+    {
+      "id": "sfx_cine_rage_roar",
+      "shots": [
+        "grey"
+      ],
+      "browser": "covered by the synthesised score hits (no separate sample)",
+      "ue5": "SW_Cine_rage_roar",
+      "bus": "SC_Cinematic"
+    },
+    {
+      "id": "sfx_cine_ground_slam",
+      "shots": [
+        "grey"
+      ],
+      "browser": "covered by the synthesised score hits (no separate sample)",
+      "ue5": "SW_Cine_ground_slam",
+      "bus": "SC_Cinematic"
+    },
+    {
+      "id": "sfx_cine_keyboard",
+      "shots": [
+        "blank"
+      ],
+      "browser": "covered by the synthesised score hits (no separate sample)",
+      "ue5": "SW_Cine_keyboard",
+      "bus": "SC_Cinematic"
+    },
+    {
+      "id": "sfx_cine_error_beep",
+      "shots": [
+        "blank"
+      ],
+      "browser": "covered by the synthesised score hits (no separate sample)",
+      "ue5": "SW_Cine_error_beep",
+      "bus": "SC_Cinematic"
+    },
+    {
+      "id": "sfx_cine_shelf_rip",
+      "shots": [
+        "blank"
+      ],
+      "browser": "covered by the synthesised score hits (no separate sample)",
+      "ue5": "SW_Cine_shelf_rip",
+      "bus": "SC_Cinematic"
+    },
+    {
+      "id": "sfx_cine_megaphone",
+      "shots": [
+        "fall"
+      ],
+      "browser": "covered by the synthesised score hits (no separate sample)",
+      "ue5": "SW_Cine_megaphone",
+      "bus": "SC_Cinematic"
+    },
+    {
+      "id": "sfx_cine_march",
+      "shots": [
+        "fall"
+      ],
+      "browser": "covered by the synthesised score hits (no separate sample)",
+      "ue5": "SW_Cine_march",
+      "bus": "SC_Cinematic"
+    },
+    {
+      "id": "sfx_cine_stamp",
+      "shots": [
+        "fall"
+      ],
+      "browser": "covered by the synthesised score hits (no separate sample)",
+      "ue5": "SW_Cine_stamp",
+      "bus": "SC_Cinematic"
+    },
+    {
+      "id": "sfx_cine_whoosh_cut",
+      "shots": [
+        "montage"
+      ],
+      "browser": "covered by the synthesised score hits (no separate sample)",
+      "ue5": "SW_Cine_whoosh_cut",
+      "bus": "SC_Cinematic"
+    },
+    {
+      "id": "sfx_cine_explosion_big",
+      "shots": [
+        "group"
+      ],
+      "browser": "covered by the synthesised score hits (no separate sample)",
+      "ue5": "SW_Cine_explosion_big",
+      "bus": "SC_Cinematic"
+    },
+    {
+      "id": "sfx_cine_title_impact",
+      "shots": [
+        "title"
+      ],
+      "browser": "covered by the synthesised score hits (no separate sample)",
+      "ue5": "SW_Cine_title_impact",
+      "bus": "SC_Cinematic"
+    }
+  ],
+  "voice": [
+    {
+      "id": "vo_cine_neon",
+      "character": "Neon Llama",
+      "line": "Fuck Crocs, Fuck Lettuce, P.T. Cruisers attack!",
+      "shot": "LS_Intro_NeonLlama",
+      "browser": "subtitle only",
+      "ue5": "SW_VO_Cine_NeonLlama",
+      "bus": "SC_Voice",
+      "subtitle": true
+    },
+    {
+      "id": "vo_cine_black",
+      "character": "Black Llama",
+      "line": "NKJ Avengers Assemble!",
+      "shot": "LS_Intro_BlackLlama",
+      "browser": "subtitle only",
+      "ue5": "SW_VO_Cine_BlackLlama",
+      "bus": "SC_Voice",
+      "subtitle": true
+    },
+    {
+      "id": "vo_cine_blue",
+      "character": "Blue Llama",
+      "line": "It's bean time!",
+      "shot": "LS_Intro_BlueLlama",
+      "browser": "subtitle only",
+      "ue5": "SW_VO_Cine_BlueLlama",
+      "bus": "SC_Voice",
+      "subtitle": true
+    },
+    {
+      "id": "vo_cine_orange",
+      "character": "Orange Llama",
+      "line": "Hold my beer...",
+      "shot": "LS_Intro_OrangeLlama",
+      "browser": "subtitle only",
+      "ue5": "SW_VO_Cine_OrangeLlama",
+      "bus": "SC_Voice",
+      "subtitle": true
+    },
+    {
+      "id": "vo_cine_gold",
+      "character": "Gold Llama",
+      "line": "How many kids you got, bitch?",
+      "shot": "LS_Intro_GoldLlama",
+      "browser": "subtitle only",
+      "ue5": "SW_VO_Cine_GoldLlama",
+      "bus": "SC_Voice",
+      "subtitle": true
+    },
+    {
+      "id": "vo_cine_red",
+      "character": "Red Llama",
+      "line": "I’m gonna yarn your turnips!",
+      "shot": "LS_Intro_RedLlama",
+      "browser": "subtitle only",
+      "ue5": "SW_VO_Cine_RedLlama",
+      "bus": "SC_Voice",
+      "subtitle": true
+    },
+    {
+      "id": "vo_cine_green",
+      "character": "Green Llama",
+      "line": "GOY BLAST!",
+      "shot": "LS_Intro_GreenLlama",
+      "browser": "subtitle only",
+      "ue5": "SW_VO_Cine_GreenLlama",
+      "bus": "SC_Voice",
+      "subtitle": true
+    },
+    {
+      "id": "vo_cine_white",
+      "character": "White Llama",
+      "line": "I'M GONNA SMASH THIS FUCKING TABLE!",
+      "shot": "LS_Intro_WhiteLlama",
+      "browser": "subtitle only",
+      "ue5": "SW_VO_Cine_WhiteLlama",
+      "bus": "SC_Voice",
+      "subtitle": true
+    },
+    {
+      "id": "vo_cine_aqua",
+      "character": "Aqua Llama",
+      "line": "HIGHWAY TO HELL!",
+      "shot": "LS_Intro_AquaLlama",
+      "browser": "subtitle only",
+      "ue5": "SW_VO_Cine_AquaLlama",
+      "bus": "SC_Voice",
+      "subtitle": true
+    },
+    {
+      "id": "vo_cine_ice",
+      "character": "Ice Llama",
+      "line": "SORRY, BOYS. I CAN'T MAKE IT.",
+      "shot": "LS_Intro_IceLlama",
+      "browser": "subtitle only",
+      "ue5": "SW_VO_Cine_IceLlama",
+      "bus": "SC_Voice",
+      "subtitle": true
+    },
+    {
+      "id": "vo_cine_grey",
+      "character": "Grey Llama",
+      "line": "CAN YOU STOP?",
+      "shot": "LS_Intro_GreyLlama",
+      "browser": "subtitle only",
+      "ue5": "SW_VO_Cine_GreyLlama",
+      "bus": "SC_Voice",
+      "subtitle": true
+    },
+    {
+      "id": "vo_cine_blank",
+      "character": "Blank Llama",
+      "line": "WHO PUT THESE FUCKING SHELVES HERE?",
+      "shot": "LS_Intro_BlankLlama",
+      "browser": "subtitle only",
+      "ue5": "SW_VO_Cine_BlankLlama",
+      "bus": "SC_Voice",
+      "subtitle": true
+    },
+    {
+      "id": "vo_cine_fall",
+      "character": "Fall Llama",
+      "line": "WHO THE FUCK IS NAKED AT MY PARENTS’ CABIN?!",
+      "shot": "LS_Intro_FallLlama",
+      "browser": "subtitle only",
+      "ue5": "SW_VO_Cine_FallLlama",
+      "bus": "SC_Voice",
+      "subtitle": true
+    }
+  ],
+  "interface": [
+    {
+      "id": "ui_move",
+      "browser": "audio/menuaudio.js or audio/hudsounds.js (synth)",
+      "ue5": "MS_UI_move",
+      "bus": "SC_Interface"
+    },
+    {
+      "id": "ui_logo_parent",
+      "browser": "audio/menuaudio.js or audio/hudsounds.js (synth)",
+      "ue5": "MS_UI_logo_parent",
+      "bus": "SC_Interface"
+    },
+    {
+      "id": "ui_logo_studio",
+      "browser": "audio/menuaudio.js or audio/hudsounds.js (synth)",
+      "ue5": "MS_UI_logo_studio",
+      "bus": "SC_Interface"
+    },
+    {
+      "id": "ui_title_impact",
+      "browser": "audio/menuaudio.js or audio/hudsounds.js (synth)",
+      "ue5": "MS_UI_title_impact",
+      "bus": "SC_Interface"
+    },
+    {
+      "id": "ui_select",
+      "browser": "audio/menuaudio.js or audio/hudsounds.js (synth)",
+      "ue5": "MS_UI_select",
+      "bus": "SC_Interface"
+    },
+    {
+      "id": "ui_back",
+      "browser": "audio/menuaudio.js or audio/hudsounds.js (synth)",
+      "ue5": "MS_UI_back",
+      "bus": "SC_Interface"
+    },
+    {
+      "id": "ui_error",
+      "browser": "audio/menuaudio.js or audio/hudsounds.js (synth)",
+      "ue5": "MS_UI_error",
+      "bus": "SC_Interface"
+    },
+    {
+      "id": "ui_ready",
+      "browser": "audio/menuaudio.js or audio/hudsounds.js (synth)",
+      "ue5": "MS_UI_ready",
+      "bus": "SC_Interface"
+    },
+    {
+      "id": "ui_launch",
+      "browser": "audio/menuaudio.js or audio/hudsounds.js (synth)",
+      "ue5": "MS_UI_launch",
+      "bus": "SC_Interface"
+    },
+    {
+      "id": "ui_char",
+      "browser": "audio/menuaudio.js or audio/hudsounds.js (synth)",
+      "ue5": "MS_UI_char",
+      "bus": "SC_Interface"
+    },
+    {
+      "id": "load_done",
+      "browser": "audio/menuaudio.js or audio/hudsounds.js (synth)",
+      "ue5": "MS_UI_load_done",
+      "bus": "SC_Interface"
+    },
+    {
+      "id": "victory",
+      "browser": "audio/menuaudio.js or audio/hudsounds.js (synth)",
+      "ue5": "MS_UI_victory",
+      "bus": "SC_Interface"
+    },
+    {
+      "id": "logo_parent",
+      "browser": "audio/menuaudio.js or audio/hudsounds.js (synth)",
+      "ue5": "MS_UI_logo_parent",
+      "bus": "SC_Interface"
+    },
+    {
+      "id": "logo_studio",
+      "browser": "audio/menuaudio.js or audio/hudsounds.js (synth)",
+      "ue5": "MS_UI_logo_studio",
+      "bus": "SC_Interface"
+    },
+    {
+      "id": "intro_calm",
+      "browser": "audio/menuaudio.js or audio/hudsounds.js (synth)",
+      "ue5": "MS_UI_intro_calm",
+      "bus": "SC_Interface"
+    },
+    {
+      "id": "intro_chaos",
+      "browser": "audio/menuaudio.js or audio/hudsounds.js (synth)",
+      "ue5": "MS_UI_intro_chaos",
+      "bus": "SC_Interface"
+    },
+    {
+      "id": "title_impact",
+      "browser": "audio/menuaudio.js or audio/hudsounds.js (synth)",
+      "ue5": "MS_UI_title_impact",
+      "bus": "SC_Interface"
+    }
+  ],
+  "battleHud": [
+    {
+      "id": "ult_ready",
+      "browser": "audio/hudsounds.js (synth)",
+      "ue5": "MS_HUD_ult_ready",
+      "bus": "SC_Notification"
+    },
+    {
+      "id": "ult_announce",
+      "browser": "audio/hudsounds.js (synth)",
+      "ue5": "MS_HUD_ult_announce",
+      "bus": "SC_Notification"
+    },
+    {
+      "id": "timer_warn",
+      "browser": "audio/hudsounds.js (synth)",
+      "ue5": "MS_HUD_timer_warn",
+      "bus": "SC_Notification"
+    },
+    {
+      "id": "timer_tick",
+      "browser": "audio/hudsounds.js (synth)",
+      "ue5": "MS_HUD_timer_tick",
+      "bus": "SC_Notification"
+    },
+    {
+      "id": "countdown",
+      "browser": "audio/hudsounds.js (synth)",
+      "ue5": "MS_HUD_countdown",
+      "bus": "SC_Notification"
+    },
+    {
+      "id": "fight",
+      "browser": "audio/hudsounds.js (synth)",
+      "ue5": "MS_HUD_fight",
+      "bus": "SC_Notification"
+    },
+    {
+      "id": "sudden_death",
+      "browser": "audio/hudsounds.js (synth)",
+      "ue5": "MS_HUD_sudden_death",
+      "bus": "SC_Notification"
+    },
+    {
+      "id": "ko",
+      "browser": "audio/hudsounds.js (synth)",
+      "ue5": "MS_HUD_ko",
+      "bus": "SC_Notification"
+    },
+    {
+      "id": "final_life",
+      "browser": "audio/hudsounds.js (synth)",
+      "ue5": "MS_HUD_final_life",
+      "bus": "SC_Notification"
+    },
+    {
+      "id": "ui_move",
+      "browser": "audio/hudsounds.js (synth)",
+      "ue5": "MS_HUD_ui_move",
+      "bus": "SC_Interface"
+    },
+    {
+      "id": "ui_select",
+      "browser": "audio/hudsounds.js (synth)",
+      "ue5": "MS_HUD_ui_select",
+      "bus": "SC_Interface"
+    }
+  ],
+  "victory": [
+    {
+      "id": "mus_vic_stinger_neon",
+      "character": "Neon Llama",
+      "feel": "shred",
+      "browser": "audio/victoryaudio.js stinger()",
+      "ue5": "SW_Mus_VicStinger_NeonLlama",
+      "bus": "SC_Music"
+    },
+    {
+      "id": "mus_vic_stinger_black",
+      "character": "Black Llama",
+      "feel": "doom",
+      "browser": "audio/victoryaudio.js stinger()",
+      "ue5": "SW_Mus_VicStinger_BlackLlama",
+      "bus": "SC_Music"
+    },
+    {
+      "id": "mus_vic_stinger_blue",
+      "character": "Blue Llama",
+      "feel": "siren",
+      "browser": "audio/victoryaudio.js stinger()",
+      "ue5": "SW_Mus_VicStinger_BlueLlama",
+      "bus": "SC_Music"
+    },
+    {
+      "id": "mus_vic_stinger_orange",
+      "character": "Orange Llama",
+      "feel": "party",
+      "browser": "audio/victoryaudio.js stinger()",
+      "ue5": "SW_Mus_VicStinger_OrangeLlama",
+      "bus": "SC_Music"
+    },
+    {
+      "id": "mus_vic_stinger_gold",
+      "character": "Gold Llama",
+      "feel": "swagger",
+      "browser": "audio/victoryaudio.js stinger()",
+      "ue5": "SW_Mus_VicStinger_GoldLlama",
+      "bus": "SC_Music"
+    },
+    {
+      "id": "mus_vic_stinger_red",
+      "character": "Red Llama",
+      "feel": "stadium",
+      "browser": "audio/victoryaudio.js stinger()",
+      "ue5": "SW_Mus_VicStinger_RedLlama",
+      "bus": "SC_Music"
+    },
+    {
+      "id": "mus_vic_stinger_green",
+      "character": "Green Llama",
+      "feel": "metal",
+      "browser": "audio/victoryaudio.js stinger()",
+      "ue5": "SW_Mus_VicStinger_GreenLlama",
+      "bus": "SC_Music"
+    },
+    {
+      "id": "mus_vic_stinger_white",
+      "character": "White Llama",
+      "feel": "smash",
+      "browser": "audio/victoryaudio.js stinger()",
+      "ue5": "SW_Mus_VicStinger_WhiteLlama",
+      "bus": "SC_Music"
+    },
+    {
+      "id": "mus_vic_stinger_aqua",
+      "character": "Aqua Llama",
+      "feel": "stunt",
+      "browser": "audio/victoryaudio.js stinger()",
+      "ue5": "SW_Mus_VicStinger_AquaLlama",
+      "bus": "SC_Music"
+    },
+    {
+      "id": "mus_vic_stinger_ice",
+      "character": "Ice Llama",
+      "feel": "sparkle",
+      "browser": "audio/victoryaudio.js stinger()",
+      "ue5": "SW_Mus_VicStinger_IceLlama",
+      "bus": "SC_Music"
+    },
+    {
+      "id": "mus_vic_stinger_grey",
+      "character": "Grey Llama",
+      "feel": "metal",
+      "browser": "audio/victoryaudio.js stinger()",
+      "ue5": "SW_Mus_VicStinger_GreyLlama",
+      "bus": "SC_Music"
+    },
+    {
+      "id": "mus_vic_stinger_blank",
+      "character": "Blank Llama",
+      "feel": "office",
+      "browser": "audio/victoryaudio.js stinger()",
+      "ue5": "SW_Mus_VicStinger_BlankLlama",
+      "bus": "SC_Music"
+    },
+    {
+      "id": "mus_vic_stinger_fall",
+      "character": "Fall Llama",
+      "feel": "march",
+      "browser": "audio/victoryaudio.js stinger()",
+      "ue5": "SW_Mus_VicStinger_FallLlama",
+      "bus": "SC_Music"
+    },
+    {
+      "id": "vic_game",
+      "browser": "audio/victoryaudio.js play()",
+      "ue5": "SW_vic_game",
+      "bus": "SC_SFX"
+    },
+    {
+      "id": "vic_time",
+      "browser": "audio/victoryaudio.js play()",
+      "ue5": "SW_vic_time",
+      "bus": "SC_SFX"
+    },
+    {
+      "id": "vic_cheer",
+      "browser": "audio/victoryaudio.js play()",
+      "ue5": "SW_vic_cheer",
+      "bus": "SC_SFX"
+    },
+    {
+      "id": "vic_reveal",
+      "browser": "audio/victoryaudio.js play()",
+      "ue5": "SW_vic_reveal",
+      "bus": "SC_SFX"
+    },
+    {
+      "id": "vic_trophy",
+      "browser": "audio/victoryaudio.js play()",
+      "ue5": "SW_vic_trophy",
+      "bus": "SC_SFX"
+    },
+    {
+      "id": "vic_firework",
+      "browser": "audio/victoryaudio.js play()",
+      "ue5": "SW_vic_firework",
+      "bus": "SC_SFX"
+    },
+    {
+      "id": "vic_last",
+      "browser": "audio/victoryaudio.js play()",
+      "ue5": "SW_vic_last",
+      "bus": "SC_SFX"
+    },
+    {
+      "id": "vic_teleport",
+      "browser": "audio/victoryaudio.js play()",
+      "ue5": "SW_vic_teleport",
+      "bus": "SC_SFX"
+    },
+    {
+      "id": "vic_smash",
+      "browser": "audio/victoryaudio.js play()",
+      "ue5": "SW_vic_smash",
+      "bus": "SC_SFX"
+    }
+  ],
+  "victorySfx": [
+    {
+      "id": "sfx_vic_guitar_solo",
+      "uses": [
+        "neon_llama.first"
+      ],
+      "browser": "not separately synthesised (covered by the generic victory cues)",
+      "ue5": "SW_Vic_guitar_solo",
+      "bus": "SC_SFX"
+    },
+    {
+      "id": "sfx_vic_car_circle",
+      "uses": [
+        "neon_llama.first"
+      ],
+      "browser": "not separately synthesised (covered by the generic victory cues)",
+      "ue5": "SW_Vic_car_circle",
+      "bus": "SC_SFX"
+    },
+    {
+      "id": "sfx_vic_sad_chord",
+      "uses": [
+        "neon_llama.second"
+      ],
+      "browser": "not separately synthesised (covered by the generic victory cues)",
+      "ue5": "SW_Vic_sad_chord",
+      "bus": "SC_SFX"
+    },
+    {
+      "id": "sfx_vic_guitar_clatter",
+      "uses": [
+        "neon_llama.last"
+      ],
+      "browser": "not separately synthesised (covered by the generic victory cues)",
+      "ue5": "SW_Vic_guitar_clatter",
+      "bus": "SC_SFX"
+    },
+    {
+      "id": "sfx_vic_sword_ignite",
+      "uses": [
+        "black_llama.first"
+      ],
+      "browser": "not separately synthesised (covered by the generic victory cues)",
+      "ue5": "SW_Vic_sword_ignite",
+      "bus": "SC_SFX"
+    },
+    {
+      "id": "sfx_vic_snore",
+      "uses": [
+        "black_llama.last"
+      ],
+      "browser": "not separately synthesised (covered by the generic victory cues)",
+      "ue5": "SW_Vic_snore",
+      "bus": "SC_SFX"
+    },
+    {
+      "id": "sfx_vic_siren",
+      "uses": [
+        "blue_llama.first"
+      ],
+      "browser": "not separately synthesised (covered by the generic victory cues)",
+      "ue5": "SW_Vic_siren",
+      "bus": "SC_SFX"
+    },
+    {
+      "id": "sfx_cine_can_open",
+      "uses": [
+        "blue_llama.first",
+        "orange_llama.first"
+      ],
+      "browser": "not separately synthesised (covered by the generic victory cues)",
+      "ue5": "SW_Vic_can_open",
+      "bus": "SC_SFX"
+    },
+    {
+      "id": "sfx_vic_hat_slap",
+      "uses": [
+        "blue_llama.last"
+      ],
+      "browser": "not separately synthesised (covered by the generic victory cues)",
+      "ue5": "SW_Vic_hat_slap",
+      "bus": "SC_SFX"
+    },
+    {
+      "id": "sfx_cine_portal_open",
+      "uses": [
+        "orange_llama.first"
+      ],
+      "browser": "not separately synthesised (covered by the generic victory cues)",
+      "ue5": "SW_Vic_portal_open",
+      "bus": "SC_SFX"
+    },
+    {
+      "id": "sfx_vic_chair_creak",
+      "uses": [
+        "orange_llama.last"
+      ],
+      "browser": "not separately synthesised (covered by the generic victory cues)",
+      "ue5": "SW_Vic_chair_creak",
+      "bus": "SC_SFX"
+    },
+    {
+      "id": "sfx_cine_sandstorm",
+      "uses": [
+        "gold_llama.first"
+      ],
+      "browser": "not separately synthesised (covered by the generic victory cues)",
+      "ue5": "SW_Vic_sandstorm",
+      "bus": "SC_SFX"
+    },
+    {
+      "id": "sfx_cine_vape_exhale",
+      "uses": [
+        "gold_llama.first"
+      ],
+      "browser": "not separately synthesised (covered by the generic victory cues)",
+      "ue5": "SW_Vic_vape_exhale",
+      "bus": "SC_SFX"
+    },
+    {
+      "id": "sfx_vic_air_horn",
+      "uses": [
+        "red_llama.first"
+      ],
+      "browser": "not separately synthesised (covered by the generic victory cues)",
+      "ue5": "SW_Vic_air_horn",
+      "bus": "SC_SFX"
+    },
+    {
+      "id": "sfx_cine_yarn_whoosh",
+      "uses": [
+        "red_llama.first"
+      ],
+      "browser": "not separately synthesised (covered by the generic victory cues)",
+      "ue5": "SW_Vic_yarn_whoosh",
+      "bus": "SC_SFX"
+    },
+    {
+      "id": "sfx_vic_cartoon_hurl",
+      "uses": [
+        "red_llama.last",
+        "aqua_llama.last"
+      ],
+      "browser": "not separately synthesised (covered by the generic victory cues)",
+      "ue5": "SW_Vic_cartoon_hurl",
+      "bus": "SC_SFX"
+    },
+    {
+      "id": "sfx_cine_fart_boost",
+      "uses": [
+        "green_llama.first"
+      ],
+      "browser": "not separately synthesised (covered by the generic victory cues)",
+      "ue5": "SW_Vic_fart_boost",
+      "bus": "SC_SFX"
+    },
+    {
+      "id": "mus_vic_metal_breakdown",
+      "uses": [
+        "green_llama.first"
+      ],
+      "browser": "not separately synthesised (covered by the generic victory cues)",
+      "ue5": "SW_mus_vic_metal_breakdown",
+      "bus": "SC_SFX"
+    },
+    {
+      "id": "sfx_vic_sad_fart",
+      "uses": [
+        "green_llama.last"
+      ],
+      "browser": "not separately synthesised (covered by the generic victory cues)",
+      "ue5": "SW_Vic_sad_fart",
+      "bus": "SC_SFX"
+    },
+    {
+      "id": "sfx_cine_table_smash",
+      "uses": [
+        "white_llama.first",
+        "white_llama.last"
+      ],
+      "browser": "not separately synthesised (covered by the generic victory cues)",
+      "ue5": "SW_Vic_table_smash",
+      "bus": "SC_SFX"
+    },
+    {
+      "id": "sfx_vic_small_smash",
+      "uses": [
+        "white_llama.second"
+      ],
+      "browser": "not separately synthesised (covered by the generic victory cues)",
+      "ue5": "SW_Vic_small_smash",
+      "bus": "SC_SFX"
+    },
+    {
+      "id": "sfx_cine_tire_screech",
+      "uses": [
+        "aqua_llama.first"
+      ],
+      "browser": "not separately synthesised (covered by the generic victory cues)",
+      "ue5": "SW_Vic_tire_screech",
+      "bus": "SC_SFX"
+    },
+    {
+      "id": "sfx_cine_explosion",
+      "uses": [
+        "aqua_llama.first"
+      ],
+      "browser": "not separately synthesised (covered by the generic victory cues)",
+      "ue5": "SW_Vic_explosion",
+      "bus": "SC_SFX"
+    },
+    {
+      "id": "sfx_cine_teleport",
+      "uses": [
+        "ice_llama.first",
+        "ice_llama.second"
+      ],
+      "browser": "not separately synthesised (covered by the generic victory cues)",
+      "ue5": "SW_Vic_teleport",
+      "bus": "SC_SFX"
+    },
+    {
+      "id": "sfx_cine_pager",
+      "uses": [
+        "ice_llama.first",
+        "ice_llama.second"
+      ],
+      "browser": "not separately synthesised (covered by the generic victory cues)",
+      "ue5": "SW_Vic_pager",
+      "bus": "SC_SFX"
+    },
+    {
+      "id": "sfx_cine_chewing",
+      "uses": [
+        "grey_llama.first"
+      ],
+      "browser": "not separately synthesised (covered by the generic victory cues)",
+      "ue5": "SW_Vic_chewing",
+      "bus": "SC_SFX"
+    },
+    {
+      "id": "sfx_cine_rage_roar",
+      "uses": [
+        "grey_llama.first"
+      ],
+      "browser": "not separately synthesised (covered by the generic victory cues)",
+      "ue5": "SW_Vic_rage_roar",
+      "bus": "SC_SFX"
+    },
+    {
+      "id": "sfx_cine_keyboard",
+      "uses": [
+        "blank_llama.first"
+      ],
+      "browser": "not separately synthesised (covered by the generic victory cues)",
+      "ue5": "SW_Vic_keyboard",
+      "bus": "SC_SFX"
+    },
+    {
+      "id": "sfx_vic_success_ding",
+      "uses": [
+        "blank_llama.first"
+      ],
+      "browser": "not separately synthesised (covered by the generic victory cues)",
+      "ue5": "SW_Vic_success_ding",
+      "bus": "SC_SFX"
+    },
+    {
+      "id": "sfx_cine_error_beep",
+      "uses": [
+        "blank_llama.last"
+      ],
+      "browser": "not separately synthesised (covered by the generic victory cues)",
+      "ue5": "SW_Vic_error_beep",
+      "bus": "SC_SFX"
+    },
+    {
+      "id": "sfx_cine_shelf_rip",
+      "uses": [
+        "blank_llama.last"
+      ],
+      "browser": "not separately synthesised (covered by the generic victory cues)",
+      "ue5": "SW_Vic_shelf_rip",
+      "bus": "SC_SFX"
+    },
+    {
+      "id": "sfx_cine_megaphone",
+      "uses": [
+        "fall_llama.first",
+        "fall_llama.last"
+      ],
+      "browser": "not separately synthesised (covered by the generic victory cues)",
+      "ue5": "SW_Vic_megaphone",
+      "bus": "SC_SFX"
+    },
+    {
+      "id": "sfx_cine_march",
+      "uses": [
+        "fall_llama.first"
+      ],
+      "browser": "not separately synthesised (covered by the generic victory cues)",
+      "ue5": "SW_Vic_march",
+      "bus": "SC_SFX"
+    }
+  ],
+  "victoryVoice": [
+    {
+      "id": "vo_vic_red_first",
+      "character": "Red Llama",
+      "line": "I’m gonna yarn your turnips!",
+      "bus": "SC_Voice",
+      "subtitle": false
+    },
+    {
+      "id": "vo_vic_grey_first",
+      "character": "Grey Llama",
+      "line": "Cool.",
+      "bus": "SC_Voice",
+      "subtitle": false
+    },
+    {
+      "id": "vo_vic_grey_second",
+      "character": "Grey Llama",
+      "line": "Nice.",
+      "bus": "SC_Voice",
+      "subtitle": false
+    },
+    {
+      "id": "vo_vic_grey_last",
+      "character": "Grey Llama",
+      "line": "I’m tired.",
+      "bus": "SC_Voice",
+      "subtitle": false
+    },
+    {
+      "id": "vo_vic_fall_first",
+      "character": "Fall Llama",
+      "line": "I told you I was right!",
+      "bus": "SC_Voice",
+      "subtitle": false
+    }
+  ],
+  "buses": [
+    "SC_Master",
+    "SC_Music",
+    "SC_SFX",
+    "SC_Voice",
+    "SC_UltimateMusic",
+    "SC_Ambient",
+    "SC_Interface",
+    "SC_Notification",
+    "SC_Cinematic"
+  ],
+  "settingsMap": {
+    "volume": "SC_Master",
+    "musicVolume": "SC_Music",
+    "sfxVolume": "SC_SFX",
+    "ultMusicVolume": "SC_UltimateMusic",
+    "ambientVolume": "SC_Ambient",
+    "uiVolume": "SC_Interface",
+    "notifyVolume": "SC_Notification",
+    "cinematicVolume": "SC_Cinematic"
+  }
+}

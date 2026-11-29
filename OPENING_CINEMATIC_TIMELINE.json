@@ -1,0 +1,1292 @@
+{
+  "schema": "llama-royale.opening-cinematic/1",
+  "title": "The Llama Games: Llama Royale",
+  "studio": "Schneeburg Gaming",
+  "master": "LS_Opening_Master",
+  "studioSequence": "LS_StudioIntroduction",
+  "totalMs": 44900,
+  "totalSeconds": 44.9,
+  "bpm": 138,
+  "studioIntroduction": [
+    {
+      "id": "parent",
+      "ms": 2000,
+      "audio": "ui_logo_parent"
+    },
+    {
+      "id": "studio",
+      "ms": 2100,
+      "audio": "ui_logo_studio"
+    }
+  ],
+  "nameReveal": {
+    "position": "lower-left third",
+    "inMs": 180,
+    "holdToEndOfShot": true,
+    "freezeMs": 320,
+    "size": "cap height ~11% of screen",
+    "style": "uppercase condensed 800, accent colour fill, white thin outline, dark drop shadow, short accent slash + particles"
+  },
+  "transitions": {
+    "shockwave": "Expanding neon-green ring wipe",
+    "slash": "Diagonal flaming slash wipe",
+    "beans": "Brown bean splats cover the screen",
+    "portal": "Orange swirl iris",
+    "sand": "Gold sand sweep",
+    "yarn": "A ball of yarn flies at the lens",
+    "cloud": "Green gas cloud fills the screen",
+    "debris": "A plank flies at the lens",
+    "smoke": "White tire smoke",
+    "teleport": "Ice-blue sparkle iris",
+    "quake": "White flash + screen crack",
+    "error": "Spreadsheet #ERROR cell expands",
+    "stamp": "RULE VIOLATION stamp",
+    "flash": "White flash",
+    "fade": "Fade to black"
+  },
+  "shots": [
+    {
+      "id": "farm",
+      "kind": "farm",
+      "seq": "LS_KahlerFarmsOpening",
+      "ms": 4200,
+      "transition": "flash",
+      "captions": [
+        {
+          "at": 150,
+          "until": 1700,
+          "text": "SCHNEEBURG GAMING PRESENTS",
+          "style": "presents"
+        },
+        {
+          "at": 2000,
+          "until": 3900,
+          "text": "CADILLAC, MICHIGAN",
+          "sub": "KAHLER FARMS",
+          "style": "location"
+        }
+      ],
+      "camera": {
+        "from": [
+          -6,
+          34,
+          56
+        ],
+        "to": [
+          -9,
+          6,
+          8
+        ],
+        "look0": [
+          -10,
+          2,
+          -10
+        ],
+        "look1": [
+          -12,
+          1.6,
+          -5
+        ],
+        "fov": [
+          48,
+          52
+        ]
+      },
+      "storyboard": "Black, then SCHNEEBURG GAMING PRESENTS over a sweeping aerial of Cadillac countryside: corn, woods, the red barn, silo, equipment, hay, golden light. CADILLAC, MICHIGAN / KAHLER FARMS. The camera dives toward the farmyard; a distant guitar chord breaks the calm.",
+      "prototype": "Aerial-to-ground camera move over the browser Kahler Farms with location titles; a quiet clean-guitar riff that a power chord interrupts at 3.6 s.",
+      "sfx": [
+        "amb_kahler_wind",
+        "sfx_cine_distant_chord"
+      ],
+      "musicCue": "intro_riff",
+      "start": 0,
+      "end": 4200,
+      "name": null,
+      "accent": null,
+      "nameRevealAtMs": null,
+      "freezeAtMs": null,
+      "dialogue": null,
+      "prototypeAnimation": null,
+      "audio": {
+        "music": "intro_riff",
+        "sfx": [
+          "amb_kahler_wind",
+          "sfx_cine_distant_chord"
+        ]
+      }
+    },
+    {
+      "id": "neon",
+      "kind": "intro",
+      "ms": 2250,
+      "nameAt": 0.3,
+      "freezeAt": 0.45,
+      "freezeMs": 320,
+      "character": "neon_llama",
+      "seq": "LS_Intro_NeonLlama",
+      "spot": [
+        -12,
+        -5,
+        0
+      ],
+      "cutEnd": 0.58,
+      "transition": "shockwave",
+      "set": "Kahler Farms farmyard, PT Cruiser",
+      "storyboard": "Neon Llama on the hood of a neon-green PT Cruiser strikes an electric-guitar power chord; a green shockwave throws hay bales into the air; PT Cruisers race past the camera. Freeze on the strike.",
+      "prototype": "Neon on the farmyard in front of the barn, his real ultimate animation (guitar + PT Cruiser call), freeze on the strike, green shockwave wipe.",
+      "anims": [
+        "AS_Neon_PowerChord_Hood"
+      ],
+      "props": [
+        "SM_PTCruiser_NeonGreen",
+        "SM_HayBale"
+      ],
+      "vfx": [
+        "NS_GuitarShockwave",
+        "NS_ElectricSparks"
+      ],
+      "sfx": [
+        "sfx_cine_power_chord",
+        "sfx_cine_car_passby"
+      ],
+      "musicCue": "first_chord",
+      "start": 4200,
+      "end": 6450,
+      "name": "Neon Llama",
+      "accent": "#b6ff9a",
+      "nameRevealAtMs": 675,
+      "freezeAtMs": 1013,
+      "dialogue": {
+        "text": "Fuck Crocs, Fuck Lettuce, P.T. Cruisers attack!",
+        "voiceAsset": "vo_cine_neon",
+        "subtitle": true
+      },
+      "prototypeAnimation": {
+        "ability": "pt_cruiser_swarm",
+        "cutsceneFrames": 180,
+        "camera": {
+          "startDist": 6.4,
+          "endDist": 2.4,
+          "lateral": 1.1,
+          "height": 1.7,
+          "zoomFrames": 70,
+          "fovFrom": 60,
+          "fovTo": 34
+        }
+      },
+      "audio": {
+        "music": "first_chord",
+        "sfx": [
+          "sfx_cine_power_chord",
+          "sfx_cine_car_passby"
+        ]
+      }
+    },
+    {
+      "id": "black",
+      "kind": "intro",
+      "ms": 2250,
+      "nameAt": 0.3,
+      "freezeAt": 0.45,
+      "freezeMs": 320,
+      "character": "black_llama",
+      "seq": "LS_Intro_BlackLlama",
+      "spot": [
+        -3,
+        -9,
+        0.4
+      ],
+      "transition": "slash",
+      "set": "Nuclear laboratory (industrial, warning lights)",
+      "storyboard": "Black Llama wakes from a nap beside a ladder in a dark nuclear lab, sees a deer outside the window, looks irritated, draws his flaming sword and slashes straight at the camera.",
+      "prototype": "Black in front of the silo with his real ultimate animation, orange/green warning-light tint, a flaming slash wipe.",
+      "anims": [
+        "AS_Black_WakeUp",
+        "AS_Black_DrawSword",
+        "AS_Black_CameraSlash"
+      ],
+      "props": [
+        "SM_Ladder",
+        "SM_LabWindow",
+        "SK_Deer"
+      ],
+      "vfx": [
+        "NS_SwordFlames",
+        "NS_WarningLights"
+      ],
+      "sfx": [
+        "sfx_cine_sword_ignite",
+        "sfx_cine_sword_slash"
+      ],
+      "musicCue": "build_1",
+      "start": 6450,
+      "end": 8700,
+      "name": "Black Llama",
+      "accent": "#7dff4f",
+      "nameRevealAtMs": 675,
+      "freezeAtMs": 1013,
+      "dialogue": {
+        "text": "NKJ Avengers Assemble!",
+        "voiceAsset": "vo_cine_black",
+        "subtitle": true
+      },
+      "prototypeAnimation": {
+        "ability": "nkj_tornado",
+        "cutsceneFrames": 270,
+        "camera": {
+          "startDist": 6.5,
+          "endDist": 5.2,
+          "lateral": 0.8,
+          "height": 1.8,
+          "zoomFrames": 60,
+          "fovFrom": 62,
+          "fovTo": 50
+        }
+      },
+      "audio": {
+        "music": "build_1",
+        "sfx": [
+          "sfx_cine_sword_ignite",
+          "sfx_cine_sword_slash"
+        ]
+      }
+    },
+    {
+      "id": "blue",
+      "kind": "intro",
+      "ms": 2250,
+      "nameAt": 0.3,
+      "freezeAt": 0.45,
+      "freezeMs": 320,
+      "character": "blue_llama",
+      "seq": "LS_Intro_BlueLlama",
+      "spot": [
+        6,
+        4,
+        -0.6
+      ],
+      "transition": "beans",
+      "set": "Farmyard at dusk, police cruiser",
+      "storyboard": "Police lights flash across the farmyard; Blue Llama steps out of his cruiser, eats a bite of baked beans, pulls his baton and charges as beans explode across the screen. A brief uniform-loss gag (cartoon censor bar / boxer shorts).",
+      "prototype": "Blue on the farmyard with his real ultimate animation, red/blue strobe tint, a bean-splat wipe.",
+      "anims": [
+        "AS_Blue_ExitCar",
+        "AS_Blue_EatBeans",
+        "AS_Blue_BatonCharge",
+        "AS_Blue_UniformRip"
+      ],
+      "props": [
+        "SM_PoliceCruiser",
+        "SM_BeanCan",
+        "SM_Baton"
+      ],
+      "vfx": [
+        "NS_PoliceStrobe",
+        "NS_BeanBurst"
+      ],
+      "sfx": [
+        "sfx_cine_siren",
+        "sfx_cine_can_open",
+        "sfx_cine_bean_splat"
+      ],
+      "musicCue": "build_1",
+      "start": 8700,
+      "end": 10950,
+      "name": "Blue Llama",
+      "accent": "#2f8bff",
+      "nameRevealAtMs": 675,
+      "freezeAtMs": 1013,
+      "dialogue": {
+        "text": "It's bean time!",
+        "voiceAsset": "vo_cine_blue",
+        "subtitle": true
+      },
+      "prototypeAnimation": {
+        "ability": "beans_of_mass_destruction",
+        "cutsceneFrames": 240,
+        "camera": {
+          "startDist": 6.2,
+          "endDist": 5,
+          "lateral": 0.6,
+          "height": 1.6,
+          "zoomFrames": 70,
+          "fovFrom": 60,
+          "fovTo": 48
+        }
+      },
+      "audio": {
+        "music": "build_1",
+        "sfx": [
+          "sfx_cine_siren",
+          "sfx_cine_can_open",
+          "sfx_cine_bean_splat"
+        ]
+      }
+    },
+    {
+      "id": "orange",
+      "kind": "intro",
+      "ms": 2250,
+      "nameAt": 0.3,
+      "freezeAt": 0.45,
+      "freezeMs": 320,
+      "character": "orange_llama",
+      "seq": "LS_Intro_OrangeLlama",
+      "spot": [
+        10,
+        -3,
+        0.8
+      ],
+      "cutEnd": 0.62,
+      "transition": "portal",
+      "set": "Lawn chair in the farmyard",
+      "storyboard": "Orange Llama relaxes in a lawn chair, cracks a beer, drinks, chuckles; a huge orange portal opens behind him and alternate Oranges (cowboy, firefighter, astronaut, construction worker) step out; he stands and punches at the camera.",
+      "prototype": "Orange with his real ultimate animation (can, chug, laugh, portal opening, variants emerging), dimensional-ripple wipe.",
+      "anims": [
+        "AS_Orange_LawnChair",
+        "AS_Orange_CrackBeer",
+        "AS_Orange_Chuckle",
+        "AS_Orange_CameraPunch"
+      ],
+      "props": [
+        "SM_LawnChair",
+        "SM_BeerCan",
+        "SK_OrangeVariants"
+      ],
+      "vfx": [
+        "NS_DannyversePortal",
+        "NS_DimensionalDistortion"
+      ],
+      "sfx": [
+        "sfx_cine_can_open",
+        "sfx_cine_portal_open"
+      ],
+      "musicCue": "build_2",
+      "start": 10950,
+      "end": 13200,
+      "name": "Orange Llama",
+      "accent": "#ffb347",
+      "nameRevealAtMs": 675,
+      "freezeAtMs": 1013,
+      "dialogue": {
+        "text": "Hold my beer...",
+        "voiceAsset": "vo_cine_orange",
+        "subtitle": true
+      },
+      "prototypeAnimation": {
+        "ability": "into_the_dannyverse",
+        "cutsceneFrames": 150,
+        "camera": {
+          "startDist": 6.4,
+          "endDist": 5,
+          "lateral": 0.7,
+          "height": 1.5,
+          "zoomFrames": 70,
+          "fovFrom": 60,
+          "fovTo": 48
+        }
+      },
+      "audio": {
+        "music": "build_2",
+        "sfx": [
+          "sfx_cine_can_open",
+          "sfx_cine_portal_open"
+        ]
+      }
+    },
+    {
+      "id": "gold",
+      "kind": "intro",
+      "ms": 2250,
+      "nameAt": 0.3,
+      "freezeAt": 0.45,
+      "freezeMs": 320,
+      "character": "gold_llama",
+      "seq": "LS_Intro_GoldLlama",
+      "spot": [
+        2,
+        10,
+        3.141592653589793
+      ],
+      "transition": "sand",
+      "set": "An absurdly long queue",
+      "storyboard": "Gold Llama waits in an absurdly long queue, checks the time, exhales vapour; the camera circles as he raises his stylised rifle; wind rises and the world vanishes into a golden sandstorm.",
+      "prototype": "Gold with his real ultimate animation, golden tint and a swirling sand wipe.",
+      "anims": [
+        "AS_Gold_CheckWatch",
+        "AS_Gold_Vape",
+        "AS_Gold_RaiseRifle"
+      ],
+      "props": [
+        "SK_QueueCrowd",
+        "SM_Vape",
+        "SM_GoldRifle"
+      ],
+      "vfx": [
+        "NS_VapourCloud",
+        "NS_Sandstorm"
+      ],
+      "sfx": [
+        "sfx_cine_vape_exhale",
+        "sfx_cine_sandstorm"
+      ],
+      "musicCue": "build_2",
+      "start": 13200,
+      "end": 15450,
+      "name": "Gold Llama",
+      "accent": "#ffd24a",
+      "nameRevealAtMs": 675,
+      "freezeAtMs": 1013,
+      "dialogue": {
+        "text": "How many kids you got, bitch?",
+        "voiceAsset": "vo_cine_gold",
+        "subtitle": true
+      },
+      "prototypeAnimation": {
+        "ability": "the_great_sandstorm",
+        "cutsceneFrames": 196,
+        "camera": {
+          "startDist": 6.8,
+          "endDist": 4.8,
+          "lateral": 0.6,
+          "height": 1.7,
+          "zoomFrames": 130,
+          "fovFrom": 60,
+          "fovTo": 46
+        }
+      },
+      "audio": {
+        "music": "build_2",
+        "sfx": [
+          "sfx_cine_vape_exhale",
+          "sfx_cine_sandstorm"
+        ]
+      }
+    },
+    {
+      "id": "red",
+      "kind": "intro",
+      "ms": 2250,
+      "nameAt": 0.3,
+      "freezeAt": 0.45,
+      "freezeMs": 320,
+      "character": "red_llama",
+      "seq": "LS_Intro_RedLlama",
+      "spot": [
+        12,
+        0,
+        -1.2
+      ],
+      "transition": "yarn",
+      "set": "Living room wall of TVs (sports)",
+      "line": "I’m gonna yarn your turnips!",
+      "storyboard": "Red Llama watches a wall of sports broadcasts, jumps up and throws balls of yarn at the camera shouting the line; montage of flying sports gear, beer and a cartoon corn eruption.",
+      "prototype": "Red with his real ultimate animation (corn), red motion streaks, a flying-yarn wipe.",
+      "anims": [
+        "AS_Red_WatchTV",
+        "AS_Red_YarnThrow"
+      ],
+      "props": [
+        "SM_TVWall",
+        "SM_YarnBall",
+        "SM_SportsGear"
+      ],
+      "vfx": [
+        "NS_RedTrails",
+        "NS_CornEruption"
+      ],
+      "sfx": [
+        "sfx_cine_yarn_whoosh",
+        "sfx_cine_corn_pop"
+      ],
+      "musicCue": "drive",
+      "start": 15450,
+      "end": 17700,
+      "name": "Red Llama",
+      "accent": "#ffd24a",
+      "nameRevealAtMs": 675,
+      "freezeAtMs": 1013,
+      "dialogue": {
+        "text": "I’m gonna yarn your turnips!",
+        "voiceAsset": "vo_cine_red",
+        "subtitle": true
+      },
+      "prototypeAnimation": {
+        "ability": "higher_than_corn",
+        "cutsceneFrames": 252,
+        "camera": {
+          "startDist": 7,
+          "endDist": 4.6,
+          "lateral": 0.5,
+          "height": 1.8,
+          "zoomFrames": 200,
+          "fovFrom": 62,
+          "fovTo": 44
+        }
+      },
+      "audio": {
+        "music": "drive",
+        "sfx": [
+          "sfx_cine_yarn_whoosh",
+          "sfx_cine_corn_pop"
+        ]
+      }
+    },
+    {
+      "id": "green",
+      "kind": "intro",
+      "ms": 2550,
+      "nameAt": 0.3,
+      "freezeAt": 0.45,
+      "freezeMs": 320,
+      "character": "green_llama",
+      "seq": "LS_Intro_GreenLlama",
+      "spot": [
+        -8,
+        8,
+        0.6
+      ],
+      "transition": "cloud",
+      "set": "Farmyard",
+      "storyboard": "Green Llama finishes a beer, finds the can empty, his hands shake; crash zoom to his face; he launches forward on fart propulsion leaving a green trail across the farm. Heavy-metal breakdown.",
+      "prototype": "Green with his real ultimate animation (the Goy Blast), crash zoom, green-cloud wipe. Score drops into the first breakdown.",
+      "anims": [
+        "AS_Green_Drink",
+        "AS_Green_Shake",
+        "AS_Green_Propulsion"
+      ],
+      "props": [
+        "SM_BeerCan"
+      ],
+      "vfx": [
+        "NS_GreenTrail",
+        "NS_GasCloud"
+      ],
+      "sfx": [
+        "sfx_cine_can_crush",
+        "sfx_cine_fart_boost"
+      ],
+      "musicCue": "breakdown_green",
+      "start": 17700,
+      "end": 20250,
+      "name": "Green Llama",
+      "accent": "#f2e03a",
+      "nameRevealAtMs": 765,
+      "freezeAtMs": 1148,
+      "dialogue": {
+        "text": "GOY BLAST!",
+        "voiceAsset": "vo_cine_green",
+        "subtitle": true
+      },
+      "prototypeAnimation": {
+        "ability": "goy_blast",
+        "cutsceneFrames": 240,
+        "camera": {
+          "startDist": 6.2,
+          "endDist": 4.4,
+          "lateral": 0.6,
+          "height": 1.7,
+          "zoomFrames": 200,
+          "fovFrom": 60,
+          "fovTo": 46
+        }
+      },
+      "audio": {
+        "music": "breakdown_green",
+        "sfx": [
+          "sfx_cine_can_crush",
+          "sfx_cine_fart_boost"
+        ]
+      }
+    },
+    {
+      "id": "white",
+      "kind": "intro",
+      "ms": 2250,
+      "nameAt": 0.3,
+      "freezeAt": 0.45,
+      "freezeMs": 320,
+      "character": "white_llama",
+      "seq": "LS_Intro_WhiteLlama",
+      "spot": [
+        8,
+        -10,
+        0.2
+      ],
+      "transition": "debris",
+      "set": "Wooden table with empty triple IPA cans",
+      "storyboard": "White Llama sits among empty triple IPA cans, drinks, notices something, stands and smashes the table; wood flies at the camera in slow motion; a close-up of his dirty fingers as he readies to fight.",
+      "prototype": "White with his real ultimate animation (the table smash), slow-motion freeze, flying-plank wipe.",
+      "anims": [
+        "AS_White_Drink",
+        "AS_White_TableSmash",
+        "AS_White_FingerCloseup"
+      ],
+      "props": [
+        "SM_WoodTable",
+        "SM_IPACan"
+      ],
+      "vfx": [
+        "NS_WoodDebris",
+        "NS_ImpactWhite"
+      ],
+      "sfx": [
+        "sfx_cine_table_smash"
+      ],
+      "musicCue": "drive",
+      "start": 20250,
+      "end": 22500,
+      "name": "White Llama",
+      "accent": "#8a5a2a",
+      "nameRevealAtMs": 675,
+      "freezeAtMs": 1013,
+      "dialogue": {
+        "text": "I'M GONNA SMASH THIS FUCKING TABLE!",
+        "voiceAsset": "vo_cine_white",
+        "subtitle": true
+      },
+      "prototypeAnimation": {
+        "ability": "ipa_meltdown",
+        "cutsceneFrames": 200,
+        "camera": {
+          "startDist": 5.6,
+          "endDist": 4.6,
+          "lateral": 0.5,
+          "height": 1.6,
+          "zoomFrames": 190,
+          "fovFrom": 58,
+          "fovTo": 46
+        }
+      },
+      "audio": {
+        "music": "drive",
+        "sfx": [
+          "sfx_cine_table_smash"
+        ]
+      }
+    },
+    {
+      "id": "aqua",
+      "kind": "intro",
+      "ms": 2250,
+      "nameAt": 0.3,
+      "freezeAt": 0.45,
+      "freezeMs": 320,
+      "character": "aqua_llama",
+      "seq": "LS_Intro_AquaLlama",
+      "spot": [
+        -15,
+        9,
+        -2.3
+      ],
+      "transition": "smoke",
+      "set": "Tire shop",
+      "storyboard": "In his tire shop Aqua Llama lights cartoon dynamite and tosses it behind him; the blast launches him into flips that end in the seat of a stunt car, which hits a ramp and flies over the camera.",
+      "prototype": "Aqua by the tractor with his real ultimate animation (Highway to Hell), tire-smoke wipe.",
+      "anims": [
+        "AS_Aqua_LightDynamite",
+        "AS_Aqua_BlastFlips",
+        "AS_Aqua_CarLanding"
+      ],
+      "props": [
+        "SM_TireStack",
+        "SM_Dynamite",
+        "SM_StuntCar",
+        "SM_Ramp"
+      ],
+      "vfx": [
+        "NS_Explosion_Cartoon",
+        "NS_TireSmoke"
+      ],
+      "sfx": [
+        "sfx_cine_fuse",
+        "sfx_cine_explosion",
+        "sfx_cine_tire_screech"
+      ],
+      "musicCue": "drive",
+      "start": 22500,
+      "end": 24750,
+      "name": "Aqua Llama",
+      "accent": "#8afff2",
+      "nameRevealAtMs": 675,
+      "freezeAtMs": 1013,
+      "dialogue": {
+        "text": "HIGHWAY TO HELL!",
+        "voiceAsset": "vo_cine_aqua",
+        "subtitle": true
+      },
+      "prototypeAnimation": {
+        "ability": "highway_to_hell",
+        "cutsceneFrames": 200,
+        "camera": {
+          "startDist": 6.2,
+          "endDist": 5,
+          "lateral": 0.6,
+          "height": 1.7,
+          "zoomFrames": 190,
+          "fovFrom": 58,
+          "fovTo": 46
+        }
+      },
+      "audio": {
+        "music": "drive",
+        "sfx": [
+          "sfx_cine_fuse",
+          "sfx_cine_explosion",
+          "sfx_cine_tire_screech"
+        ]
+      }
+    },
+    {
+      "id": "ice",
+      "kind": "intro",
+      "ms": 2250,
+      "nameAt": 0.3,
+      "freezeAt": 0.45,
+      "freezeMs": 320,
+      "character": "ice_llama",
+      "seq": "LS_Intro_IceLlama",
+      "spot": [
+        14.5,
+        7.5,
+        -2.36
+      ],
+      "transition": "teleport",
+      "set": "Empty exam room, sign THE DOCTOR IS OUT",
+      "storyboard": "An empty exam room with a sign: THE DOCTOR IS OUT. Beat. Ice Llama teleports in in medical clothing, checks his clipboard, draws a giant cartoon syringe; his pager beeps; he vanishes again.",
+      "prototype": "Ice by the shed with his real ultimate animation (The Doctor Is Out), icy tint, teleport-sparkle wipe.",
+      "anims": [
+        "AS_Ice_TeleportIn",
+        "AS_Ice_Clipboard",
+        "AS_Ice_Syringe",
+        "AS_Ice_PagerVanish"
+      ],
+      "props": [
+        "SM_ExamRoom",
+        "SM_DoctorOutSign",
+        "SM_Syringe_Cartoon",
+        "SM_Pager"
+      ],
+      "vfx": [
+        "NS_TeleportIce"
+      ],
+      "sfx": [
+        "sfx_cine_teleport",
+        "sfx_cine_pager"
+      ],
+      "musicCue": "stop_start",
+      "start": 24750,
+      "end": 27000,
+      "name": "Ice Llama",
+      "accent": "#cff3ff",
+      "nameRevealAtMs": 675,
+      "freezeAtMs": 1013,
+      "dialogue": {
+        "text": "SORRY, BOYS. I CAN'T MAKE IT.",
+        "voiceAsset": "vo_cine_ice",
+        "subtitle": true
+      },
+      "prototypeAnimation": {
+        "ability": "doctor_is_out",
+        "cutsceneFrames": 190,
+        "camera": {
+          "startDist": 6,
+          "endDist": 4.6,
+          "lateral": 0.5,
+          "height": 1.6,
+          "zoomFrames": 185,
+          "fovFrom": 56,
+          "fovTo": 44
+        }
+      },
+      "audio": {
+        "music": "stop_start",
+        "sfx": [
+          "sfx_cine_teleport",
+          "sfx_cine_pager"
+        ]
+      }
+    },
+    {
+      "id": "grey",
+      "kind": "intro",
+      "ms": 2900,
+      "nameAt": 0.3,
+      "freezeAt": 0.45,
+      "freezeMs": 320,
+      "character": "grey_llama",
+      "seq": "LS_Intro_GreyLlama",
+      "spot": [
+        0,
+        -2,
+        0
+      ],
+      "transition": "quake",
+      "set": "Fire station break room",
+      "storyboard": "Grey Llama in firefighter gear, socks half off, drinks milk to heavy metal; someone chews loudly; the music cuts; slow push-in, eye twitch; he transforms into the grey rage monster and roars, synced to the heaviest breakdown; ground-shattering impact.",
+      "prototype": "Grey with his real ultimate animation (Misophonia transformation). The score cuts to silence on the chewing, then the biggest breakdown on the roar; shockwave-crack wipe.",
+      "anims": [
+        "AS_Grey_MilkIdle",
+        "AS_Grey_EyeTwitch",
+        "AS_Grey_Transform",
+        "AS_Grey_Roar"
+      ],
+      "props": [
+        "SM_MilkGlass",
+        "SM_Headphones"
+      ],
+      "vfx": [
+        "NS_RageTransform",
+        "NS_GroundCrack"
+      ],
+      "sfx": [
+        "sfx_cine_chewing",
+        "sfx_cine_rage_roar",
+        "sfx_cine_ground_slam"
+      ],
+      "musicCue": "breakdown_grey",
+      "start": 27000,
+      "end": 29900,
+      "name": "Grey Llama",
+      "accent": "#dfe4e8",
+      "nameRevealAtMs": 870,
+      "freezeAtMs": 1305,
+      "dialogue": {
+        "text": "CAN YOU STOP?",
+        "voiceAsset": "vo_cine_grey",
+        "subtitle": true
+      },
+      "prototypeAnimation": {
+        "ability": "misophonia",
+        "cutsceneFrames": 246,
+        "camera": {
+          "startDist": 6.4,
+          "endDist": 4.4,
+          "lateral": 0.3,
+          "height": 1.7,
+          "zoomFrames": 240,
+          "fovFrom": 56,
+          "fovTo": 44
+        }
+      },
+      "audio": {
+        "music": "breakdown_grey",
+        "sfx": [
+          "sfx_cine_chewing",
+          "sfx_cine_rage_roar",
+          "sfx_cine_ground_slam"
+        ]
+      }
+    },
+    {
+      "id": "blank",
+      "kind": "intro",
+      "ms": 2250,
+      "nameAt": 0.3,
+      "freezeAt": 0.45,
+      "freezeMs": 320,
+      "character": "blank_llama",
+      "seq": "LS_Intro_BlankLlama",
+      "spot": [
+        -4,
+        4,
+        1.57
+      ],
+      "transition": "error",
+      "set": "Desk of spreadsheets, RPG gear, green bottles -> a bathroom with a crooked floating shelf",
+      "storyboard": "Blank Llama tunes a spreadsheet among RPG gear and beer bottles; a calculation error pops; smash-cut to a bathroom where a floating shelf is slightly crooked; he rips it off the wall and toiletries fly.",
+      "prototype": "Blank with his real ultimate animation (The Shelving Incident), floating-cell overlay and an expanding #ERROR wipe.",
+      "anims": [
+        "AS_Blank_Typing",
+        "AS_Blank_ErrorReact",
+        "AS_Blank_ShelfRip"
+      ],
+      "props": [
+        "SM_Desk",
+        "SM_Monitor",
+        "SM_FloatingShelf",
+        "SM_BathroomSet"
+      ],
+      "vfx": [
+        "NS_SpreadsheetCells",
+        "NS_WoodDebris"
+      ],
+      "sfx": [
+        "sfx_cine_keyboard",
+        "sfx_cine_error_beep",
+        "sfx_cine_shelf_rip"
+      ],
+      "musicCue": "drive",
+      "start": 29900,
+      "end": 32150,
+      "name": "Blank Llama",
+      "accent": "#e8ecef",
+      "nameRevealAtMs": 675,
+      "freezeAtMs": 1013,
+      "dialogue": {
+        "text": "WHO PUT THESE FUCKING SHELVES HERE?",
+        "voiceAsset": "vo_cine_blank",
+        "subtitle": true
+      },
+      "prototypeAnimation": {
+        "ability": "shelving_incident",
+        "cutsceneFrames": 330,
+        "camera": {
+          "startDist": 6.2,
+          "endDist": 4.2,
+          "lateral": 0.35,
+          "height": 1.6,
+          "zoomFrames": 320,
+          "fovFrom": 54,
+          "fovTo": 44
+        }
+      },
+      "audio": {
+        "music": "drive",
+        "sfx": [
+          "sfx_cine_keyboard",
+          "sfx_cine_error_beep",
+          "sfx_cine_shelf_rip"
+        ]
+      }
+    },
+    {
+      "id": "fall",
+      "kind": "intro",
+      "ms": 2250,
+      "nameAt": 0.3,
+      "freezeAt": 0.45,
+      "freezeMs": 320,
+      "character": "fall_llama",
+      "seq": "LS_Intro_FallLlama",
+      "spot": [
+        4,
+        -6,
+        -0.5
+      ],
+      "transition": "stamp",
+      "set": "Cabin surveillance room",
+      "storyboard": "In a cabin surveillance room full of camera feeds, Fall Llama spots a pixelated rule-breaker, explodes, grabs a megaphone and barks orders as a column of fictional uniformed followers marches behind him with llama / autumn-leaf / camera banners (exaggerated comedy, no real extremist imagery).",
+      "prototype": "Fall with his real ultimate animation, autumn tint, scan-lines, and a giant RULE VIOLATION stamp wipe.",
+      "anims": [
+        "AS_Fall_WatchMonitors",
+        "AS_Fall_Rage",
+        "AS_Fall_Megaphone"
+      ],
+      "props": [
+        "SM_MonitorWall",
+        "SM_Megaphone",
+        "SK_FollowerCrowd",
+        "SM_Banner_LlamaLeafCamera"
+      ],
+      "vfx": [
+        "NS_ScanLines",
+        "NS_StampImpact"
+      ],
+      "sfx": [
+        "sfx_cine_megaphone",
+        "sfx_cine_march",
+        "sfx_cine_stamp"
+      ],
+      "musicCue": "march",
+      "start": 32150,
+      "end": 34400,
+      "name": "Fall Llama",
+      "accent": "#7a1f2e",
+      "nameRevealAtMs": 675,
+      "freezeAtMs": 1013,
+      "dialogue": {
+        "text": "WHO THE FUCK IS NAKED AT MY PARENTS’ CABIN?!",
+        "voiceAsset": "vo_cine_fall",
+        "subtitle": true
+      },
+      "prototypeAnimation": {
+        "ability": "fourth_llama_reich",
+        "cutsceneFrames": 330,
+        "camera": {
+          "startDist": 6,
+          "endDist": 4.4,
+          "lateral": 0.35,
+          "height": 1.6,
+          "zoomFrames": 320,
+          "fovFrom": 54,
+          "fovTo": 44
+        }
+      },
+      "audio": {
+        "music": "march",
+        "sfx": [
+          "sfx_cine_megaphone",
+          "sfx_cine_march",
+          "sfx_cine_stamp"
+        ]
+      }
+    },
+    {
+      "id": "montage",
+      "kind": "montage",
+      "seq": "LS_FinalBattleMontage",
+      "ms": 4400,
+      "transition": "flash",
+      "cut": 330,
+      "storyboard": "All thirteen converge on the central farmyard. Rapid cuts: guitar, flaming sword, beans, Orange variants, sandstorm, yarn, Green rocketing past, White hurling furniture, Aqua car stunt, Ice teleporting between fighters, Grey transforming, Blank hurling a shelf, Fall commanding followers. Near-misses and rivalry beats, brief slow motion.",
+      "prototype": "All thirteen fighters in the farmyard; a 0.33 s cut to each in turn as they fire a real ability (ability, ranged or special), then everyone brawls.",
+      "sfx": [
+        "sfx_cine_whoosh_cut"
+      ],
+      "musicCue": "full_metal",
+      "start": 34400,
+      "end": 38800,
+      "name": null,
+      "accent": null,
+      "nameRevealAtMs": null,
+      "freezeAtMs": null,
+      "dialogue": null,
+      "prototypeAnimation": null,
+      "audio": {
+        "music": "full_metal",
+        "sfx": [
+          "sfx_cine_whoosh_cut"
+        ]
+      }
+    },
+    {
+      "id": "group",
+      "kind": "group",
+      "seq": "LS_FinalGroupShot",
+      "ms": 3400,
+      "boomAt": 1500,
+      "chargeAt": 1900,
+      "freezeAt": 2650,
+      "transition": "flash",
+      "storyboard": "All thirteen posed in one composition in front of the barn and silo, camera pulling back. A PT Cruiser launches through the background, a huge explosion, everyone charges; freeze one frame before the collision on the final musical hit.",
+      "prototype": "Two rows of all thirteen in front of the barn, slow pull-back, an explosion at the barn plus PT Cruisers, everyone charges, freeze on the hit.",
+      "sfx": [
+        "sfx_cine_explosion_big",
+        "sfx_cine_car_passby"
+      ],
+      "musicCue": "final_impact",
+      "start": 38800,
+      "end": 42200,
+      "name": null,
+      "accent": null,
+      "nameRevealAtMs": null,
+      "freezeAtMs": 2650,
+      "dialogue": null,
+      "prototypeAnimation": null,
+      "audio": {
+        "music": "final_impact",
+        "sfx": [
+          "sfx_cine_explosion_big",
+          "sfx_cine_car_passby"
+        ]
+      }
+    },
+    {
+      "id": "title",
+      "kind": "title",
+      "seq": "LS_TitleReveal",
+      "ms": 2700,
+      "transition": "none",
+      "storyboard": "THE LLAMA GAMES / LLAMA ROYALE / LET THE CHAOS BEGIN in white and gold with an impact, dust and debris, metallic light and the final guitar chord; hold; blend into the interactive title screen as the menu theme continues.",
+      "prototype": "The title lockup slams in over the frozen group shot with a flash and dust; the last chord rings into the title screen.",
+      "sfx": [
+        "sfx_cine_title_impact"
+      ],
+      "musicCue": "title_chord",
+      "start": 42200,
+      "end": 44900,
+      "name": null,
+      "accent": null,
+      "nameRevealAtMs": null,
+      "freezeAtMs": null,
+      "dialogue": null,
+      "prototypeAnimation": null,
+      "audio": {
+        "music": "title_chord",
+        "sfx": [
+          "sfx_cine_title_impact"
+        ]
+      }
+    }
+  ],
+  "musicSync": [
+    {
+      "at": 0,
+      "shot": "farm",
+      "cue": "intro_riff"
+    },
+    {
+      "at": 3600,
+      "shot": "farm",
+      "cue": "distant_chord"
+    },
+    {
+      "at": 4200,
+      "shot": "neon",
+      "cue": "first_chord"
+    },
+    {
+      "at": 4875,
+      "shot": "neon",
+      "cue": "name_hit"
+    },
+    {
+      "at": 6450,
+      "shot": "black",
+      "cue": "build_1"
+    },
+    {
+      "at": 7125,
+      "shot": "black",
+      "cue": "name_hit"
+    },
+    {
+      "at": 8700,
+      "shot": "blue",
+      "cue": "build_1"
+    },
+    {
+      "at": 9375,
+      "shot": "blue",
+      "cue": "name_hit"
+    },
+    {
+      "at": 10950,
+      "shot": "orange",
+      "cue": "build_2"
+    },
+    {
+      "at": 11625,
+      "shot": "orange",
+      "cue": "name_hit"
+    },
+    {
+      "at": 13200,
+      "shot": "gold",
+      "cue": "build_2"
+    },
+    {
+      "at": 13875,
+      "shot": "gold",
+      "cue": "name_hit"
+    },
+    {
+      "at": 15450,
+      "shot": "red",
+      "cue": "drive"
+    },
+    {
+      "at": 16125,
+      "shot": "red",
+      "cue": "name_hit"
+    },
+    {
+      "at": 17700,
+      "shot": "green",
+      "cue": "breakdown_green"
+    },
+    {
+      "at": 18465,
+      "shot": "green",
+      "cue": "name_hit"
+    },
+    {
+      "at": 20250,
+      "shot": "white",
+      "cue": "drive"
+    },
+    {
+      "at": 20925,
+      "shot": "white",
+      "cue": "name_hit"
+    },
+    {
+      "at": 22500,
+      "shot": "aqua",
+      "cue": "drive"
+    },
+    {
+      "at": 23175,
+      "shot": "aqua",
+      "cue": "name_hit"
+    },
+    {
+      "at": 24750,
+      "shot": "ice",
+      "cue": "stop_start"
+    },
+    {
+      "at": 25425,
+      "shot": "ice",
+      "cue": "name_hit"
+    },
+    {
+      "at": 27000,
+      "shot": "grey",
+      "cue": "breakdown_grey"
+    },
+    {
+      "at": 27870,
+      "shot": "grey",
+      "cue": "name_hit"
+    },
+    {
+      "at": 29900,
+      "shot": "blank",
+      "cue": "drive"
+    },
+    {
+      "at": 30575,
+      "shot": "blank",
+      "cue": "name_hit"
+    },
+    {
+      "at": 32150,
+      "shot": "fall",
+      "cue": "march"
+    },
+    {
+      "at": 32825,
+      "shot": "fall",
+      "cue": "name_hit"
+    },
+    {
+      "at": 34400,
+      "shot": "montage",
+      "cue": "full_metal"
+    },
+    {
+      "at": 38800,
+      "shot": "group",
+      "cue": "final_impact"
+    },
+    {
+      "at": 41450,
+      "shot": "group",
+      "cue": "final_hit"
+    },
+    {
+      "at": 42200,
+      "shot": "title",
+      "cue": "title_chord"
+    }
+  ],
+  "playback": {
+    "skippable": true,
+    "settings": [
+      "openingMode",
+      "skipStartup",
+      "cinematicVolume",
+      "subtitles",
+      "subtitleSize",
+      "flashIntensity",
+      "reducedMotion"
+    ],
+    "realtime": "LS_Opening_Master (Sequencer)",
+    "prerendered": {
+      "file": "Movies/LlamaRoyale_Opening.mp4",
+      "player": "Media Framework (MediaPlayer + MediaTexture / FileMediaSource)"
+    }
+  }
+}

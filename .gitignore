@@ -1,0 +1,6 @@
+# build output (GitHub Actions rebuilds it for the playtest site)
+dist/
+node_modules/
+.DS_Store
+Thumbs.db
+*.log

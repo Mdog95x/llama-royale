@@ -1,0 +1,135 @@
+{
+ "targetLufs": -17.0,
+ "gainRangeDb": [
+  -12.0,
+  6.0
+ ],
+ "files": {
+  "01_main_theme.mp3": {
+   "duration": 251.88,
+   "bitrate": 185961,
+   "bytes": 5854996,
+   "sha256": "85a54c27115106eed0c8985d0002fbaacd12053737f8818174240cb4132097e4",
+   "lufs": -15.5,
+   "gainDb": -1.5,
+   "climaxStart": 204.5
+  },
+  "02_brawler_in_llama_land.mp3": {
+   "duration": 260.42,
+   "bitrate": 185712,
+   "bytes": 6045484,
+   "sha256": "1f339c65f70f32321000f76587841057d22e9e9c84b0a739430a6d908bf61af6",
+   "lufs": -15.8,
+   "gainDb": -1.2,
+   "climaxStart": 155.0
+  },
+  "03_the_great_journey.mp3": {
+   "duration": 258.91,
+   "bitrate": 181127,
+   "bytes": 5862021,
+   "sha256": "9fbeb4dd6b28b08af3fb0a7895ac53df79507217a15aacad32972fed1931b760",
+   "lufs": -15.8,
+   "gainDb": -1.2,
+   "climaxStart": 202.0
+  },
+  "04_reclaimer.mp3": {
+   "duration": 294.02,
+   "bitrate": 183494,
+   "bytes": 6743960,
+   "sha256": "0cf7a0a5ff6392ba25a395bd07454dd1a77c7c25619a98d0599e0024faedd998",
+   "lufs": -15.0,
+   "gainDb": -2.0,
+   "climaxStart": 240.0
+  },
+  "05_the_covenant.mp3": {
+   "duration": 279.6,
+   "bitrate": 178518,
+   "bytes": 6239214,
+   "sha256": "99011619cf9ea63b7613feda2a633367ac3270055a4de3cddac141828a6dea33",
+   "lufs": -16.2,
+   "gainDb": -0.8,
+   "climaxStart": 153.5
+  },
+  "06_the_heretic.mp3": {
+   "duration": 273.24,
+   "bitrate": 187339,
+   "bytes": 6398564,
+   "sha256": "fc6301bb4b941eac161ba564b0c7c119b91ac6550a2a3f90c7cb9fccb8a17316",
+   "lufs": -15.4,
+   "gainDb": -1.6,
+   "climaxStart": 194.5
+  },
+  "07_the_flood.mp3": {
+   "duration": 263.3,
+   "bitrate": 187440,
+   "bytes": 6169236,
+   "sha256": "1363d87deb57ee6eeb2a0a803005624fa0b74f3447e7ab59027a684ee2a541f8",
+   "lufs": -15.7,
+   "gainDb": -1.3,
+   "climaxStart": 187.5
+  },
+  "08_beneath_the_ring.mp3": {
+   "duration": 271.22,
+   "bitrate": 184097,
+   "bytes": 6241451,
+   "sha256": "407f9abcb10a9e29eea1aa23fd2442dac77354d34b94d1d7b09ab559a83af882",
+   "lufs": -15.4,
+   "gainDb": -1.6,
+   "climaxStart": 208.0
+  },
+  "09_llamas_on_a_boat.mp3": {
+   "duration": 253.22,
+   "bitrate": 182884,
+   "bytes": 5788837,
+   "sha256": "2f13d51f016a4faab48299d3b62d8d8d9d01df12479d2aaa5882778ec5843e3c",
+   "lufs": -16.0,
+   "gainDb": -1.0,
+   "climaxStart": 188.0
+  },
+  "10_jordans_in_the_lambo.mp3": {
+   "duration": 360.0,
+   "bitrate": 176859,
+   "bytes": 7958669,
+   "sha256": "1c7d4af3ac98d1237a225a379a9af46f3e3c7c1cedc6836644c755578fb24e39",
+   "lufs": -15.6,
+   "gainDb": -1.4,
+   "climaxStart": 199.5
+  },
+  "11_aaron_hernandez.mp3": {
+   "duration": 264.84,
+   "bitrate": 186777,
+   "bytes": 6183270,
+   "sha256": "b0482c3e81a5b9ab1a3d00c289e1c47cb30f320e153a84a3fc933acac87032dd",
+   "lufs": -15.5,
+   "gainDb": -1.5,
+   "climaxStart": 200.0
+  },
+  "12_green_eggs_and_ham.mp3": {
+   "duration": 267.62,
+   "bitrate": 190534,
+   "bytes": 6373948,
+   "sha256": "1aeb39486361357d1907f5ceb049bc7d2d38c903d27c214f074fbc336ac25b4b",
+   "lufs": -16.3,
+   "gainDb": -0.7,
+   "climaxStart": 224.0
+  },
+  "13_chop_da_onions.mp3": {
+   "duration": 263.18,
+   "bitrate": 184957,
+   "bytes": 6084739,
+   "sha256": "44cb33b97f9a0f8b572451969ccbd3b82103751f95f4d4304f25c757a451078f",
+   "lufs": -15.8,
+   "gainDb": -1.2,
+   "climaxStart": 209.5
+  },
+  "14_retro_8bit_edition.mp3": {
+   "duration": 231.19,
+   "bitrate": 176815,
+   "bytes": 5109783,
+   "sha256": "53bf78b5f6c10d4ed5a13056e85931aa21705243b8b4b8f4642e5393bce6304e",
+   "lufs": -15.0,
+   "gainDb": -2.0,
+   "climaxStart": 198.0
+  }
+ }
+}

@@ -1,0 +1,301 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "llama-royale.career/1",
+  "title": "Local career statistics (saved in the profile; no online data)",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "llama-royale.career/1"
+    },
+    "version": {
+      "const": 1
+    },
+    "matches": {
+      "type": "integer"
+    },
+    "profiles": {
+      "type": "object",
+      "description": "keyed by local profile id; today only \"local\". Future player profiles add keys.",
+      "properties": {
+        "local": {
+          "type": "object",
+          "properties": {
+            "human": {
+              "type": "object",
+              "properties": {
+                "all": {
+                  "type": "object",
+                  "properties": {
+                    "played": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "wins": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "first": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "second": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "third": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "last": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "placeSum": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "kos": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "falls": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "dealt": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "taken": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "ults": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "streak": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "bestStreak": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                },
+                "byCharacter": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "object",
+                    "properties": {
+                      "played": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "wins": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "first": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "second": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "third": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "last": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "placeSum": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "kos": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "falls": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "dealt": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "taken": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "ults": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "streak": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "bestStreak": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    }
+                  },
+                  "description": "keyed by character id"
+                }
+              }
+            },
+            "ai": {
+              "type": "object",
+              "properties": {
+                "all": {
+                  "type": "object",
+                  "properties": {
+                    "played": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "wins": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "first": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "second": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "third": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "last": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "placeSum": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "kos": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "falls": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "dealt": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "taken": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "ults": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "streak": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "bestStreak": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                },
+                "byCharacter": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "object",
+                    "properties": {
+                      "played": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "wins": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "first": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "second": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "third": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "last": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "placeSum": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "kos": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "falls": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "dealt": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "taken": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "ults": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "streak": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "bestStreak": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    }
+                  },
+                  "description": "keyed by character id"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "derived": {
+    "winPct": "wins / played",
+    "avgPlace": "placeSum / played",
+    "mostPlayed": "character with most played",
+    "mostSuccessful": "best win rate with at least 3 matches",
+    "longestStreak": "bestStreak"
+  },
+  "notRecorded": [
+    "training matches"
+  ],
+  "futureOnline": "Upload the same per-character lines to a leaderboard service keyed by an account id; nothing online exists today."
+}

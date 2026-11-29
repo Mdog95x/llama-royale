@@ -1,0 +1,43 @@
+/* Load order for the bundle. `pure` files must run with NO browser globals (tests enforce this by
+   loading them in an empty VM context). `browser` files may use THREE / document / window. */
+const P = 'pure', B = 'browser';
+module.exports = [
+  ['core/namespace.js', P], ['config/branding.js', P], ['core/time.js', P], ['core/util.js', P], ['core/rng.js', P],
+  ['config/physics.js', P], ['config/balance.js', P], ['config/movesets.js', P], ['core/schema.js', P],
+  ['config/rules.js', P], ['config/pacing.js', P], ['config/arenas.js', P], ['config/kahler_farms.js', P], ['config/hud.js', P], ['config/controls.js', P], ['config/soundtrack.js', P],
+  ['sim/util.js', P], ['sim/arena.js', P], ['sim/states.js', P], ['sim/input.js', P], ['sim/combat.js', P], ['sim/entities.js', P], ['sim/tactics.js', P], ['sim/rivalry.js', P],
+  ['sim/movement.js', P], ['sim/moves.js', P], ['sim/defense.js', P], ['sim/grab.js', P],
+  ['sim/abilities/radial_burst.js', P], ['sim/abilities/projectile.js', P], ['sim/abilities/charge_burst.js', P],
+  ['sim/props.js', P], ['sim/results.js', P], ['sim/farm.js', P], ['sim/meter.js', P], ['sim/fighter.js', P], ['sim/match.js', P],
+  ['ai/profiles.js', P], ['ai/brain.js', P],
+  ['characters/neon_llama/abilities.js', P],
+  ['characters/neon_llama/character.js', P],
+  ['characters/black_llama/abilities.js', P],
+  ['characters/black_llama/character.js', P],
+  ['characters/blue_llama/abilities.js', P],
+  ['characters/blue_llama/character.js', P],
+  ['characters/orange_llama/abilities.js', P],
+  ['characters/orange_llama/character.js', P],
+  ['characters/gold_llama/abilities.js', P],
+  ['characters/gold_llama/character.js', P],
+  ['characters/red_llama/abilities.js', P],
+  ['characters/red_llama/character.js', P],
+  ['characters/green_llama/abilities.js', P],
+  ['characters/green_llama/character.js', P],
+  ['characters/white_llama/abilities.js', P],
+  ['characters/white_llama/character.js', P], ['characters/aqua_llama/abilities.js', P], ['characters/aqua_llama/character.js', P], ['characters/ice_llama/abilities.js', P], ['characters/ice_llama/character.js', P], ['characters/grey_llama/abilities.js', P], ['characters/grey_llama/character.js', P], ['characters/blank_llama/abilities.js', P], ['characters/blank_llama/character.js', P], ['characters/fall_llama/abilities.js', P], ['characters/fall_llama/character.js', P],
+  ['characters/placeholder_llamas/placeholders.js', P],
+  ['arena/tools.js', P], ['config/matchSetup.js', P], ['config/cinematic.js', P], ['config/victory.js', P], ['config/menu.js', P], ['app/career.js', P], ['app/model.js', P], ['hud/model.js', P],
+  ['@assets', B],
+  ['render/registries.js', B], ['render/textures.js', B], ['render/rigs.js', B],
+  ['render/animations.js', B], ['render/visuals.js', B], ['render/effects.js', B],
+
+  ['render/camera.js', B], ['render/renderer.js', B],
+  ['characters/black_llama/visuals.js', B], ['characters/blue_llama/visuals.js', B], ['characters/orange_llama/visuals.js', B],
+  ['characters/gold_llama/kit.js', B], ['characters/gold_llama/visuals.js', B], ['characters/gold_llama/entities.js', B], ['characters/gold_llama/portrait.js', B],
+  ['characters/red_llama/kit.js', B], ['characters/red_llama/visuals.js', B], ['characters/red_llama/entities.js', B], ['characters/red_llama/portrait.js', B],
+  ['characters/green_llama/kit.js', B], ['characters/green_llama/visuals.js', B], ['characters/green_llama/entities.js', B], ['characters/green_llama/portrait.js', B], ['characters/white_llama/kit.js', B], ['characters/white_llama/visuals.js', B], ['characters/white_llama/entities.js', B], ['characters/white_llama/portrait.js', B], ['characters/aqua_llama/kit.js', B], ['characters/aqua_llama/visuals.js', B], ['characters/aqua_llama/entities.js', B], ['characters/aqua_llama/portrait.js', B], ['characters/ice_llama/kit.js', B], ['characters/ice_llama/visuals.js', B], ['characters/ice_llama/entities.js', B], ['characters/ice_llama/portrait.js', B], ['characters/grey_llama/kit.js', B], ['characters/grey_llama/visuals.js', B], ['characters/grey_llama/entities.js', B], ['characters/neon_llama/kit.js', B], ['characters/neon_llama/visuals.js', B], ['characters/neon_llama/entities.js', B], ['characters/neon_llama/portrait.js', B], ['characters/grey_llama/portrait.js', B], ['characters/blank_llama/kit.js', B], ['characters/fall_llama/kit.js', B], ['characters/blank_llama/visuals.js', B], ['characters/fall_llama/visuals.js', B], ['characters/blank_llama/entities.js', B], ['characters/fall_llama/entities.js', B], ['characters/blank_llama/portrait.js', B], ['characters/fall_llama/portrait.js', B],
+  ['render/kahler.js', B], ['render/opening.js', B], ['render/ceremony.js', B], ['ui/settings.js', B], ['ui/battlehud.js', B], ['input/controller.js', B], ['ui/hud.js', B], ['ui/menu.js', B], ['ui/cinematic.js', B], ['audio/audio.js', B], ['audio/hudsounds.js', B], ['audio/menuaudio.js', B], ['audio/cinemusic.js', B], ['audio/victoryaudio.js', B], ['audio/farmaudio.js', B], ['audio/ultmusic.js', B], ['characters/neon_llama/audio.js', B], ['characters/neon_llama/music.js', B], ['characters/black_llama/audio.js', B], ['characters/blue_llama/audio.js', B], ['characters/orange_llama/audio.js', B], ['characters/gold_llama/audio.js', B], ['characters/red_llama/music.js', B], ['characters/red_llama/audio.js', B], ['characters/green_llama/music.js', B], ['characters/green_llama/audio.js', B], ['characters/white_llama/audio.js', B], ['characters/aqua_llama/music.js', B], ['characters/aqua_llama/audio.js', B], ['characters/ice_llama/music.js', B], ['characters/ice_llama/audio.js', B], ['characters/grey_llama/music.js', B], ['characters/grey_llama/audio.js', B], ['characters/blank_llama/music.js', B], ['characters/fall_llama/music.js', B], ['characters/blank_llama/audio.js', B], ['characters/fall_llama/audio.js', B],
+  ['audio/music.js', B], ['ui/nowplaying.js', B],
+  ['main.js', B]
+].map(([file, layer]) => ({ file, layer }));

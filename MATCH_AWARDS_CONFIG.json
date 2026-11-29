@@ -1,0 +1,116 @@
+{
+  "schema": "llama-royale.match-awards/1",
+  "rules": "An award needs a unique leader and the minimum value; nothing is given when the statistic is not tracked. A fighter may win several.",
+  "awards": [
+    {
+      "id": "golden_llama",
+      "title": "Golden Llama",
+      "desc": "Match winner",
+      "from": "placement",
+      "rule": "place === 1 (all winners in a team or a shared first place)"
+    },
+    {
+      "id": "most_destructive",
+      "title": "Most Destructive",
+      "desc": "Highest total damage dealt",
+      "stat": "dealt",
+      "min": 30,
+      "fmt": "pct"
+    },
+    {
+      "id": "executioner",
+      "title": "Executioner",
+      "desc": "Most eliminations",
+      "stat": "kos",
+      "min": 1,
+      "fmt": "n"
+    },
+    {
+      "id": "ultimate_addict",
+      "title": "Ultimate Addict",
+      "desc": "Most ultimate activations",
+      "stat": "ults",
+      "min": 2,
+      "fmt": "n"
+    },
+    {
+      "id": "professional_survivor",
+      "title": "Professional Survivor",
+      "desc": "Longest time on the stage",
+      "stat": "survivalFrames",
+      "min": 600,
+      "fmt": "time"
+    },
+    {
+      "id": "knockback_king",
+      "title": "Knockback King",
+      "desc": "Strongest single launch dealt",
+      "stat": "maxKnockback",
+      "min": 0.4,
+      "fmt": "kb"
+    },
+    {
+      "id": "punching_bag",
+      "title": "Professional Punching Bag",
+      "desc": "Most damage received",
+      "stat": "taken",
+      "min": 60,
+      "fmt": "pct"
+    },
+    {
+      "id": "frequent_flyer",
+      "title": "Frequent Flyer",
+      "desc": "Most time airborne",
+      "stat": "airFrames",
+      "min": 300,
+      "fmt": "time"
+    },
+    {
+      "id": "farmyard_casualty",
+      "title": "Farmyard Casualty",
+      "desc": "Most lives lost to Kahler Farms hazards",
+      "stat": "envFalls",
+      "min": 1,
+      "fmt": "n"
+    },
+    {
+      "id": "walking_disaster",
+      "title": "Walking Disaster",
+      "desc": "Most self-eliminations",
+      "stat": "selfFalls",
+      "min": 2,
+      "fmt": "n"
+    },
+    {
+      "id": "comeback_king",
+      "title": "Comeback King",
+      "desc": "Won after trailing the leader by 2 or more lives",
+      "from": "comeback",
+      "min": 2
+    }
+  ],
+  "notAvailable": [
+    {
+      "id": "environmental_menace",
+      "reason": "Environmental eliminations are credited to the arena, never to a fighter, so \"most environmental eliminations caused\" cannot be measured. Farmyard Casualty (lives lost to hazards) is tracked instead."
+    },
+    {
+      "id": "chaos_coordinator",
+      "reason": "Crowd-control effects are not counted centrally yet (each character applies its own slows / stuns). Add a stat in sim/combat.js first."
+    },
+    {
+      "id": "assists",
+      "reason": "Assists are not tracked; the results screen leaves the column out."
+    }
+  ],
+  "lastPlaceCaptions": [
+    "Better Luck Next Time.",
+    "Professional Punching Bag.",
+    "Participation Trophy Recipient.",
+    "Back to Training.",
+    "Farmyard Casualty.",
+    "It Was Definitely the Controller.",
+    "Skill Issue.",
+    "Certified Disaster."
+  ]
+}

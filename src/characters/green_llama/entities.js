@@ -1,0 +1,86 @@
+/* ==== characters/green_llama/entities.js — Green Llama's world objects and event effects (BROWSER) ====
+   Entity visuals: beer_can (the thrown empty can), gas_cloud (Crop Duster / Goy Blast clouds; `big` = the dense ultimate clouds).
+   Event effects: rage level-ups, breakdown shockwave, Emergency Beer, Crop Duster, Fart Propulsion trail / blast, Gas Counter, and the whole
+   Goy Blast (hush, pockets, lightning, the aimed stream, pulses, the squeak, the warning ring, the explosion).
+   Cartoon gas only: green puffs and rings, no realistic anything. Pooled via the shared particle system; nothing here is read by the simulation.
+   Visual look is UNVERIFIED by execution (no GPU / browser in the build environment). */
+(function () {
+  const LR = globalThis.LR, R = LR.render, K = LR.greenKit, C = K.C, PI = Math.PI, H = K.H;
+  const { clamp, lerp, ease, part, parts, add, SPH } = K;
+  const GAS = [C.GAS, C.GAS2, C.GREEN, C.LIME];
+
+  /* ---------------------------------------------------------------- entity visuals */
+  R.visuals.register('green_can', e => {
+    const v = e.visual || {}, root = new THREE.Group();
+    root.add(parts([['cyl', C.CAN, .12, .34, .12, 0, 0, 0], ['cyl', C.CANG, .125, .22, .125, 0, 0, 0], ['cyl', C.FOAM, .128, .04, .128, 0, .02, 0]]));
+    root.userData.update = (en, c) => { root.rotation.set(en.age * .55, en.age * .3, en.age * .2); if (c.frame % 4 === 0) c.fx.puff(en.x, en.y, en.z, C.GAS2, .1, .3, 0); };
+    root.userData.dispose = () => { };
+    return root;
+  });
+  R.visuals.register('green_gas', e => {
+    const v = e.visual || {}, root = new THREE.Group(), r = v.radius || 1.6, N = v.big ? 6 : 4, puffs = [];
+    for (let i = 0; i < N; i++) {
+      const m = new THREE.Mesh(SPH(), new THREE.MeshBasicMaterial({ map: K.cloudTex(), color: i % 2 ? C.GAS : C.GAS2, transparent: true, opacity: .0, depthWrite: false })); const a = i / N * K.TAU;
+      m.userData = { a, rr: r * (.25 + (i % 3) * .2), ph: i * 1.3 }; puffs.push(m); root.add(m);
+    }
+    root.userData.update = (en, c) => {
+      const life = v.life || 300, k = clamp(en.age / life, 0, 1), fade = Math.min(1, en.age / 12) * (1 - ease(clamp((k - .7) / .3, 0, 1)));
+      puffs.forEach(m => { const u = m.userData; m.position.set(Math.cos(u.a + en.age * .01) * u.rr, .5 + Math.sin(en.age * .05 + u.ph) * .15, Math.sin(u.a + en.age * .01) * u.rr); m.scale.setScalar(r * (v.big ? 1.15 : .9)); m.material.opacity = .32 * fade; });
+      if (c.frame % (v.big ? 5 : 9) === 0) c.fx.puff(en.x + (Math.sin(en.age) * r * .5), en.y + .5, en.z + Math.cos(en.age * 1.3) * r * .5, GAS[en.age % 4 | 0], .25, .8, .5);
+    };
+    root.userData.dispose = () => puffs.forEach(m => m.material.dispose());
+    return root;
+  });
+
+  /* ---------------------------------------------------------------- hit effect recipes */
+  const HF = R.hitFx;
+  HF.green_1 = { n: 5, c: [C.GREEN2, 0xffffff], size: .08, ring: .7, rc: C.GREEN2 }; HF.green_2 = { n: 6, c: [C.GREEN2, 0xffffff], size: .09, ring: .8, rc: C.GREEN2 };
+  HF.green_3 = { n: 9, c: [C.GREEN2, C.LIME, 0xffffff], size: .11, ring: 1.4, rc: C.LIME }; HF.green_4 = { n: 20, c: [C.GREEN, C.LIME, C.YEL, 0xffffff], size: .15, ring: 2.5, rc: C.LIME };
+  HF.breakdown = { n: 24, c: [C.GREEN, C.LIME, C.BOLT, 0xffffff], size: .16, ring: 3.0, rc: C.BOLT }; HF.rush = { n: 9, c: [C.GREEN2, C.LIME], size: .11, ring: 1.4, rc: C.GREEN2 };
+  HF.gas = { n: 3, c: GAS, size: .09, ring: .5, rc: C.GAS }; HF.can = { n: 6, c: [C.CAN, C.BEER, C.FOAM], size: .09, ring: .9, rc: C.BEER };
+  HF.propulsion = { n: 14, c: [C.FIRE, C.GAS2, C.LIME], size: .13, ring: 1.8, rc: C.FIRE }; HF.counter = { n: 26, c: GAS.concat([0xffffff]), size: .17, ring: 3.4, rc: C.GAS2 };
+  HF.goy = { n: 4, c: GAS, size: .08, ring: .6, rc: C.GAS };
+
+  /* ---------------------------------------------------------------- event effects */
+  const on = R.onEvent, ring = (c, x, y, z, col, a, b, l, o) => c.fx.ring('ground', x, Math.max(.06, y + .08), z, col, a, b, l, o);
+  const gas = (c, x, y, z, n, o) => c.fx.burst(x, y, z, n, Object.assign({ color: GAS, speed: 2, size: .2, life: .7, grav: -.4, spread: 1.4 }, o || {}));
+  on('rage_level', (ev, c) => { if (ev.up) { ring(c, ev.x, ev.y, ev.z, ev.level >= 3 ? 0xff4a2a : C.LIME, .5, 1.6 + ev.level * .3, .4, .5); c.fx.burst(ev.x, ev.y + 1.2, ev.z, 6 + ev.level * 3, { color: [C.LIME, C.YEL, 0xffffff], speed: 2 + ev.level, size: .08, life: .5, grav: 2 }); } });
+  on('breakdown_windup', (ev, c) => { ring(c, ev.x, ev.y, ev.z, C.GREEN2, 3.2, .6, ev.frames / 60, .45); });
+  on('breakdown_wave', (ev, c) => { const k = clamp((ev.rage || 0) / 100, 0, 1); c.shock.v = Math.max(c.shock.v, .1 + .12 * k); ring(c, ev.x, ev.y, ev.z, C.BOLT, .6, 3.4 + k * 2.2, .45, .75); ring(c, ev.x, ev.y, ev.z, C.GREEN2, .4, 2.6 + k * 1.6, .35, .55); c.fx.burst(ev.x, ev.y + .6, ev.z, 14 + k * 14 | 0, { color: [C.GREEN, C.LIME, 0xffffff], speed: 6, size: .13, life: .5, grav: 1 }); });
+  on('beer_open', (ev, c) => { c.fx.ring('sphere', ev.x, ev.y + 1.2, ev.z, C.BEER, .3, 1.0, .3, .35); });
+  on('beer_drunk', (ev, c) => { c.fx.burst(ev.x, ev.y + 1.5, ev.z, 14, { color: [C.BEER, C.FOAM, 0xffffff], speed: 2.4, up: 2, size: .1, life: .6, grav: 5 }); ring(c, ev.x, ev.y, ev.z, C.BEER, .5, 2.0, .45, .45); });
+  on('duster_start', (ev, c) => { gas(c, ev.x, ev.y + .4, ev.z, 8, { speed: 2.4 }); });
+  on('duster_cloud', (ev, c) => { gas(c, ev.x, ev.y + .5, ev.z, 3, { dirX: -ev.dx, dirZ: -ev.dz, bias: 2 }); });
+  on('gas_hit', (ev, c) => { c.fx.burst(ev.x, ev.y, ev.z, 3, { color: GAS, speed: 1.6, size: .1, life: .4, grav: -.5 }); });
+  on('prop_start', (ev, c) => { c.fx.ring('sphere', ev.x, ev.y + .8, ev.z, C.FIRE, .3, 1.6, .3, .5); gas(c, ev.x, ev.y + .6, ev.z, 10, { color: [C.FIRE, C.GAS2, C.LIME], speed: 4 }); });
+  on('prop_trail', (ev, c) => { c.fx.burst(ev.x - ev.dx * .5, ev.y + .7, ev.z - ev.dz * .5, 2, { color: [C.FIRE, C.GAS2, C.GAS], speed: 1.2, size: .17, life: .55, grav: -.2, dirX: -ev.dx, dirZ: -ev.dz, bias: 3 }); });
+  on('prop_blast', (ev, c) => { c.shock.v = Math.max(c.shock.v, .06); c.fx.ring('sphere', ev.x, ev.y, ev.z, C.GAS2, .5, 2.8, .3, .5); gas(c, ev.x, ev.y, ev.z, 12, { dirX: ev.dx, dirZ: ev.dz, bias: 6, speed: 3 }); });
+  on('counter_start', (ev, c) => { c.fx.ring('sphere', ev.x, ev.y + 1.1, ev.z, C.GAS2, 1.6, .7, ev.frames / 60, .3); });
+  on('counter_blast', (ev, c) => { c.shock.v = Math.max(c.shock.v, .22); ring(c, ev.x, ev.y - .6, ev.z, C.GAS2, .6, ev.radius, .4, .7); c.fx.ring('sphere', ev.x, ev.y, ev.z, C.LIME, .5, ev.radius * .9, .35, .5); gas(c, ev.x, ev.y, ev.z, 26, { speed: 7, size: .25 }); });
+  on('counter_fizzle', (ev, c) => { gas(c, ev.x, ev.y + .5, ev.z, 3, { speed: .8, size: .12 }); });
+  on('toot', (ev, c) => { gas(c, ev.x, ev.y + .5, ev.z, 3, { speed: 1, size: .12 }); });
+  on('momentum', (ev, c) => { c.fx.burst(ev.x, ev.y + .4, ev.z, 5, { color: [C.LIME, 0xffffff], speed: 3, size: .07, life: .3, grav: 0 }); });
+
+  /* ---- the Goy Blast ---- */
+  on('goy_hush', (ev, c) => { K.ult.hush = true; });
+  on('goy_pockets', (ev, c) => { });
+  on('goy_bolt', (ev, c) => { c.shock.v = Math.max(c.shock.v, .05); const hgt = 6 + Math.random() * 3; c.fx.burst(ev.x, ev.y + hgt * .5, ev.z, 5, { color: [C.BOLT, 0xffffff, C.GREEN2], speed: .6, up: 0, size: .22, life: .22, grav: 0, spread: 3 }); c.fx.ring('ground', ev.x, .08, ev.z, C.BOLT, .2, 1.1, .3, .55); });
+  on('ult_beat', (ev, c) => { K.ult.beatT = c.m.frame; K.ult.last = c.m.frame; });
+  on('goy_start', (ev, c) => { K.ult.hush = false; c.shock.v = Math.max(c.shock.v, .25); ring(c, ev.x, ev.y, ev.z, C.BOLT, .5, 5, .5, .7); gas(c, ev.x, ev.y + .6, ev.z, 28, { speed: 6, size: .28 }); });
+  on('goy_stream', (ev, c) => {
+    /* the aimed stream: layered puffs along its capsule (denser and wider through the three phases) */
+    const f = ev.ph || 0, n = 2 + f * 2;
+    for (let i = 0; i < n; i++) { const d = (Math.random() * .85 + .1) * ev.len, jx = (Math.random() - .5) * ev.w * 1.2, jz = (Math.random() - .5) * ev.w * 1.2;
+      c.fx.burst(ev.x + ev.dx * d + jx, ev.y + .55 + Math.random() * ev.w * .5, ev.z + ev.dz * d + jz, 1, { color: f === 2 ? [C.LIME, C.GAS2, C.BOLT, C.YEL] : GAS, speed: 1.4, size: .2 + f * .09, life: .55, grav: -.5, dirX: ev.dx, dirZ: ev.dz, bias: 3 + ev.k * 4 }); }
+    if (ev.t % 3 === 0) c.fx.burst(ev.x - ev.dx * .4, ev.y + .75, ev.z - ev.dz * .4, 2, { color: [C.FIRE, C.YEL, C.GAS2], speed: 2, size: .22, life: .4, grav: -.6, dirX: -ev.dx, dirZ: -ev.dz, bias: 5 });
+  });
+  on('goy_pulse', (ev, c) => { ring(c, ev.x, ev.y, ev.z, C.GAS2, .6, ev.radius, .4, .4); });
+  on('goy_hit', (ev, c) => { c.fx.burst(ev.x, ev.y, ev.z, 2, { color: GAS, speed: 1.8, size: .1, life: .35, grav: -.5 }); });
+  on('goy_end', (ev, c) => { K.ult.hush = false; gas(c, ev.x, ev.y + .6, ev.z, 20, { speed: 4, size: .3 }); ring(c, ev.x, ev.y, ev.z, C.GAS2, .6, 4, .6, .5); });
+  on('goy_squeak', (ev, c) => { c.fx.burst(ev.x - 0, ev.y + .55, ev.z, 2, { color: [C.GAS2], speed: .6, size: .08, life: .5, grav: -.2 }); c.fx.ring('sphere', ev.x, ev.y + .55, ev.z, C.GAS2, .1, .5, .3, .4); });
+  on('goy_warn', (ev, c) => { ring(c, ev.x, ev.y, ev.z, 0xff4a2a, ev.radius, ev.radius, ev.frames / 60, .28); ring(c, ev.x, ev.y, ev.z, C.YEL, ev.radius * .3, ev.radius, ev.frames / 60, .35); });
+  on('goy_explosion', (ev, c) => { c.shock.v = Math.max(c.shock.v, .5); ring(c, ev.x, ev.y, ev.z, 0xffffff, .5, ev.radius, ev.expand / 60 + .2, .85); ring(c, ev.x, ev.y, ev.z, C.BOLT, .5, ev.radius * .8, .5, .6); c.fx.ring('sphere', ev.x, ev.y + 1, ev.z, C.GAS2, .5, ev.radius * .7, .6, .5); gas(c, ev.x, ev.y + .8, ev.z, 50, { speed: 11, size: .36, life: 1 }); c.fx.burst(ev.x, ev.y + 1, ev.z, 24, { color: [C.BOLT, C.YEL, 0xffffff], speed: 10, size: .18, life: .7, grav: 3 }); });
+  on('goy_wave', (ev, c) => { });
+  on('beer_celebrate', (ev, c) => { c.fx.burst(ev.x, ev.y + 2.3, ev.z, 20, { color: [C.BEER, C.FOAM, C.LIME, 0xffffff], speed: 3, up: 3, size: .1, life: .9, grav: 4 }); });
+  on('cutscene_end', (ev, c) => { K.ult.hush = false; });
+})();

@@ -1,0 +1,115 @@
+/* ==== config/hud.js — battle-HUD design tokens, thresholds and rules (PURE data; no THREE, no DOM) ====
+   Everything the in-battle HUD needs that is a NUMBER, COLOUR or RULE lives here, once, so the browser widgets
+   and the Unreal UMG widgets (see UNREAL_MIGRATION.md §4g) read the same values. `tools/export-hud.js` writes
+   this file out as JSON (design tokens) for the engine. Frame values are 60 Hz sim frames; ms values are UI time.
+   Character-specific data (name, colour, ult name, resource meter, cooldown labels) is NEVER here: it is read from
+   each character's definition (`LR.characters.get(id)`), so a new character needs no HUD edit. */
+(function () {
+  const LR = globalThis.LR;
+
+  const tokens = {
+    color: {
+      base: '#14181d', panel: 'rgba(20,24,29,.82)', panelSolid: '#1b2027', border: 'rgba(255,255,255,.14)', borderLocal: 'rgba(255,255,255,.55)',
+      text: '#f2f4f6', textDim: '#9aa3ad', textFaint: '#667079',
+      ult: '#f2c14e', ultDim: '#6b5a2a', warn: '#ff8f3a', danger: '#ff5148', good: '#6fd08c',
+      damage: ['#ffffff', '#ffe58a', '#ff9a3a', '#ff4a3a'],                     // tiers 0-49 / 50-99 / 100-149 / 150+
+      damageSafe: ['#ffffff', '#f5d76e', '#e69f00', '#d55e00']                   // colour-blind-safe set (Okabe-Ito based); tiers are ALSO shown as suffix marks
+    },
+    font: { family: "'Segoe UI', 'Inter', system-ui, sans-serif", display: "'Segoe UI Semibold', 'Inter', system-ui, sans-serif", mono: "ui-monospace, 'Cascadia Mono', monospace",
+      size: { damage: 40, damageCompact: 26, name: 13, label: 11, timer: 38, announce: 28, countdown: 140, feed: 13 }, weight: { regular: 500, bold: 700, black: 800 } },
+    space: { unit: 4, panelGap: 10, panelPad: 10, safeMargin: 0.03, corner: 8, accentLine: 2, border: 1 },
+    anim: { micro: 100, short: 160, medium: 250, announce: 1250, feedLife: 4000, noticeLife: 1400, damagePulse: 160 },
+    opacity: { panel: 0.82, panelOut: 0.4, indicatorOverlap: 0.35 },
+    shadow: '0 2px 10px rgba(0,0,0,.45)'
+  };
+
+  /* ---- numbers ---- */
+  const damage = { tiers: [0, 50, 100, 150], suffix: ['', '', '+', '++'] };                 // suffix marks tell tiers apart without colour
+  const timer = { warnFrames: 30 * 60, tickFrames: 10 * 60, defaultFrames: 6 * 60 * 60 };    // warning colour at 30 s, tick sounds in the last 10 s
+  const intro = { holdFrames: 60, stepFrames: 60, goFrames: 50 };                           // 1 s lead-in, 3 / 2 / 1 one second each, FIGHT! ~0.8 s
+  const feed = { max: 5, lifeFrames: 240, assistWindow: 300 };                               // an assist = damaged the victim in the last 5 s
+  const announce = { frames: 78, queueMax: 3 };                                              // ~1.3 s per ultimate, simultaneous ults queue (compact)
+  const notice = { frames: 84, comboMin: 3, comboWindow: 120, floatFrames: 48, floatMax: 12 };
+  const respawn = { showFrames: 120 };                                                      // matches cfg.respawnDelay (read from m.cfg at runtime, this is the fallback)
+  const finalLife = { bannerFrames: 90 };
+  const sudden = { bannerFrames: 150 };
+  const indicators = { overlapDist: 2.2, edgeMargin: 0.04, topMargin: 0.15, bottomMargin: 0.3, maxBoardPlayers: 8 };   // margins keep indicators / arrows clear of the timer and the bottom panels
+
+  /* ---- layout rules by player count (consumed by LR.hud.layout; the same table drives UMG anchors) ---- */
+  const layout = [
+    { max: 2, size: 'large', cols: 2 }, { max: 4, size: 'large', cols: 4 }, { max: 6, size: 'compact', cols: 6 }, { max: 8, size: 'compact', cols: 8 }
+  ];
+
+  /* ---- input labels: action -> label per device. The browser reads the active device; UE5 uses Common UI input actions. ---- */
+  const inputLabels = {
+    keyboard: { splash: 'E', ranged: 'Q', special: 'G', special2: 'V', ultimate: 'F', dodge: 'Shift', slam: 'Ctrl', grab: 'R', shield: 'RMB', attack: 'LMB' },
+    gamepad: { splash: 'X', ranged: 'RB', special: 'Y', special2: 'LB', ultimate: 'RT+LT', dodge: 'B', slam: 'L3', grab: 'RS', shield: 'LT', attack: 'A' }
+  };
+
+  /* ---- ability icons: id -> short glyph (text, so no art is needed). Unreal maps ids to UTexture2D. ---- */
+  const icons = { dodge: '↯', airdodge: '↯', splash: '◎', ranged: '➤', special: '✦', special2: '✧', slam: '▼', ultimate: '★', shield: '◖' };
+
+  /* ---- slots shown in the local cooldown bar, in order. `key` = fighter field accessor name used by the model. ---- */
+  const abilitySlots = ['dodge', 'ranged', 'splash', 'special', 'special2', 'slam'];
+
+  /* ---- attack-warning events the HUD turns into a screen-edge warning (existing sim events, nothing new). ---- */
+  const warnEvent = /_(warn|target)$/;
+  const warnFrames = 70;
+
+  /* ---- measured ultimate durations (frames): `cutscene` = freeze, `active` = playable ultimate time after it.
+          Median over several seeds (Orange / Blue / Red vary by up to ~40 frames with the RNG); generated by tools/measure-ults.js (`--check` verifies it is not stale). ---- */
+  const ultDurations = {
+    neon_llama: { cutscene: 180, active: 552 }, black_llama: { cutscene: 270, active: 353 }, blue_llama: { cutscene: 240, active: 376 },
+    orange_llama: { cutscene: 150, active: 705 }, gold_llama: { cutscene: 196, active: 601 }, red_llama: { cutscene: 252, active: 717 },
+    green_llama: { cutscene: 240, active: 800 }, white_llama: { cutscene: 200, active: 587 }, aqua_llama: { cutscene: 200, active: 656 },
+    ice_llama: { cutscene: 190, active: 664 }, grey_llama: { cutscene: 246, active: 750 }, blank_llama: { cutscene: 330, active: 1040 },
+    fall_llama: { cutscene: 330, active: 1040 }
+  };
+
+  /* ---- colour-blind-friendly player marks: every player slot gets a distinct SHAPE so colour is never the only cue. ---- */
+  const shapes = ['●', '▲', '■', '◆', '★', '✚', '⬢', '◐'];
+  const teamMarks = ['●', '▲', '■', '◆'];
+  const teamNames = ['Team A', 'Team B', 'Team C', 'Team D'];
+
+  /* ---- HUD settings (rendered automatically in the pause menu; persisted by ui/settings.js) ---- */
+  const settings = {
+    hudScale: { value: 1, min: .7, max: 1.5, step: .05, label: 'HUD scale' },
+    hudOpacity: { value: 1, min: .4, max: 1, step: .05, label: 'HUD opacity' },
+    showCooldowns: { value: true, label: 'Show ability cooldowns' },
+    floatingDamage: { value: false, label: 'Floating damage numbers' },
+    showNames: { value: true, label: 'Player names above characters' },
+    showFeed: { value: true, label: 'Elimination feed' },
+    showUltAnnouncements: { value: true, label: 'Ultimate announcements' },
+    flashIntensity: { value: 1, min: 0, max: 1, step: .05, label: 'Screen flash / edge-effect intensity (0 = off)' },
+    reducedMotion: { value: false, label: 'Reduced motion (no sliding or pulsing HUD animations)' },
+    colorblind: { value: false, label: 'Colour-blind friendly HUD (shapes + safe damage colours)' },
+    uiVolume: { value: .8, min: 0, max: 1, step: .05, label: 'Menu sound volume' },
+    notifyVolume: { value: .8, min: 0, max: 1, step: .05, label: 'Announcer volume (ready / warnings / countdown)' },
+    subtitles: { value: true, label: 'Subtitles / captions' }
+  };
+
+  /* ---- sounds as DATA: model emits these ids, the audio layer maps them to synth cues (UE5: SoundCues). ---- */
+  const sounds = ['ult_ready', 'ult_announce', 'timer_warn', 'timer_tick', 'countdown', 'fight', 'sudden_death', 'ko', 'final_life', 'ui_move', 'ui_select'];
+
+
+  /* ---- widget catalogue: every Unreal UMG widget the HUD is split into, the model fields it reads and the sim events that update it.
+          (The browser renderer ui/battlehud.js implements the same split; tests assert this table matches the model.) ---- */
+  const widgets = [
+    { id: 'WBP_BattleHUD', browser: '#hud', parent: null, reads: ['players', 'order', 'layout', 'device', 'settings'], events: ['match_over'], note: 'Root. Owns layout (safe zones, scale, opacity) and spawns the children. Local client only.' },
+    { id: 'WBP_PlayerStatusPanel', browser: '.pn', parent: 'WBP_BattleHUD', reads: ['players[i].{name,tag,color,portrait,shape,team,local,finalLife,eliminated,sd}'], events: ['spawn', 'ko', 'eliminated', 'respawn'], note: 'One per player; size from layout rules (large 2-4 / compact 5-8); local panel brighter border and always first.' },
+    { id: 'WBP_DamagePercentage', browser: '.pc', parent: 'WBP_PlayerStatusPanel', reads: ['players[i].{dmg,dmgText,tier,dmgMark,pulseT}'], events: ['hit', 'ko'], note: 'Tier colour from tokens (0/50/100/150); pulse on increase only; resets on life loss through the existing rule.' },
+    { id: 'WBP_StockIndicator', browser: '.lv', parent: 'WBP_PlayerStatusPanel', reads: ['players[i].{stocks,maxStocks,stockNumeric,stockText,unlimited,lostT,flashT,finalLife}'], events: ['ko', 'eliminated'], note: 'Icons up to 5, numeric above; lost-icon animation; ELIMINATED dim state.' },
+    { id: 'WBP_ResourceMeter', browser: '.rb / #buzz', parent: 'WBP_PlayerStatusPanel', reads: ['players[i].resource.{label,value,max,pct,color,icon,empowerAt,empowered,transformed,levelName,ammo,extra}'], events: [], note: 'Only for characters whose config defines hudMeter (not Black, not Blue). Never invented.' },
+    { id: 'WBP_UltimateMeter', browser: '.ub / #meter', parent: 'WBP_PlayerStatusPanel', reads: ['players[i].ult.{state,pct,ready,active,remaining,remainingText,pctLeft,cooldownSec,label,readyT,cutscene}'], events: ['ultimate_ready', 'ability', 'ultimate_end'], note: 'Thin gold bar; READY pulse; becomes the duration countdown while active; hidden when ultimates are disabled.' },
+    { id: 'WBP_AbilityCooldown', browser: '#chips .ch', parent: 'WBP_PlayerStatusPanel', reads: ['players[local].abilities[].{slot,icon,input,name,cdPct,cdSec,available,replaced,empowered}'], events: [], note: 'Local player only; labels follow the active input device; hideable (showCooldowns).' },
+    { id: 'WBP_MatchTimer', browser: '#tbar', parent: 'WBP_BattleHUD', reads: ['timer.{text,label,roundText,state,warn,last,sudden,untimed}'], events: ['sudden_death'], note: 'Top centre; warning colour at 30 s, ticks in the last 10 s, SUDDEN DEATH state.' },
+    { id: 'WBP_EliminationFeed', browser: '#feed', parent: 'WBP_BattleHUD', reads: ['feed[].{kind,killer,victim,assists,stocksLeft,t}'], events: ['ko', 'eliminated', 'hit'], note: 'Top right; max 5 entries, ~4 s life; env / self / assisted / time-up kinds.' },
+    { id: 'WBP_UltimateAnnouncement', browser: '#ann', parent: 'WBP_BattleHUD', reads: ['announce.{current,queue}'], events: ['ability'], note: 'Below the timer; ~1.3 s; simultaneous ults queue; never pauses the match.' },
+    { id: 'WBP_PlayerIndicator', browser: '#indic .pi', parent: 'WBP_BattleHUD', reads: ['players[i].{tag,name,shape,color,local}', 'warnings'], events: [], note: 'World-anchored (project to screen); off-screen directional arrows; lower opacity on overlap; no health bars.' },
+    { id: 'WBP_RespawnCountdown', browser: '#rsp', parent: 'WBP_BattleHUD', reads: ['respawn', 'players[local].{respawn,invuln,stocks}'], events: ['ko', 'respawn'], note: 'Compact countdown + lives left; post-respawn invulnerability; removed on return.' },
+    { id: 'WBP_StatusEffect', browser: '.st .sc', parent: 'WBP_PlayerStatusPanel', reads: ['players[i].status[].{id,label,icon,kind,frames}'], events: [], note: 'Stun / slow / disgust / shield break / form / invulnerable / grab.' },
+    { id: 'WBP_MatchCountdown', browser: '#intro', parent: 'WBP_BattleHUD', reads: ['intro.{phase,n,blocking,roster}', 'arena', 'mode'], events: [], note: 'Arena + mode + roster, then 3-2-1-FIGHT!; removed when gameplay begins.' }
+  ];
+
+  LR.hudConfig = Object.freeze({ widgets, tokens, damage, timer, intro, feed, announce, notice, respawn, finalLife, sudden, indicators, layout, inputLabels, icons, abilitySlots, warnEvent, warnFrames, ultDurations, shapes, teamMarks, teamNames, settings, sounds });
+})();

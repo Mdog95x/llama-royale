@@ -1,0 +1,1699 @@
+{
+  "schema": "llama-royale.voice-lines/1",
+  "game": "The Llama Games: Llama Royale",
+  "note": "Spoken lines are audio-only in the game (no on-screen text). This is the recording / audio-cue list.",
+  "count": 232,
+  "byCharacter": [
+    {
+      "character": "neon_llama",
+      "name": "Neon Llama",
+      "lines": 11
+    },
+    {
+      "character": "black_llama",
+      "name": "Black Llama",
+      "lines": 2
+    },
+    {
+      "character": "blue_llama",
+      "name": "Blue Llama",
+      "lines": 8
+    },
+    {
+      "character": "orange_llama",
+      "name": "Orange Llama",
+      "lines": 14
+    },
+    {
+      "character": "gold_llama",
+      "name": "Gold Llama",
+      "lines": 11
+    },
+    {
+      "character": "red_llama",
+      "name": "Red Llama",
+      "lines": 14
+    },
+    {
+      "character": "green_llama",
+      "name": "Green Llama",
+      "lines": 19
+    },
+    {
+      "character": "white_llama",
+      "name": "White Llama",
+      "lines": 15
+    },
+    {
+      "character": "aqua_llama",
+      "name": "Aqua Llama",
+      "lines": 18
+    },
+    {
+      "character": "ice_llama",
+      "name": "Ice Llama",
+      "lines": 19
+    },
+    {
+      "character": "grey_llama",
+      "name": "Grey Llama",
+      "lines": 29
+    },
+    {
+      "character": "blank_llama",
+      "name": "Blank Llama",
+      "lines": 27
+    },
+    {
+      "character": "fall_llama",
+      "name": "Fall Llama",
+      "lines": 45
+    }
+  ],
+  "lines": [
+    {
+      "id": "vo_neon_001",
+      "character": "neon_llama",
+      "context": "ultimate",
+      "key": "dialogue",
+      "text": "Fuck Crocs, Fuck Lettuce, P.T. Cruisers attack!"
+    },
+    {
+      "id": "vo_neon_002",
+      "character": "neon_llama",
+      "context": "passive",
+      "key": "fuck_crocs",
+      "text": "Fuck Crocs!"
+    },
+    {
+      "id": "vo_neon_003",
+      "character": "neon_llama",
+      "context": "passive",
+      "key": "fuck_lettuce",
+      "text": "Fuck lettuce!"
+    },
+    {
+      "id": "vo_neon_004",
+      "character": "neon_llama",
+      "context": "passive",
+      "key": "ptc",
+      "text": "That’s a PT Cruiser!"
+    },
+    {
+      "id": "vo_neon_005",
+      "character": "neon_llama",
+      "context": "passive",
+      "key": "here_lettuce",
+      "text": "Here comes the lettuce!"
+    },
+    {
+      "id": "vo_neon_006",
+      "character": "neon_llama",
+      "context": "passive",
+      "key": "turn_up",
+      "text": "Turn that shit up!"
+    },
+    {
+      "id": "vo_neon_007",
+      "character": "neon_llama",
+      "context": "passive",
+      "key": "check_this",
+      "text": "Check this out!"
+    },
+    {
+      "id": "vo_neon_008",
+      "character": "neon_llama",
+      "context": "passive",
+      "key": "power_chord",
+      "text": "That’s a power chord!"
+    },
+    {
+      "id": "vo_neon_009",
+      "character": "neon_llama",
+      "context": "passive",
+      "key": "get_out",
+      "text": "Get that lettuce out of here!"
+    },
+    {
+      "id": "vo_neon_010",
+      "character": "neon_llama",
+      "context": "passive",
+      "key": "cruisers",
+      "text": "P.T. Cruisers attack!"
+    },
+    {
+      "id": "vo_neon_011",
+      "character": "neon_llama",
+      "context": "passive",
+      "key": "lets_go",
+      "text": "Let’s go!"
+    },
+    {
+      "id": "vo_black_001",
+      "character": "black_llama",
+      "context": "ultimate",
+      "key": "dialogue",
+      "text": "NKJ Avengers Assemble!"
+    },
+    {
+      "id": "vo_blue_001",
+      "character": "blue_llama",
+      "context": "ultimate",
+      "key": "dialogue",
+      "text": "It's bean time!"
+    },
+    {
+      "id": "vo_orange_001",
+      "character": "orange_llama",
+      "context": "ultimate",
+      "key": "dialogue",
+      "text": "Hold my beer..."
+    },
+    {
+      "id": "vo_gold_001",
+      "character": "gold_llama",
+      "context": "ultimate",
+      "key": "dialogue",
+      "text": "How many kids you got, bitch?"
+    },
+    {
+      "id": "vo_gold_002",
+      "character": "gold_llama",
+      "context": "passive",
+      "key": "long",
+      "text": "How long is this line?"
+    },
+    {
+      "id": "vo_gold_003",
+      "character": "gold_llama",
+      "context": "passive",
+      "key": "waited",
+      "text": "I've waited longer than this."
+    },
+    {
+      "id": "vo_gold_004",
+      "character": "gold_llama",
+      "context": "passive",
+      "key": "back",
+      "text": "Back of the line."
+    },
+    {
+      "id": "vo_gold_005",
+      "character": "gold_llama",
+      "context": "passive",
+      "key": "right",
+      "text": "Is this the right queue?"
+    },
+    {
+      "id": "vo_gold_006",
+      "character": "gold_llama",
+      "context": "passive",
+      "key": "vape",
+      "text": "Anybody got a vape?"
+    },
+    {
+      "id": "vo_gold_007",
+      "character": "gold_llama",
+      "context": "passive",
+      "key": "sand",
+      "text": "I fucking love sand."
+    },
+    {
+      "id": "vo_gold_008",
+      "character": "gold_llama",
+      "context": "passive",
+      "key": "worth",
+      "text": "Worth the wait."
+    },
+    {
+      "id": "vo_gold_009",
+      "character": "gold_llama",
+      "context": "passive",
+      "key": "cut",
+      "text": "Don't cut the line."
+    },
+    {
+      "id": "vo_gold_010",
+      "character": "gold_llama",
+      "context": "passive",
+      "key": "almost",
+      "text": "We're almost there."
+    },
+    {
+      "id": "vo_gold_011",
+      "character": "gold_llama",
+      "context": "passive",
+      "key": "notbad",
+      "text": "This line isn't even that bad."
+    },
+    {
+      "id": "vo_red_001",
+      "character": "red_llama",
+      "context": "ultimate",
+      "key": "dialogue",
+      "text": "IT'S CORN TIME!"
+    },
+    {
+      "id": "vo_red_002",
+      "character": "red_llama",
+      "context": "passive",
+      "key": "letsgo",
+      "text": "Let's go, baby!"
+    },
+    {
+      "id": "vo_red_003",
+      "character": "red_llama",
+      "context": "passive",
+      "key": "touchdown",
+      "text": "That's a touchdown!"
+    },
+    {
+      "id": "vo_red_004",
+      "character": "red_llama",
+      "context": "passive",
+      "key": "beer",
+      "text": "Anybody got a beer?"
+    },
+    {
+      "id": "vo_red_005",
+      "character": "red_llama",
+      "context": "passive",
+      "key": "creed",
+      "text": "Put Creed on!"
+    },
+    {
+      "id": "vo_red_006",
+      "character": "red_llama",
+      "context": "passive",
+      "key": "corntime",
+      "text": "It's corn time!"
+    },
+    {
+      "id": "vo_red_007",
+      "character": "red_llama",
+      "context": "passive",
+      "key": "sportscenter",
+      "text": "That's going on SportsCenter!"
+    },
+    {
+      "id": "vo_red_008",
+      "character": "red_llama",
+      "context": "passive",
+      "key": "gotthis",
+      "text": "I've got this!"
+    },
+    {
+      "id": "vo_red_009",
+      "character": "red_llama",
+      "context": "passive",
+      "key": "notwell",
+      "text": "I don't feel so good."
+    },
+    {
+      "id": "vo_red_010",
+      "character": "red_llama",
+      "context": "passive",
+      "key": "morecorn",
+      "text": "There's more corn!"
+    },
+    {
+      "id": "vo_red_011",
+      "character": "red_llama",
+      "context": "passive",
+      "key": "yarned",
+      "text": "You just got yarned!"
+    },
+    {
+      "id": "vo_red_012",
+      "character": "red_llama",
+      "context": "passive",
+      "key": "whatgame",
+      "text": "What a game!"
+    },
+    {
+      "id": "vo_red_013",
+      "character": "red_llama",
+      "context": "passive",
+      "key": "hellplay",
+      "text": "That was a hell of a play!"
+    },
+    {
+      "id": "vo_green_001",
+      "character": "green_llama",
+      "context": "ultimate",
+      "key": "dialogue",
+      "text": "GOY BLAST!"
+    },
+    {
+      "id": "vo_green_002",
+      "character": "green_llama",
+      "context": "passive",
+      "key": "anyone",
+      "text": "Anyone got a beer?"
+    },
+    {
+      "id": "vo_green_003",
+      "character": "green_llama",
+      "context": "passive",
+      "key": "goodone",
+      "text": "That's a good one."
+    },
+    {
+      "id": "vo_green_004",
+      "character": "green_llama",
+      "context": "passive",
+      "key": "another",
+      "text": "Here comes another."
+    },
+    {
+      "id": "vo_green_005",
+      "character": "green_llama",
+      "context": "passive",
+      "key": "cheers",
+      "text": "Cheers."
+    },
+    {
+      "id": "vo_green_006",
+      "character": "green_llama",
+      "context": "passive",
+      "key": "bad",
+      "text": "Oh, that's a bad one."
+    },
+    {
+      "id": "vo_green_007",
+      "character": "green_llama",
+      "context": "passive",
+      "key": "better",
+      "text": "Much better."
+    },
+    {
+      "id": "vo_green_008",
+      "character": "green_llama",
+      "context": "passive",
+      "key": "long",
+      "text": "That was a long one."
+    },
+    {
+      "id": "vo_green_009",
+      "character": "green_llama",
+      "context": "passive",
+      "key": "metal",
+      "text": "Put some metal on."
+    },
+    {
+      "id": "vo_green_010",
+      "character": "green_llama",
+      "context": "passive",
+      "key": "inme",
+      "text": "I've got another one in me."
+    },
+    {
+      "id": "vo_green_011",
+      "character": "green_llama",
+      "context": "passive",
+      "key": "impressive",
+      "text": "That's impressive."
+    },
+    {
+      "id": "vo_green_012",
+      "character": "green_llama",
+      "context": "passive",
+      "key": "need",
+      "text": "I NEED A BEER!"
+    },
+    {
+      "id": "vo_green_013",
+      "character": "green_llama",
+      "context": "passive",
+      "key": "where",
+      "text": "WHERE'S MY BEER?!"
+    },
+    {
+      "id": "vo_green_014",
+      "character": "green_llama",
+      "context": "passive",
+      "key": "shakes",
+      "text": "I'm getting the shakes!"
+    },
+    {
+      "id": "vo_green_015",
+      "character": "green_llama",
+      "context": "passive",
+      "key": "somebody",
+      "text": "SOMEBODY GET ME A BEER!"
+    },
+    {
+      "id": "vo_green_016",
+      "character": "green_llama",
+      "context": "passive",
+      "key": "turnup",
+      "text": "TURN THAT SHIT UP!"
+    },
+    {
+      "id": "vo_green_017",
+      "character": "green_llama",
+      "context": "passive",
+      "key": "comes",
+      "text": "HERE IT COMES!"
+    },
+    {
+      "id": "vo_green_018",
+      "character": "green_llama",
+      "context": "passive",
+      "key": "more",
+      "text": "There's still more!"
+    },
+    {
+      "id": "vo_green_019",
+      "character": "green_llama",
+      "context": "passive",
+      "key": "notdone",
+      "text": "I'm not done yet!"
+    },
+    {
+      "id": "vo_white_001",
+      "character": "white_llama",
+      "context": "ultimate",
+      "key": "dialogue",
+      "text": "I'M GONNA SMASH THIS FUCKING TABLE!"
+    },
+    {
+      "id": "vo_white_002",
+      "character": "white_llama",
+      "context": "passive",
+      "key": "ipa",
+      "text": "That's a triple IPA."
+    },
+    {
+      "id": "vo_white_003",
+      "character": "white_llama",
+      "context": "passive",
+      "key": "another",
+      "text": "Get me another beer."
+    },
+    {
+      "id": "vo_white_004",
+      "character": "white_llama",
+      "context": "passive",
+      "key": "smashthis",
+      "text": "I'm gonna smash this fucking table!"
+    },
+    {
+      "id": "vo_white_005",
+      "character": "white_llama",
+      "context": "passive",
+      "key": "poopy",
+      "text": "POOPY FINGERS!"
+    },
+    {
+      "id": "vo_white_006",
+      "character": "white_llama",
+      "context": "passive",
+      "key": "tech",
+      "text": "I don't need technology."
+    },
+    {
+      "id": "vo_white_007",
+      "character": "white_llama",
+      "context": "passive",
+      "key": "whatthe",
+      "text": "What the hell is that?"
+    },
+    {
+      "id": "vo_white_008",
+      "character": "white_llama",
+      "context": "passive",
+      "key": "dontknow",
+      "text": "I don't know how to use that shit."
+    },
+    {
+      "id": "vo_white_009",
+      "character": "white_llama",
+      "context": "passive",
+      "key": "hadit",
+      "text": "That table had it coming."
+    },
+    {
+      "id": "vo_white_010",
+      "character": "white_llama",
+      "context": "passive",
+      "key": "dontbeer",
+      "text": "Don't touch my beer."
+    },
+    {
+      "id": "vo_white_011",
+      "character": "white_llama",
+      "context": "passive",
+      "key": "myhands",
+      "text": "My hands are fine."
+    },
+    {
+      "id": "vo_white_012",
+      "character": "white_llama",
+      "context": "passive",
+      "key": "disgusting",
+      "text": "That's disgusting."
+    },
+    {
+      "id": "vo_white_013",
+      "character": "white_llama",
+      "context": "passive",
+      "key": "wheretable",
+      "text": "WHERE'S THE TABLE?!"
+    },
+    {
+      "id": "vo_white_014",
+      "character": "white_llama",
+      "context": "passive",
+      "key": "notstrong",
+      "text": "That's not strong enough."
+    },
+    {
+      "id": "vo_white_015",
+      "character": "white_llama",
+      "context": "passive",
+      "key": "breakmore",
+      "text": "I'll break another one!"
+    },
+    {
+      "id": "vo_aqua_001",
+      "character": "aqua_llama",
+      "context": "ultimate",
+      "key": "dialogue",
+      "text": "HIGHWAY TO HELL!"
+    },
+    {
+      "id": "vo_aqua_002",
+      "character": "aqua_llama",
+      "context": "passive",
+      "key": "send",
+      "text": "FULL SEND!"
+    },
+    {
+      "id": "vo_aqua_003",
+      "character": "aqua_llama",
+      "context": "passive",
+      "key": "watch",
+      "text": "Watch this!"
+    },
+    {
+      "id": "vo_aqua_004",
+      "character": "aqua_llama",
+      "context": "passive",
+      "key": "land",
+      "text": "I can land that."
+    },
+    {
+      "id": "vo_aqua_005",
+      "character": "aqua_llama",
+      "context": "passive",
+      "key": "fine",
+      "text": "That's probably fine."
+    },
+    {
+      "id": "vo_aqua_006",
+      "character": "aqua_llama",
+      "context": "passive",
+      "key": "see",
+      "text": "Let's see what happens."
+    },
+    {
+      "id": "vo_aqua_007",
+      "character": "aqua_llama",
+      "context": "passive",
+      "key": "tires",
+      "text": "Needs new tires."
+    },
+    {
+      "id": "vo_aqua_008",
+      "character": "aqua_llama",
+      "context": "passive",
+      "key": "guy",
+      "text": "I got a guy for that."
+    },
+    {
+      "id": "vo_aqua_009",
+      "character": "aqua_llama",
+      "context": "passive",
+      "key": "goodtire",
+      "text": "That's a good tire."
+    },
+    {
+      "id": "vo_aqua_010",
+      "character": "aqua_llama",
+      "context": "passive",
+      "key": "light",
+      "text": "Light it up!"
+    },
+    {
+      "id": "vo_aqua_011",
+      "character": "aqua_llama",
+      "context": "passive",
+      "key": "beer1",
+      "text": "I shouldn't have had that beer."
+    },
+    {
+      "id": "vo_aqua_012",
+      "character": "aqua_llama",
+      "context": "passive",
+      "key": "beer2",
+      "text": "One beer was enough."
+    },
+    {
+      "id": "vo_aqua_013",
+      "character": "aqua_llama",
+      "context": "passive",
+      "key": "good",
+      "text": "I'm good, man."
+    },
+    {
+      "id": "vo_aqua_014",
+      "character": "aqua_llama",
+      "context": "passive",
+      "key": "nobrakes",
+      "text": "No brakes!"
+    },
+    {
+      "id": "vo_aqua_015",
+      "character": "aqua_llama",
+      "context": "passive",
+      "key": "sick",
+      "text": "That was sick!"
+    },
+    {
+      "id": "vo_aqua_016",
+      "character": "aqua_llama",
+      "context": "passive",
+      "key": "flip",
+      "text": "Let's do another flip!"
+    },
+    {
+      "id": "vo_aqua_017",
+      "character": "aqua_llama",
+      "context": "passive",
+      "key": "sendit",
+      "text": "Send it!"
+    },
+    {
+      "id": "vo_ice_001",
+      "character": "ice_llama",
+      "context": "ultimate",
+      "key": "dialogue",
+      "text": "SORRY, BOYS. I CAN'T MAKE IT."
+    },
+    {
+      "id": "vo_ice_002",
+      "character": "ice_llama",
+      "context": "passive",
+      "key": "sorry",
+      "text": "Sorry, boys. I can't make it."
+    },
+    {
+      "id": "vo_ice_003",
+      "character": "ice_llama",
+      "context": "passive",
+      "key": "work",
+      "text": "I've gotta work."
+    },
+    {
+      "id": "vo_ice_004",
+      "character": "ice_llama",
+      "context": "passive",
+      "key": "call",
+      "text": "I'm on call."
+    },
+    {
+      "id": "vo_ice_005",
+      "character": "ice_llama",
+      "context": "passive",
+      "key": "next",
+      "text": "Maybe next time."
+    },
+    {
+      "id": "vo_ice_006",
+      "character": "ice_llama",
+      "context": "passive",
+      "key": "cameup",
+      "text": "Something came up."
+    },
+    {
+      "id": "vo_ice_007",
+      "character": "ice_llama",
+      "context": "passive",
+      "key": "missed",
+      "text": "What'd I miss?"
+    },
+    {
+      "id": "vo_ice_008",
+      "character": "ice_llama",
+      "context": "passive",
+      "key": "trust",
+      "text": "Trust me, I'm a doctor."
+    },
+    {
+      "id": "vo_ice_009",
+      "character": "ice_llama",
+      "context": "passive",
+      "key": "exper",
+      "text": "This is experimental."
+    },
+    {
+      "id": "vo_ice_010",
+      "character": "ice_llama",
+      "context": "passive",
+      "key": "normal",
+      "text": "That's probably normal."
+    },
+    {
+      "id": "vo_ice_011",
+      "character": "ice_llama",
+      "context": "passive",
+      "key": "symp",
+      "text": "Interesting symptoms."
+    },
+    {
+      "id": "vo_ice_012",
+      "character": "ice_llama",
+      "context": "passive",
+      "key": "second",
+      "text": "Let's get a second opinion."
+    },
+    {
+      "id": "vo_ice_013",
+      "character": "ice_llama",
+      "context": "passive",
+      "key": "never",
+      "text": "I haven't seen that before."
+    },
+    {
+      "id": "vo_ice_014",
+      "character": "ice_llama",
+      "context": "passive",
+      "key": "out",
+      "text": "The doctor is out!"
+    },
+    {
+      "id": "vo_ice_015",
+      "character": "ice_llama",
+      "context": "passive",
+      "key": "pressure",
+      "text": "You might feel a little pressure."
+    },
+    {
+      "id": "vo_ice_016",
+      "character": "ice_llama",
+      "context": "passive",
+      "key": "nextyear",
+      "text": "I'll be there next year."
+    },
+    {
+      "id": "vo_ice_017",
+      "character": "ice_llama",
+      "context": "passive",
+      "key": "made",
+      "text": "I actually made it this time!"
+    },
+    {
+      "id": "vo_ice_018",
+      "character": "ice_llama",
+      "context": "passive",
+      "key": "interest",
+      "text": "This should be interesting."
+    },
+    {
+      "id": "vo_ice_019",
+      "character": "ice_llama",
+      "context": "passive",
+      "key": "gottawork",
+      "text": "Sorry, I've gotta work."
+    },
+    {
+      "id": "vo_grey_001",
+      "character": "grey_llama",
+      "context": "ultimate",
+      "key": "dialogue",
+      "text": "CAN YOU STOP?"
+    },
+    {
+      "id": "vo_grey_002",
+      "character": "grey_llama",
+      "context": "passive",
+      "key": "yeah",
+      "text": "Yeah."
+    },
+    {
+      "id": "vo_grey_003",
+      "character": "grey_llama",
+      "context": "passive",
+      "key": "okay",
+      "text": "Okay."
+    },
+    {
+      "id": "vo_grey_004",
+      "character": "grey_llama",
+      "context": "passive",
+      "key": "cool",
+      "text": "Cool."
+    },
+    {
+      "id": "vo_grey_005",
+      "character": "grey_llama",
+      "context": "passive",
+      "key": "nice",
+      "text": "Nice."
+    },
+    {
+      "id": "vo_grey_006",
+      "character": "grey_llama",
+      "context": "passive",
+      "key": "tired",
+      "text": "I'm tired."
+    },
+    {
+      "id": "vo_grey_007",
+      "character": "grey_llama",
+      "context": "passive",
+      "key": "fine",
+      "text": "That's fine."
+    },
+    {
+      "id": "vo_grey_008",
+      "character": "grey_llama",
+      "context": "passive",
+      "key": "dunno",
+      "text": "I don't know."
+    },
+    {
+      "id": "vo_grey_009",
+      "character": "grey_llama",
+      "context": "passive",
+      "key": "probably",
+      "text": "Probably."
+    },
+    {
+      "id": "vo_grey_010",
+      "character": "grey_llama",
+      "context": "passive",
+      "key": "guess",
+      "text": "I guess."
+    },
+    {
+      "id": "vo_grey_011",
+      "character": "grey_llama",
+      "context": "passive",
+      "key": "anybody",
+      "text": "Anybody got milk?"
+    },
+    {
+      "id": "vo_grey_012",
+      "character": "grey_llama",
+      "context": "passive",
+      "key": "goodmilk",
+      "text": "That's good milk."
+    },
+    {
+      "id": "vo_grey_013",
+      "character": "grey_llama",
+      "context": "passive",
+      "key": "stopchew",
+      "text": "Can you stop chewing?"
+    },
+    {
+      "id": "vo_grey_014",
+      "character": "grey_llama",
+      "context": "passive",
+      "key": "annoying",
+      "text": "That's annoying."
+    },
+    {
+      "id": "vo_grey_015",
+      "character": "grey_llama",
+      "context": "passive",
+      "key": "whatever",
+      "text": "Whatever."
+    },
+    {
+      "id": "vo_grey_016",
+      "character": "grey_llama",
+      "context": "passive",
+      "key": "metal",
+      "text": "Put some metal on."
+    },
+    {
+      "id": "vo_grey_017",
+      "character": "grey_llama",
+      "context": "passive",
+      "key": "unnecessary",
+      "text": "That was unnecessary."
+    },
+    {
+      "id": "vo_grey_018",
+      "character": "grey_llama",
+      "context": "passive",
+      "key": "serious",
+      "text": "Seriously."
+    },
+    {
+      "id": "vo_grey_019",
+      "character": "grey_llama",
+      "context": "passive",
+      "key": "please",
+      "text": "Please stop."
+    },
+    {
+      "id": "vo_grey_020",
+      "character": "grey_llama",
+      "context": "passive",
+      "key": "gettingannoying",
+      "text": "That's getting annoying."
+    },
+    {
+      "id": "vo_grey_021",
+      "character": "grey_llama",
+      "context": "passive",
+      "key": "notdoing",
+      "text": "I'm not doing this."
+    },
+    {
+      "id": "vo_grey_022",
+      "character": "grey_llama",
+      "context": "passive",
+      "key": "chewelse",
+      "text": "Can you chew somewhere else?"
+    },
+    {
+      "id": "vo_grey_023",
+      "character": "grey_llama",
+      "context": "passive",
+      "key": "stopq",
+      "text": "Can you stop?"
+    },
+    {
+      "id": "vo_grey_024",
+      "character": "grey_llama",
+      "context": "passive",
+      "key": "r1",
+      "text": "STOP FUCKING CHEWING!"
+    },
+    {
+      "id": "vo_grey_025",
+      "character": "grey_llama",
+      "context": "passive",
+      "key": "r2",
+      "text": "SHUT UP!"
+    },
+    {
+      "id": "vo_grey_026",
+      "character": "grey_llama",
+      "context": "passive",
+      "key": "r3",
+      "text": "ENOUGH!"
+    },
+    {
+      "id": "vo_grey_027",
+      "character": "grey_llama",
+      "context": "passive",
+      "key": "r4",
+      "text": "I CAN STILL HEAR IT!"
+    },
+    {
+      "id": "vo_grey_028",
+      "character": "grey_llama",
+      "context": "passive",
+      "key": "r5",
+      "text": "STOP!"
+    },
+    {
+      "id": "vo_blank_001",
+      "character": "blank_llama",
+      "context": "ultimate",
+      "key": "dialogue",
+      "text": "WHO PUT THESE FUCKING SHELVES HERE?"
+    },
+    {
+      "id": "vo_blank_002",
+      "character": "blank_llama",
+      "context": "passive",
+      "key": "notright",
+      "text": "That’s not right."
+    },
+    {
+      "id": "vo_blank_003",
+      "character": "blank_llama",
+      "context": "passive",
+      "key": "calc",
+      "text": "Hold on, let me calculate that."
+    },
+    {
+      "id": "vo_blank_004",
+      "character": "blank_llama",
+      "context": "passive",
+      "key": "already",
+      "text": "I already made a spreadsheet."
+    },
+    {
+      "id": "vo_blank_005",
+      "character": "blank_llama",
+      "context": "passive",
+      "key": "inthe",
+      "text": "It’s in the spreadsheet."
+    },
+    {
+      "id": "vo_blank_006",
+      "character": "blank_llama",
+      "context": "passive",
+      "key": "addup",
+      "text": "That doesn’t add up."
+    },
+    {
+      "id": "vo_blank_007",
+      "character": "blank_llama",
+      "context": "passive",
+      "key": "ineff",
+      "text": "That’s inefficient."
+    },
+    {
+      "id": "vo_blank_008",
+      "character": "blank_llama",
+      "context": "passive",
+      "key": "symm",
+      "text": "It’s not symmetrical."
+    },
+    {
+      "id": "vo_blank_009",
+      "character": "blank_llama",
+      "context": "passive",
+      "key": "mm",
+      "text": "That’s one millimeter off."
+    },
+    {
+      "id": "vo_blank_010",
+      "character": "blank_llama",
+      "context": "passive",
+      "key": "optim",
+      "text": "I can optimize that."
+    },
+    {
+      "id": "vo_blank_011",
+      "character": "blank_llama",
+      "context": "passive",
+      "key": "anybody",
+      "text": "Anybody got a {beer}?"
+    },
+    {
+      "id": "vo_blank_012",
+      "character": "blank_llama",
+      "context": "passive",
+      "key": "xp",
+      "text": "I’m gaining XP."
+    },
+    {
+      "id": "vo_blank_013",
+      "character": "blank_llama",
+      "context": "passive",
+      "key": "waste",
+      "text": "That’s a waste of resources."
+    },
+    {
+      "id": "vo_blank_014",
+      "character": "blank_llama",
+      "context": "passive",
+      "key": "another",
+      "text": "Let me make another spreadsheet."
+    },
+    {
+      "id": "vo_blank_015",
+      "character": "blank_llama",
+      "context": "passive",
+      "key": "u2",
+      "text": "THESE AREN’T EVEN LEVEL!"
+    },
+    {
+      "id": "vo_blank_016",
+      "character": "blank_llama",
+      "context": "passive",
+      "key": "u3",
+      "text": "I’M TAKING THESE DOWN!"
+    },
+    {
+      "id": "vo_blank_017",
+      "character": "blank_llama",
+      "context": "passive",
+      "key": "u4",
+      "text": "WHO INSTALLED THIS SHIT?"
+    },
+    {
+      "id": "vo_blank_018",
+      "character": "blank_llama",
+      "context": "passive",
+      "key": "u5",
+      "text": "THIS DOESN’T MAKE ANY SENSE!"
+    },
+    {
+      "id": "vo_blank_019",
+      "character": "blank_llama",
+      "context": "passive",
+      "key": "u6",
+      "text": "FUCK THESE SHELVES!"
+    },
+    {
+      "id": "vo_blank_020",
+      "character": "blank_llama",
+      "context": "passive",
+      "key": "u7",
+      "text": "THAT’S NOT EVEN CENTERED!"
+    },
+    {
+      "id": "vo_blank_021",
+      "character": "blank_llama",
+      "context": "passive",
+      "key": "p1",
+      "text": "I’ll put it in the spreadsheet."
+    },
+    {
+      "id": "vo_blank_022",
+      "character": "blank_llama",
+      "context": "passive",
+      "key": "p2",
+      "text": "How much were those shelves?"
+    },
+    {
+      "id": "vo_blank_023",
+      "character": "blank_llama",
+      "context": "passive",
+      "key": "p3",
+      "text": "I can calculate the damages."
+    },
+    {
+      "id": "vo_blank_024",
+      "character": "blank_llama",
+      "context": "passive",
+      "key": "p4",
+      "text": "That was inefficient."
+    },
+    {
+      "id": "vo_blank_025",
+      "character": "blank_llama",
+      "context": "passive",
+      "key": "p5",
+      "text": "Anybody got another {beer}?"
+    },
+    {
+      "id": "vo_blank_026",
+      "character": "blank_llama",
+      "context": "rivalries",
+      "key": "0",
+      "text": "THAT’S MY PARENTS’ BATHROOM!"
+    },
+    {
+      "id": "vo_blank_027",
+      "character": "blank_llama",
+      "context": "rivalries",
+      "key": "1",
+      "text": "WHAT THE FUCK ARE YOU DOING?"
+    },
+    {
+      "id": "vo_fall_001",
+      "character": "fall_llama",
+      "context": "ultimate",
+      "key": "dialogue",
+      "text": "WHO THE FUCK IS NAKED AT MY PARENTS’ CABIN?!"
+    },
+    {
+      "id": "vo_fall_002",
+      "character": "fall_llama",
+      "context": "passive",
+      "key": "right",
+      "text": "I’m right."
+    },
+    {
+      "id": "vo_fall_003",
+      "character": "fall_llama",
+      "context": "passive",
+      "key": "wrong",
+      "text": "You’re wrong."
+    },
+    {
+      "id": "vo_fall_004",
+      "character": "fall_llama",
+      "context": "passive",
+      "key": "notsaid",
+      "text": "That’s not what I said."
+    },
+    {
+      "id": "vo_fall_005",
+      "character": "fall_llama",
+      "context": "passive",
+      "key": "ISaid",
+      "text": "Because I said so."
+    },
+    {
+      "id": "vo_fall_006",
+      "character": "fall_llama",
+      "context": "passive",
+      "key": "told",
+      "text": "I already told you."
+    },
+    {
+      "id": "vo_fall_007",
+      "character": "fall_llama",
+      "context": "passive",
+      "key": "rules",
+      "text": "That’s against the rules."
+    },
+    {
+      "id": "vo_fall_008",
+      "character": "fall_llama",
+      "context": "passive",
+      "key": "cams",
+      "text": "I checked the cameras."
+    },
+    {
+      "id": "vo_fall_009",
+      "character": "fall_llama",
+      "context": "passive",
+      "key": "saw",
+      "text": "I saw everything."
+    },
+    {
+      "id": "vo_fall_010",
+      "character": "fall_llama",
+      "context": "passive",
+      "key": "notallowed",
+      "text": "That’s not allowed."
+    },
+    {
+      "id": "vo_fall_011",
+      "character": "fall_llama",
+      "context": "passive",
+      "key": "cabin",
+      "text": "It’s my parents’ cabin."
+    },
+    {
+      "id": "vo_fall_012",
+      "character": "fall_llama",
+      "context": "passive",
+      "key": "listen",
+      "text": "Everybody needs to listen."
+    },
+    {
+      "id": "vo_fall_013",
+      "character": "fall_llama",
+      "context": "passive",
+      "key": "notdoing",
+      "text": "That’s not how we’re doing it."
+    },
+    {
+      "id": "vo_fall_014",
+      "character": "fall_llama",
+      "context": "passive",
+      "key": "who",
+      "text": "Who said you could do that?"
+    },
+    {
+      "id": "vo_fall_015",
+      "character": "fall_llama",
+      "context": "passive",
+      "key": "nobody",
+      "text": "Nobody asked you."
+    },
+    {
+      "id": "vo_fall_016",
+      "character": "fall_llama",
+      "context": "passive",
+      "key": "seeTold",
+      "text": "See? I told you."
+    },
+    {
+      "id": "vo_fall_017",
+      "character": "fall_llama",
+      "context": "passive",
+      "key": "camsaw",
+      "text": "I saw that on the camera."
+    },
+    {
+      "id": "vo_fall_018",
+      "character": "fall_llama",
+      "context": "passive",
+      "key": "imright",
+      "text": "I’M RIGHT!"
+    },
+    {
+      "id": "vo_fall_019",
+      "character": "fall_llama",
+      "context": "passive",
+      "key": "youwrong",
+      "text": "YOU’RE WRONG!"
+    },
+    {
+      "id": "vo_fall_020",
+      "character": "fall_llama",
+      "context": "passive",
+      "key": "notwork",
+      "text": "THAT’S NOT HOW IT WORKS!"
+    },
+    {
+      "id": "vo_fall_021",
+      "character": "fall_llama",
+      "context": "passive",
+      "key": "nope",
+      "text": "Nope. Still right."
+    },
+    {
+      "id": "vo_fall_022",
+      "character": "fall_llama",
+      "context": "passive",
+      "key": "u1",
+      "text": "EVERYBODY LISTEN TO ME!"
+    },
+    {
+      "id": "vo_fall_023",
+      "character": "fall_llama",
+      "context": "passive",
+      "key": "u2",
+      "text": "CABIN LOCKDOWN!"
+    },
+    {
+      "id": "vo_fall_024",
+      "character": "fall_llama",
+      "context": "passive",
+      "key": "u3",
+      "text": "FOLLOW THE FUCKING RULES!"
+    },
+    {
+      "id": "vo_fall_025",
+      "character": "fall_llama",
+      "context": "passive",
+      "key": "u4",
+      "text": "EVERYTHING IS ON CAMERA!"
+    },
+    {
+      "id": "vo_fall_026",
+      "character": "fall_llama",
+      "context": "passive",
+      "key": "u5",
+      "text": "PUT YOUR CLOTHES ON!"
+    },
+    {
+      "id": "vo_fall_027",
+      "character": "fall_llama",
+      "context": "passive",
+      "key": "u6",
+      "text": "NO EXCEPTIONS!"
+    },
+    {
+      "id": "vo_fall_028",
+      "character": "fall_llama",
+      "context": "passive",
+      "key": "u7",
+      "text": "I MAKE THE RULES!"
+    },
+    {
+      "id": "vo_fall_029",
+      "character": "fall_llama",
+      "context": "passive",
+      "key": "u8",
+      "text": "I WAS RIGHT THE ENTIRE FUCKING TIME!"
+    },
+    {
+      "id": "vo_fall_030",
+      "character": "fall_llama",
+      "context": "passive",
+      "key": "d1",
+      "text": "That shouldn’t count."
+    },
+    {
+      "id": "vo_fall_031",
+      "character": "fall_llama",
+      "context": "passive",
+      "key": "d2",
+      "text": "The rules weren’t clear."
+    },
+    {
+      "id": "vo_fall_032",
+      "character": "fall_llama",
+      "context": "passive",
+      "key": "d3",
+      "text": "That’s not fair."
+    },
+    {
+      "id": "vo_fall_033",
+      "character": "fall_llama",
+      "context": "passive",
+      "key": "d4",
+      "text": "I’m still right."
+    },
+    {
+      "id": "vo_fall_034",
+      "character": "fall_llama",
+      "context": "passive",
+      "key": "d5",
+      "text": "I’m checking the footage."
+    },
+    {
+      "id": "vo_fall_035",
+      "character": "fall_llama",
+      "context": "rivalries",
+      "key": "0",
+      "text": "PUT YOUR FUCKING CLOTHES ON!"
+    },
+    {
+      "id": "vo_fall_036",
+      "character": "fall_llama",
+      "context": "rivalries",
+      "key": "1",
+      "text": "YOU’RE ON CAMERA!"
+    },
+    {
+      "id": "vo_fall_037",
+      "character": "fall_llama",
+      "context": "rivalries",
+      "key": "2",
+      "text": "NOT AT MY PARENTS’ CABIN!"
+    },
+    {
+      "id": "vo_fall_038",
+      "character": "fall_llama",
+      "context": "rivalries",
+      "key": "3",
+      "text": "I’M CHECKING THE FOOTAGE!"
+    },
+    {
+      "id": "vo_fall_039",
+      "character": "fall_llama",
+      "context": "rivalries (reply)",
+      "key": "reply",
+      "text": "Relax."
+    },
+    {
+      "id": "vo_fall_040",
+      "character": "fall_llama",
+      "context": "rivalries",
+      "key": "0",
+      "text": "WHO AUTHORIZED THAT?"
+    },
+    {
+      "id": "vo_fall_041",
+      "character": "fall_llama",
+      "context": "rivalries",
+      "key": "1",
+      "text": "YOU CAN’T JUST TAKE THOSE DOWN!"
+    },
+    {
+      "id": "vo_fall_042",
+      "character": "fall_llama",
+      "context": "rivalries",
+      "key": "2",
+      "text": "THAT’S AGAINST THE RULES!"
+    },
+    {
+      "id": "vo_fall_043",
+      "character": "fall_llama",
+      "context": "rivalries (reply)",
+      "key": "reply",
+      "text": "It’s in the spreadsheet."
+    },
+    {
+      "id": "vo_fall_044",
+      "character": "fall_llama",
+      "context": "rivalries",
+      "key": "0",
+      "text": "Of course he didn’t show up."
+    },
+    {
+      "id": "vo_red_014",
+      "character": "red_llama",
+      "context": "opening cinematic",
+      "key": "red",
+      "text": "I’m gonna yarn your turnips!"
+    },
+    {
+      "id": "vo_grey_029",
+      "character": "grey_llama",
+      "context": "victory ceremony (last)",
+      "key": "last",
+      "text": "I’m tired."
+    },
+    {
+      "id": "vo_fall_045",
+      "character": "fall_llama",
+      "context": "victory ceremony (first)",
+      "key": "first",
+      "text": "I told you I was right!"
+    },
+    {
+      "id": "vo_blue_002",
+      "character": "blue_llama",
+      "context": "voice",
+      "key": "arrest",
+      "text": "You're under arrest!"
+    },
+    {
+      "id": "vo_blue_003",
+      "character": "blue_llama",
+      "context": "voice",
+      "key": "stop",
+      "text": "Stop resisting!"
+    },
+    {
+      "id": "vo_blue_004",
+      "character": "blue_llama",
+      "context": "voice",
+      "key": "pants",
+      "text": "Where are my pants?"
+    },
+    {
+      "id": "vo_blue_005",
+      "character": "blue_llama",
+      "context": "voice",
+      "key": "misd",
+      "text": "That's a misdemeanor."
+    },
+    {
+      "id": "vo_blue_006",
+      "character": "blue_llama",
+      "context": "voice",
+      "key": "beans",
+      "text": "Nobody touches my beans."
+    },
+    {
+      "id": "vo_blue_007",
+      "character": "blue_llama",
+      "context": "voice",
+      "key": "cause",
+      "text": "I've got probable cause."
+    },
+    {
+      "id": "vo_blue_008",
+      "character": "blue_llama",
+      "context": "voice",
+      "key": "right",
+      "text": "You have the right to remain beaned."
+    },
+    {
+      "id": "vo_orange_002",
+      "character": "orange_llama",
+      "context": "voice",
+      "key": "hehe",
+      "text": "Hehehehe."
+    },
+    {
+      "id": "vo_orange_003",
+      "character": "orange_llama",
+      "context": "voice",
+      "key": "hold",
+      "text": "Hold my beer."
+    },
+    {
+      "id": "vo_orange_004",
+      "character": "orange_llama",
+      "context": "voice",
+      "key": "one",
+      "text": "One more."
+    },
+    {
+      "id": "vo_orange_005",
+      "character": "orange_llama",
+      "context": "voice",
+      "key": "hilarious",
+      "text": "That's hilarious."
+    },
+    {
+      "id": "vo_orange_006",
+      "character": "orange_llama",
+      "context": "voice",
+      "key": "good",
+      "text": "I'm good, I'm good."
+    },
+    {
+      "id": "vo_orange_007",
+      "character": "orange_llama",
+      "context": "voice",
+      "key": "watch",
+      "text": "Watch this."
+    },
+    {
+      "id": "vo_orange_008",
+      "character": "orange_llama",
+      "context": "voice",
+      "key": "invited",
+      "text": "Who invited all these guys?"
+    },
+    {
+      "id": "vo_orange_009",
+      "character": "orange_llama",
+      "context": "voice",
+      "key": "more",
+      "text": "Oh, there's more of me!"
+    },
+    {
+      "id": "vo_orange_010",
+      "character": "orange_llama",
+      "context": "voice",
+      "key": "boys",
+      "text": "The boys are here!"
+    },
+    {
+      "id": "vo_orange_011",
+      "character": "orange_llama",
+      "context": "voice",
+      "key": "cheers",
+      "text": "Cheers!"
+    },
+    {
+      "id": "vo_orange_012",
+      "character": "orange_llama",
+      "context": "voice",
+      "key": "notdrunk",
+      "text": "I'm not even that drunk."
+    },
+    {
+      "id": "vo_orange_013",
+      "character": "orange_llama",
+      "context": "voice",
+      "key": "another",
+      "text": "Anyone got another beer?"
+    },
+    {
+      "id": "vo_orange_014",
+      "character": "orange_llama",
+      "context": "voice",
+      "key": "crazy",
+      "text": "Hehehe, that's crazy."
+    },
+    {
+      "id": "vo_aqua_018",
+      "character": "aqua_llama",
+      "context": "Kahler Farms ambient comment",
+      "key": null,
+      "text": "Green tractor, stacked tyres… this is basically a stunt course. I'm not saying I'll jump it. I'm saying I've measured it."
+    },
+    {
+      "id": "vo_black_002",
+      "character": "black_llama",
+      "context": "Kahler Farms ambient comment",
+      "key": null,
+      "text": "Don't look now — the deer on the far hill are watching us. They've been there the whole fight."
+    }
+  ]
+}

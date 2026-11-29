@@ -1,0 +1,69 @@
+# The Llama Games: Llama Royale — Project Handoff
+
+Paste or attach this file at the start of a new Claude conversation, together with `llama-royale.zip`, so the work can continue where it stopped (browser version v33, 28 November 2026).
+
+## What it is
+A 3D Smash-style platform fighter starring 13 characters based on real friends. Developed and published by **Schneeburg Gaming**, a division of **Schneeburg Industries**. The franchise is **The Llama Games**, and this is its first game. Tagline: *Let the Chaos Begin*. The plan:
+1. The browser prototype (this project) is the complete, tested rulebook.
+2. Migrate to **Unreal Engine 5**. The first hands-on playtest happens only after that.
+3. **Online play and a Steam release** come eventually. The legal side waits until the end, but everything must be coded for online and Steam now.
+
+## Characters (playable order)
+Neon, Black, Blue, Orange, Gold, Red, Green, White, Aqua, Ice, Grey, Blank and Fall Llama. Every character's data is in `src/characters/<id>/character.js`; abilities, visuals and audio files sit beside it.
+
+## Arena
+Kahler Farms, Cadillac, Michigan. It is the only arena. Design: `KAHLER_FARMS_DESIGN.md`.
+
+## How the project works
+- `src/` holds the modules. `node tools/build.js` builds one HTML file at `dist/llama-royale.html`. Load order: `tools/manifest.js`.
+- **Pure layer:** `sim`, `config`, `ai`, `app`, `arena`, and each character's `character.js` and `abilities.js`. It has no THREE, DOM or `Math.random`, runs at a fixed 60 Hz with seeded randomness, and is deterministic, ready for rollback netcode and a C++ port.
+- **Browser layer:** `render`, `ui`, `audio`, `input` and `main.js`.
+- **Tests:** run `npm test` for the full chain. These are 21 suites, all passing at v33. `tests/smoke-browser.js` and `tests/menu.test.js` run the bundled game with a stand-in THREE and a fake DOM.
+- **Exports:** run `npm run export-arena`, `export-menu`, `export-cinematic`, `export-quotes` and `export-victory`. They produce portable JSON for Unreal.
+- The game is published as a private Claude artifact, at version 33. On a new account it has to be republished as a new artifact from `dist/llama-royale.html`.
+
+## Systems built (each has a design doc)
+| System | Doc |
+|---|---|
+| Combat, pacing, characters, AI difficulty, teams | `docs/GAMEPLAY.md`, `README.md` |
+| Battle HUD | `UNREAL_MIGRATION.md` §4g |
+| Kahler Farms, Farm Chaos hazards (off by default) | `KAHLER_FARMS_DESIGN.md` |
+| Branding, startup, menus, match setup, character and arena select, lobby, loading, pause, settings, saves | `MENU_SYSTEM_DESIGN.md` |
+| 44.9 s opening cinematic (13 character intros) | `OPENING_CINEMATIC_DESIGN.md`, `OPENING_CINEMATIC_TIMELINE.json` |
+| Placements, victory ceremony, results, awards, career stats | `VICTORY_SEQUENCE_DESIGN.md` plus the JSON schemas |
+| Audio plan, asset list, voice lines | `AUDIO_PRODUCTION_PLAN.md`, `AUDIO_ASSET_MANIFEST.json`, `VOICE_LINES.json` |
+| Unreal migration plan | `UNREAL_MIGRATION.md` |
+
+## Standing decisions and preferences (keep following these)
+- **No on-screen text when characters speak.** Lines are audio-only and catalogued in `VOICE_LINES.json`. Names, placements and captions are fine.
+- **Code for online and Steam now; legal later.** That means:
+  - a deterministic sim where the only thing players send is input
+  - one authoritative match-results object
+  - store features (achievements, cloud saves) behind one interface
+  - real brand names routed through one config so they can be swapped at the end
+- **Online plan:** rollback netcode. The sim gets ported to C++ in Unreal, with Blueprints for visuals and UI. Steam lobbies and relay. Probably 2–4 players online, 8 locally.
+- **Better graphics and realistic models come in Unreal,** not in the browser. Art style is still to be decided, leaning stylised-realistic.
+- **Matthew is often on mobile and cannot playtest.** Never claim visuals, audio or feel are verified. Every report separates what was verified by execution from what is unverified.
+- Keep status updates short. Commit to git only when asked.
+
+## Open items
+- **Orange Llama camera report:** "after Orange's ultimate the screen didn't refocus." Not reproduced headlessly; waiting for details of what was on screen.
+- **Animation style:** questions sent and not yet answered. Overall feel, speed, physical comedy, reference games.
+- **Character references:** photos, heights, outfits and props for each friend, to be sent.
+- **Music:** real tracks to replace the synth placeholders (menu theme, opening score, battle loop, fanfare, 13 stingers, ultimate songs).
+- **Official Schneeburg logos** have not been supplied yet; typography placeholders are in use.
+- **Pre-Unreal checklist** was given in chat: back up the project, choose the hardware, learn UE5 basics, vertical slice of Neon vs a dummy, then the C++ sim port and 2-player online over Steam.
+- **Known gaps** are listed at the end of each design doc.
+
+## Llama Radio and the soundtrack (added after v33)
+- The 14 supplied MP3s are in `assets/soundtrack/`, byte-identical to the originals (the build checks sha256 against `analysis.json`). Titles, order and roles: `src/config/soundtrack.js`. Duration, loudness gain and the victory entry point come from `python3 tools/analyze-soundtrack.py`. To add a track: one row in the config, the file, re-run the analysis.
+- One manager, `src/audio/music.js`: Main Theme from the first screen after the click-to-start gate through the title, Retro 8-Bit as the first song at the main menu and through every menu and selection screen, a shuffled playlist of enabled tracks in battle, Main Theme at its climax for victory/results. Llama Radio (`radio` state, main menu) controls it. Settings: mute all, music/sound/voice/announcer/menu/cinematic volumes, Now Playing card, gameplay shuffle. Prefs persist in the save (`radio`).
+- The soundtrack is not embedded (84 MB). `dist/soundtrack/` must be published beside the page; the artifact needs two publishes (64 MB limit each).
+- UNVERIFIED: how it sounds, and playback in the published page. The opening cinematic is not beat-matched to the Main Theme.
+
+## Session: playtest fixes + GitHub move (Nov 28, 2026)
+- Retro 8-Bit Edition is now the main-menu / select-screen song (`src/config/soundtrack.js` contexts).
+- "Invisible players at match start": spawn protection used to hide the body every 5 frames (strobe). Now the body stays visible and pulses a soft white emissive (`src/render/renderer.js`). Unverified visually.
+- Blue Llama ult "light-blue screen": root cause NOT found. Defensive changes: sphere flash rings render FrontSide only (`src/render/effects.js`), cutscene light overlay `#cutL` is cleared when no cutscene runs (`src/ui/hud.js`). Still need from the owner: which phase it happens in (cutscene / cannon firing / finale / after).
+- Repo prepared for GitHub: `.github/workflows/playtest.yml` (npm test + build + GitHub Pages deploy), issue templates, `PLAYTESTING.md`, `CLAUDE.md`. `dist/` is git-ignored (CI rebuilds it).
+- Published artifact (older Claude account flow): https://claude.ai/artifact/Dewaz8MFTuh3wPaN4JcWer

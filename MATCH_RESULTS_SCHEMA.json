@@ -1,0 +1,221 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "llama-royale.match-results/1",
+  "title": "Final match results (authoritative; sim/results.js)",
+  "type": "object",
+  "required": [
+    "schema",
+    "frame",
+    "durationFrames",
+    "reason",
+    "timeUp",
+    "suddenDeath",
+    "draw",
+    "winnerIds",
+    "winnerTeam",
+    "mode",
+    "fighters",
+    "placements"
+  ],
+  "properties": {
+    "schema": {
+      "const": "llama-royale.match-results/1"
+    },
+    "frame": {
+      "type": "integer"
+    },
+    "durationFrames": {
+      "type": "integer",
+      "description": "60 per second"
+    },
+    "reason": {
+      "enum": [
+        "last_standing",
+        "time",
+        "draw",
+        "humans_out",
+        "unknown"
+      ]
+    },
+    "timeUp": {
+      "type": "boolean"
+    },
+    "suddenDeath": {
+      "type": "boolean"
+    },
+    "draw": {
+      "type": "boolean"
+    },
+    "winnerIds": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      },
+      "description": "every fighter placed 1st (several for a team win or a shared first place)"
+    },
+    "winnerTeam": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "mode": {
+      "enum": [
+        "ffa",
+        "team"
+      ]
+    },
+    "fighters": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 8
+    },
+    "placements": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "place",
+          "tied",
+          "character",
+          "controller",
+          "team",
+          "lives",
+          "eliminated",
+          "stats"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "place": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8,
+            "description": "competition ranking: ties share a place (1, 2, 2, 4)"
+          },
+          "tied": {
+            "type": "boolean"
+          },
+          "character": {
+            "type": "string"
+          },
+          "controller": {
+            "enum": [
+              "human",
+              "bot"
+            ]
+          },
+          "team": {
+            "type": "integer"
+          },
+          "difficulty": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lives": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "null = unlimited lives"
+          },
+          "eliminated": {
+            "type": "boolean"
+          },
+          "outFrame": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "stats": {
+            "type": "object",
+            "properties": {
+              "kos": {
+                "type": "integer"
+              },
+              "falls": {
+                "type": "integer"
+              },
+              "selfFalls": {
+                "type": "integer"
+              },
+              "envFalls": {
+                "type": "integer"
+              },
+              "dealt": {
+                "type": "number"
+              },
+              "taken": {
+                "type": "number"
+              },
+              "ults": {
+                "type": "integer"
+              },
+              "maxKnockback": {
+                "type": "number"
+              },
+              "airFrames": {
+                "type": "integer"
+              },
+              "survivalFrames": {
+                "type": "integer"
+              },
+              "maxDeficit": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      }
+    },
+    "teams": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "properties": {
+          "team": {
+            "type": "integer"
+          },
+          "place": {
+            "type": "integer"
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          }
+        }
+      }
+    },
+    "decisive": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "the last knock-out: id, by, env, x, y, z, frame"
+    }
+  },
+  "rankingRules": [
+    "Fighters still standing rank above eliminated fighters.",
+    "Standing fighters: more lives left, then lower damage % (time-limit tiebreak); the declared winner is always first.",
+    "Eliminated fighters: later elimination ranks higher; the first eliminated finishes last.",
+    "Fighters removed when time ran out into sudden death are ordered by the lives / damage they had at that moment.",
+    "Equal keys tie (same-frame eliminations, equal lives + damage): competition ranking.",
+    "A sudden death nobody finishes: the established rule (most damage dealt) names the winner; if equal, everyone standing shares first.",
+    "Time limit without sudden death and a tie: the tied leaders share first.",
+    "Teams: rank teams (winner, then members standing, total lives, damage, last elimination); every member takes the team place.",
+    "Damage dealt and eliminations never change placements.",
+    "Results are final once the match ends: the simulation stops."
+  ]
+}
