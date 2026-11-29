@@ -198,5 +198,61 @@ t('identity mechanics stay deterministic across a bot brawl with all of them act
   const a = play(); ok(+a.split('|')[0] > 20, 'bots actually fight: ' + a.split('|')[0] + ' hits'); ok(a === play(), 'identical');
 });
 
+console.log('Ultimate overhaul (all 13, both arenas)');
+const ULTS = LR.characters.ids().filter(id => id !== 'training_dummy' && LR.characters.get(id).profile);
+function ultRun(id, arena, extra) {
+  const roster = [{ character: id, controller: 'human' }].concat([0, 1, 2].map(() => ({ character: 'training_dummy', controller: 'bot', behavior: 'stationary' })));
+  const m = sim.createMatch({ arena, ruleset: 'ffa', seed: 11, roster, match: { preset: 'custom', lives: 'unlimited', minutes: 0, instantUlt: false, farmChaos: 'off', arenaSize: 'standard' } });
+  const [a, ...d] = m.fighters; m.critAt = 1e12; a.x = 0; a.z = 0; const P = [[4, 0], [-3, 5], [1, -7]]; d.forEach((o, i) => { o.x = P[i][0]; o.z = P[i][1]; o.y = sim.floorBelow(m, { x: o.x, y: 20, z: o.z }) > -50 ? sim.floorBelow(m, { x: o.x, y: 20, z: o.z }) : 0; });
+  for (let i = 0; i < 5; i++) sim.step(m, {});
+  a.meter = 100; a.ultReady = true; a.ultCd = 0; let n = 0, started = false, hits = 0, impacts = 0, err = null; const evs = {};
+  try {
+    sim.step(m, { 0: { ultimate: true } });
+    for (; n < 4000; n++) {
+      const aim = d.find(o => sim.alive(o)); sim.step(m, { 0: aim ? { aim: { x: aim.x - a.x, z: aim.z - a.z } } : {} });
+      for (const e of m.events) { evs[e.type] = (evs[e.type] || 0) + 1; if (e.type === 'hit' && e.attacker === 0 && e.target !== 0) hits++; if (e.type === 'ult_impact') impacts++; if (e.type === 'cutscene_start') started = true; }
+      m.events.length = 0; if (extra) extra(m, n);
+      if (started && !m.cutscene && !a.ultActive && a.state !== 'ult' && !m.emitters.some(x => x.owner === 0)) break;
+    }
+    for (let i = 0; i < 900; i++) { sim.step(m, {}); m.events.length = 0; }        // lingering hazards (bean puddles, sand / corn piles) expire on their own within 15 s
+  } catch (x) { err = x; }
+  return { m, a, n, started, hits, impacts, err, evs };
+}
+for (const arena of ['default', 'kahler_farms']) {
+  t('every ultimate activates, plays its cinematic, hits, finishes and cleans up on ' + arena, () => {
+    const bad = [];
+    for (const id of ULTS) {
+      const r = ultRun(id, arena);
+      if (r.err) { bad.push(id + ': ' + r.err.message); continue; }
+      if (!r.started) bad.push(id + ': no cinematic'); if (r.n >= 4000) bad.push(id + ': never ended'); if (r.hits < 1) bad.push(id + ': hit nothing');
+      if (r.a.ultActive || r.a.state === 'ult' || r.m.cutscene) bad.push(id + ': control not restored (' + r.a.state + ')');
+      const left = r.m.entities.filter(e => e.owner === 0 && e.life > 1 && e.life < 1e6 && !e.decoy); if (left.length) bad.push(id + ': leftovers ' + left.map(e => e.visual && e.visual.id).join(','));
+      if (r.m.emitters.some(e => e.owner === 0)) bad.push(id + ': emitter left');
+      if (!(r.a.y > -5)) bad.push(id + ': owner fell (' + r.a.y.toFixed(1) + ')');
+      for (const f of r.m.fighters) if (![f.x, f.y, f.z, f.dmg].every(Number.isFinite)) bad.push(id + ': NaN');
+    }
+    ok(!bad.length, bad.join(' | '));
+  });
+}
+t('major ultimate impacts freeze the victim (hitstop) and announce themselves; most ultimates produce at least one', () => {
+  let withImpact = 0; for (const id of ULTS) if (ultRun(id, 'default').impacts > 0) withImpact++;
+  ok(withImpact >= 9, withImpact + ' / ' + ULTS.length + ' ultimates had a major impact');
+  const g = duel('neon_llama', 'training_dummy'); g.a.ultActive = true; sim.resolveHit(g.m, g.a, g.b, sim.makeHit({ damage: 12, knockback: { base: .3, scale: .004 }, lift: { base: .2, scale: 0 }, stun: 20, strength: 'projectile' }, { dir: { x: 0, z: 1 } }));
+  ok(g.b.hitstop >= B.hitstop.ultMajor, 'victim hitstop ' + g.b.hitstop); ok(g.m.events.some(e => e.type === 'ult_impact'), 'event');
+});
+t('two ultimates fired on the same frame never break the game: both finish, the cinematic slot is free, everyone is back in control', () => {
+  const pairs = [['neon_llama', 'grey_llama'], ['green_llama', 'black_llama'], ['fall_llama', 'blank_llama'], ['orange_llama', 'gold_llama'], ['aqua_llama', 'white_llama'], ['blue_llama', 'red_llama'], ['ice_llama', 'neon_llama']];
+  for (const [x, y] of pairs) {
+    const m = sim.createMatch({ arena: 'default', ruleset: 'ffa', seed: 5, roster: [{ character: x, controller: 'human' }, { character: y, controller: 'human' }, { character: 'training_dummy', controller: 'bot', behavior: 'stationary' }], match: { preset: 'custom', lives: 'unlimited', minutes: 0, farmChaos: 'off' } });
+    m.critAt = 1e12; for (let i = 0; i < 5; i++) sim.step(m, {}); m.fighters[0].meter = m.fighters[1].meter = 100;
+    sim.step(m, { 0: { ultimate: true }, 1: { ultimate: true } }); let n = 0;
+    for (; n < 6000; n++) { sim.step(m, { 0: n === 200 ? { ultimate: true } : {}, 1: n === 200 ? { ultimate: true } : {} }); m.events.length = 0; if (n > 300 && !m.cutscene && !m.fighters.some(f => f.ultActive || f.state === 'ult') && !m.emitters.length) break; }
+    ok(n < 6000, x + '+' + y + ' never settled'); ok(!m.cutscene, 'cinematic slot free'); ok(m.fighters.every(f => [f.x, f.y, f.z].every(Number.isFinite)), 'finite');
+  }
+});
+t('ultimates stay deterministic (same seed, same result) for every character', () => {
+  for (const id of ULTS) { const sig = () => { const r = ultRun(id, 'kahler_farms'); return r.n + ':' + r.m.fighters.map(f => f.dmg.toFixed(3) + '/' + f.x.toFixed(3)).join(','); }; ok(sig() === sig(), id); }
+});
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

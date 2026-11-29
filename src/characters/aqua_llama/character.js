@@ -202,7 +202,7 @@
       },
       drive: {
         frames: 420, phases: [0, 130, 280],                                // Burnout / Full Send / No Brakes
-        speed: [.30, .38, .46], turn: [.075, .085, .095], accel: .06, jump: .30, gravity: .012, hitR: 2.1, vertical: 2.3, edge: 1.1,
+        speed: [.30, .38, .46], turn: [.075, .085, .095], accel: .06, jump: .30, gravity: .012, hitR: 2.6, vertical: 2.3, edge: 1.1,
         hit: { damage: [7, 8.5, 10], knockback: { base: [.22, .26, .30], scale: .0036 }, lift: { base: .16, scale: .0016 }, stun: 18, strength: 'heavy', fx: 'aqua_car', shield: sh(10, .05), shake: { amount: .3, scope: 'involved', onShield: true } },
         gap: 36, budget: 36,                                                // per victim: at least 36 frames between car hits and at most 36% from the car in total
         tire: { every: [0, 64, 40], max: 4, speed: .26, rollMax: .40, life: 170, mn: 14 },

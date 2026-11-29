@@ -18,7 +18,7 @@
     return root;
   });
   R.visuals.register('grey_truck', e => {
-    const v = e.visual || {}, root = new THREE.Group(), tr = K.truck(); tr.scale.setScalar(1.15); root.add(tr);
+    const v = e.visual || {}, root = new THREE.Group(), tr = K.truck(); tr.scale.setScalar(2.6); root.add(tr);     // a FULL-SIZE fire truck (~9 m) next to normal fighters
     const warn = new THREE.Mesh(K.CYL(), add(0xff3030, .0)); warn.scale.set(.1, .02, .1); root.add(warn);
     root.userData.update = (en, c) => {
       tr.rotation.set(en.age * .06, Math.atan2(en.vx || 0, en.vz || 1), en.age * .05);

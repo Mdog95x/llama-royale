@@ -224,7 +224,7 @@
           jumpVelocity: +(NEON.stats.jumpVelocity * 1.22).toFixed(4), doubleJumpVelocity: +(NEON.stats.doubleJumpVelocity * 1.15).toFixed(4), gravityScale: 1,
           weight: +(NEON.stats.weight * 1.5).toFixed(3), reach: 1.28, knockbackResistance: .3
         }),
-        body: { scale: 1.95, radius: 1.0, height: 3.4 },                                               // collision / hit-reach body (bodyR); validated on transformation (sim.safeSpot)
+        body: { scale: 2.5, radius: 1.25, height: 4.4 },                                               // collision / hit-reach body (bodyR); validated on transformation (sim.safeSpot)
         moves: rageMoves,
         ranged: null,
         /* Rage Clap: a directional shockwave, a short cooldown */
@@ -236,7 +236,7 @@
         /* Fire Truck Throw: ONCE per transformation; a marked landing area */
         special2: {
           ability: 'fire_truck_throw', label: 'truck', cooldown: 60, animation: 'rtruck', windup: 34, fireAt: 34, recovery: 28, once: true, minDist: 4, maxDist: 10, flight: 40, gravity: .012, warn: 40,
-          hit: { radius: 4.4, vertical: 3.0, damage: 16, knockback: { base: .42, scale: .0058 }, lift: { base: .3, scale: .0030 }, stun: 36, strength: 'ultimate', fx: 'grey_truck', hitstop: 6, shield: sh(20, .1, 90), shake: { amount: .8, scope: 'involved', onShield: true } },
+          hit: { radius: 5.4, vertical: 3.6, damage: 16, knockback: { base: .42, scale: .0058 }, lift: { base: .3, scale: .0030 }, stun: 36, strength: 'ultimate', fx: 'grey_truck', hitstop: 6, shield: sh(20, .1, 90), shake: { amount: .8, scope: 'involved', onShield: true } },
           audio: { cast: 'grey_truck', hit: null }
         },
         /* Rage Leap: a huge leap, once per airtime, a shockwave on landing */

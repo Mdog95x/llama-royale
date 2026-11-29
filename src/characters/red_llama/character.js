@@ -230,11 +230,11 @@
         volley: { every: [7, 4], speed: .5, spread: .2, vy: .12, gravity: .012, radius: .8, life: 70, bounce: { max: 2, e: .6, keep: .86, ev: 'corn_bounce', endEv: 'corn_pop' },
           hit: { damage: 1.9, knockback: { base: .06, scale: .0018 }, lift: { base: .05, scale: 0 }, stun: 8, stunCap: 10, strength: 'projectile', fx: 'corn',
             shield: { damage: 2.4, push: .02, breakStun: 70, meterGain: 0 }, shake: { amount: .04, scope: 'involved', onShield: false } } },
-        cob: { speed: .38, vy: .2, gravity: .014, radius: 1.5, life: 120, bounce: { max: 1, e: .5, keep: .85, ev: 'cob_bounce', endEv: 'cob_pop' },
+        cob: { speed: .38, vy: .2, gravity: .014, radius: 2.1, life: 120, bounce: { max: 1, e: .5, keep: .85, ev: 'cob_bounce', endEv: 'cob_pop' },
           hit: { damage: 6.5, knockback: { base: .3, scale: .0052 }, lift: { base: .2, scale: .0026 }, stun: 22, strength: 'medium', fx: 'cob',
             shield: { damage: 10, push: .06, breakStun: 70, meterGain: 0 }, shake: { amount: .25, scope: 'involved', onShield: false } } },
         particles: { from: 6, to: 46 },                        // cosmetic kernels per event: it gets increasingly ridiculous
-        piles: { every: 70, count: 10, life: 520, radius: 1.3 }
+        piles: { every: 70, count: 10, life: 520, radius: 1.8 }
       },
       finale: {
         warn: 44, radius: 9.2, expand: 26, damage: 11, knockback: { base: .42, scale: .0062 }, lift: { base: .4, scale: .004 }, stun: 36, shake: 1.0, slowmo: 30, vertical: 5.5,

@@ -183,13 +183,19 @@
     if (raw.opponent === 'training_dummy' || PLAY().indexOf(raw.opponent) >= 0) t.opponent = raw.opponent;
     if (C.training.opponentBehaviors.indexOf(raw.behavior) >= 0) t.behavior = raw.behavior;
     if (C.difficulties.indexOf(raw.difficulty) >= 0) t.difficulty = raw.difficulty;
-    for (const k of ['infiniteLives', 'unlimitedTime', 'instantUlt', 'debug']) if (typeof raw[k] === 'boolean') t[k] = raw[k];
+    for (const k of ['infiniteLives', 'unlimitedTime', 'instantUlt', 'debug', 'ultTest']) if (typeof raw[k] === 'boolean') t[k] = raw[k];
+    if ((C.training.arenas || []).indexOf(raw.arena) >= 0) t.arena = raw.arena;
     if (typeof raw.startDamage === 'number' && isFinite(raw.startDamage)) t.startDamage = Math.max(0, Math.min(C.training.startDamage.max, raw.startDamage));
     return t;
   };
   tr.toSetup = function (t) {
     t = tr.clean(t);
-    return { arena: 'kahler_farms', ruleset: 'ffa', mode: 'training',
+    /* ULTIMATE TEST (developer): a full meter at all times (F fires it at once), three stationary training dummies spread around the arena as targets,
+       infinite lives / time, either arena at full size; in the match [ and ] switch to the previous / next character (main.js). */
+    if (t.ultTest) return { arena: t.arena, ruleset: 'ffa', mode: 'training', ultTest: true,
+      roster: [{ character: t.character, controller: 'human' }].concat([0, 1, 2].map(() => ({ character: 'training_dummy', controller: 'bot', difficulty: 'normal', behavior: 'stationary' }))),
+      match: { preset: 'custom', lives: 'unlimited', minutes: 0, ultFreq: 'standard', power: 'standard', startDamage: t.startDamage, instantUlt: true, farmChaos: 'off', arenaSize: 'standard' } };
+    return { arena: t.arena || 'kahler_farms', ruleset: 'ffa', mode: 'training',
       roster: [{ character: t.character, controller: 'human' }, { character: t.opponent, controller: 'bot', difficulty: t.difficulty, behavior: t.behavior === 'ai' ? null : t.behavior }],
       match: { preset: 'custom', lives: t.infiniteLives ? 'unlimited' : 3, minutes: t.unlimitedTime ? 0 : 6, ultFreq: 'standard', power: 'standard', startDamage: t.startDamage, instantUlt: t.instantUlt, farmChaos: 'off', arenaSize: 'compact' } };
   };

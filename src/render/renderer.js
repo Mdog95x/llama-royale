@@ -99,6 +99,12 @@
             { const r = rigs.get(ev.target); if (r) r.hitFlash = 4 + RK * 2; }
             break;
           }
+          case 'ult_impact': { const I = Math.max(0, (LR.settings && LR.settings.impactFx != null) ? LR.settings.impactFx : 1); if (I <= 0) break;            // a MAJOR ultimate hit: a white flash, a big shockwave, directional streaks
+            const ac = LR.characters.get((m.fighters[ev.attacker] || {}).character || '') || {}, col = ac.accent || 0xffffff;
+            fx.ring('sphere', ev.x, ev.y, ev.z, 0xffffff, .5, 3.8 * I, .3, .95); fx.ring('ground', ev.x, ev.y - .9, ev.z, col, .6, 6 * I, .5, .8);
+            fx.burst(ev.x, ev.y, ev.z, Math.round(28 * I), { color: [0xffffff, col], speed: 9, up: 2.5, size: .15, life: .55, grav: 3, spread: 1.3 });
+            if (fx.streak) for (let i = 0; i < 5; i++) fx.streak(ev.x, ev.y, ev.z, (ev.dx || 0) + (i - 2) * .15, .2, (ev.dz || 0) + (2 - i) * .1, 4, 0xffffff);
+            break; }
           case 'critical': {
             const I = LR.settings.impactFx == null ? 1 : LR.settings.impactFx, ac = ev.attacker != null && m.fighters[ev.attacker] ? colorOf(m.fighters[ev.attacker].character) : 0xffe14a;
             for (let k = 0; k < Math.round(4 + 6 * I); k++) fx.bolt(ev.x, ev.y, ev.z, k % 2 ? 0xffffff : ac, 2.5 + Math.random() * 2.5);

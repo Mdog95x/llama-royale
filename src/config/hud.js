@@ -61,7 +61,7 @@
   const ultDurations = {
     neon_llama: { cutscene: 180, active: 552 }, black_llama: { cutscene: 270, active: 353 }, blue_llama: { cutscene: 240, active: 376 },
     orange_llama: { cutscene: 150, active: 705 }, gold_llama: { cutscene: 196, active: 601 }, red_llama: { cutscene: 252, active: 717 },
-    green_llama: { cutscene: 240, active: 800 }, white_llama: { cutscene: 200, active: 587 }, aqua_llama: { cutscene: 200, active: 656 },
+    green_llama: { cutscene: 240, active: 584 }, white_llama: { cutscene: 200, active: 587 }, aqua_llama: { cutscene: 200, active: 656 },
     ice_llama: { cutscene: 190, active: 664 }, grey_llama: { cutscene: 246, active: 750 }, blank_llama: { cutscene: 330, active: 1040 },
     fall_llama: { cutscene: 330, active: 1040 }
   };

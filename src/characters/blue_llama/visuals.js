@@ -266,7 +266,7 @@
   }
 
   R.visuals.register('bean_cannon', e => {
-    const C = buildCannon(), root = new THREE.Group(); root.add(C.root);
+    const C = buildCannon(), root = new THREE.Group(); root.add(C.root); C.root.scale.setScalar(1.55);      // a MASSIVE cannon (barrel 2.9 high, 2.6 long)
     const aim = new THREE.Group(); root.add(aim);
     const mark = new THREE.Mesh(new THREE.RingGeometry(.82, 1, 36), new THREE.MeshBasicMaterial({ color: 0xffa030, transparent: true, opacity: .8, side: THREE.DoubleSide, depthWrite: false })); mark.rotation.x = -H; aim.add(mark);
     const dot = new THREE.Mesh(new THREE.CircleGeometry(1, 28), additive(0xff7a1a, .25)); dot.rotation.x = -H; aim.add(dot);
@@ -295,7 +295,7 @@
 
   /* ---------------------------------------------------------------- bean cans: grenade / cannon shell / giant falling can */
   R.visuals.register('bean_can', e => {
-    const v = e.visual, giant = !!v.giant, rad = giant ? 1.05 : .24, hh = giant ? 1.5 : .34;
+    const v = e.visual, giant = !!v.giant, rad = giant ? 1.35 : .24, hh = giant ? 1.95 : .34;      // the falling giant cans match their 1.5 collision radius
     const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
     const lid = std(0xc9d0da, { roughness: .3, metalness: .6 });
     const can = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad, hh, 22), [new THREE.MeshStandardMaterial({ map: beanLabel(), roughness: .55 }), lid, lid]); can.castShadow = true; body.add(can);

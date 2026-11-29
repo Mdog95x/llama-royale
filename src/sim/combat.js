@@ -138,7 +138,9 @@
         tgt.kbInit = k; tgt.diX = tgt.diZ = 0; tgt.launched = k >= B.knockback.launchSpeed;
         tgt.stateT = 0;
       }
-      freeze(h.hitstop != null ? h.hitstop : (B.hitstop[strength] || 0));
+      { let hs = h.hitstop != null ? h.hitstop : (B.hitstop[strength] || 0);
+        if (att && att.ultActive && !h.chip && dmgDealt >= B.hitstop.ultMajorDmg) { hs = Math.max(hs, B.hitstop.ultMajor); sim.emit(m, { type: 'ult_impact', attacker: att.id, target: tgt.id, x: pos.x, y: pos.y, z: pos.z, dx: dir.x, dz: dir.z, k }); }   // a MAJOR ultimate impact: hitstop + a big flash/shockwave
+        freeze(hs); }
       /* finishing blow: predicted ring-out, or a full charge with a huge launch. Sparing (cooldown), and only attacker + victim freeze. */
       let critical = false;
       const full = (h.charge || 0) >= .99;

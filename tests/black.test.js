@@ -160,7 +160,7 @@ t('avoidable: a fighter that sprints away from the tornado takes no damage', () 
   const d = ultDuel(); d.b.x = 4.5; d.b.z = 0; const log = runUlt(d, null, 900);
   // (the passive run above is the control) — now the escaping run:
   const e = ultDuel(); e.b.x = 4.5; e.b.z = 0; e.b.ang = Math.PI / 2;
-  const intent = dd => { const tn = dd.m.entities.find(x => x.visual.id === 'tornado'); if (!tn) return {}; const dx = dd.b.x - tn.x, dz = dd.b.z - tn.z, l = Math.hypot(dx, dz) || 1; const bound = Math.hypot(dd.b.x, dd.b.z) > 9; return bound ? { mx: -dd.b.z / Math.hypot(dd.b.x, dd.b.z), mz: dd.b.x / Math.hypot(dd.b.x, dd.b.z) } : { mx: dx / l, mz: dz / l }; };
+  const intent = dd => { const tn = dd.m.entities.find(x => x.visual.id === 'tornado'); if (!tn) return {}; const dx = dd.b.x - tn.x, dz = dd.b.z - tn.z, l = Math.hypot(dx, dz) || 1; const r = Math.hypot(dd.b.x, dd.b.z) || 1, nx = dd.b.x / r, nz = dd.b.z / r; let mx = dx / l, mz = dz / l; if (r > 11.5) { const out = mx * nx + mz * nz; if (out > 0) { mx -= out * nx; mz -= out * nz; } const q = Math.hypot(mx, mz) || 1; mx /= q; mz /= q; } return { mx, mz };   /* run AWAY from the (bigger) storm, sliding along the rim instead of off it */ };
   const fn = () => { }; fn.intent = dd => ({}); let n = 0; const frames = [];
   while ((e.m.cutscene || e.m.emitters.length) && n++ < 900) { e.m.events.length = 0; sim.step(e.m, { 0: {}, 1: intent(e) }); for (const h of evs(e.m, 'hit')) frames.push(h); }
   eq(e.b.dmg, 0, 'escaping fighter took ' + e.b.dmg + ' damage'); ok(log.ticks.length >= 1, 'control (standing still) did get hit');

@@ -174,12 +174,12 @@
         frames: 600, ramp: 60, explodeAt: 530, dissipate: 70, gatherAt: 410, mn: 36, rumble: .07,
         wind: { ground: .007, air: .004, cap: .05, rotate: .011, gustEvery: 190, gustLen: 50, gustMult: 1.6 },
         slow: .88,                                                                           // opponents: -12% ground speed
-        tornado: { spawnAt: [24, 130, 240], life: 330, radius: 1.9, speed: .05, turn: .028, hunt: .55, wpFrames: [70, 130], every: 4,
+        tornado: { spawnAt: [24, 130, 240], life: 330, radius: 2.8, speed: .05, turn: .028, hunt: .55, wpFrames: [70, 130], every: 4,
           damage: 3.8, knockback: { base: .4, scale: .0055 }, lift: { base: .3, scale: .003 }, stun: 20 },
         debris: { every: 22, speed: .24, life: 70, back: 9, height: 1.0, radius: .8, max: 8, aimed: .6,
           hit: { damage: 2.2, knockback: { base: .06, scale: .0015 }, lift: { base: .03, scale: 0 }, stun: 8, meterGain: 0, shield: { damage: 3, push: .03, breakStun: 70, meterGain: 0 }, shake: { amount: .08, scope: 'involved', onShield: false } } },
         lightning: { start: 84, every: 92, warn: 46, radius: 2.1, aimed: .7, damage: 5.2, knockback: { base: .28, scale: .004 }, lift: { base: .3, scale: .0026 }, stun: 22, shake: .4 },
-        finale: { radius: 5.6, damage: 10.5, knockback: { base: .36, scale: .0058 }, lift: { base: .36, scale: .004 }, stun: 34, offset: 2.4, warnFrames: 56, formFrames: 24, travel: 8.5, mergeSpeed: .16, shake: .9 },
+        finale: { radius: 7, damage: 10.5, knockback: { base: .36, scale: .0058 }, lift: { base: .36, scale: .004 }, stun: 34, offset: 2.4, warnFrames: 56, formFrames: 24, travel: 8.5, mergeSpeed: .16, shake: .9 },
         piles: { count: 7, life: 480 }
       },
       audio: { cast: null, dialogue: 'gold_ult', music: 'gold_ult' }

@@ -128,7 +128,7 @@
   /* ---------- state handlers ---------- */
   sim.attackState = function (m, f, def, n) {
     const a = f.act, mv = a.move, M = B.movement;
-    a.t++;
+    const t0 = a.t; a.t++;
     if (f.mod.atk > 0) { f.atkAcc += f.mod.atk; if (f.atkAcc >= 1) { f.atkAcc -= 1; a.t++; } }   // attack-speed bonus: occasionally skip a frame
     f.faceWant = f.atkAng; sim.faceToward(f, M.turn.attack);
 
@@ -140,7 +140,7 @@
     else sim.locomote(f, def, n, { accel: .6, face: false, noSprint: true });
 
     if (mv.float && !f.ground && a.t <= mv.float.frames) { f.noGrav = true; f.vy = mv.float.vy; }   // dive keeps its height (air tackle recovery)
-    if (mv.fire && mv.fire.at.indexOf(a.t) >= 0) LR.abilities.get(mv.fire.ability).fire(m, f, a, mv, mv.fire.at.indexOf(a.t), n);   // ranged moves: fire frames (Golden Burst)
+    if (mv.fire) for (let k = 0; k < mv.fire.at.length; k++) { const at = mv.fire.at[k]; if (at > t0 && at <= a.t) { LR.abilities.get(mv.fire.ability).fire(m, f, a, mv, k, n); if (f.act !== a) break; } }   // fire frames (Golden Burst); a frame skipped by an attack-speed bonus still fires
     if (mv.hit && a.t > mv.windup && a.t <= mv.windup + mv.active) sim.meleeHits(m, f, def, a);
     if (f.act !== a) return;                                       // a hit above (perfect-shield punish, a counter) already changed our state: nothing left to advance
     if (a.kind === 'heavy' && !a.missChk && a.t >= mv.windup + mv.active) { a.missChk = true; if (!a.connected) a.total += mv.missRecovery != null ? mv.missRecovery : B.charge.missRecovery; }

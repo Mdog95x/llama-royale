@@ -35,7 +35,7 @@
     return root;
   });
   R.visuals.register('aqua_car', e => {
-    const root = new THREE.Group(), car = K.car(); root.add(car);
+    const root = new THREE.Group(), car = K.car(); car.scale.setScalar(1.3); root.add(car);
     root.userData.update = (en, c) => { root.rotation.set(en.age * .09, (en.visual && en.visual.ang) || 0, en.age * .13); if (c.frame % 2 === 0) { c.fx.puff(en.x, en.y, en.z, C.AQUA, .5, .5, 0); c.fx.burst(en.x, en.y, en.z, 2, { color: [C.ORANGE, C.SPARK], speed: 1.5, size: .16, life: .4, grav: 0 }); } };
     root.userData.dispose = () => { };
     return root;

@@ -41,7 +41,7 @@
     /* freeze-frames applied to attacker and victim on contact */
     /* light 3 = 50 ms, medium 4 = 67 ms, heavy 7 = 117 ms, finisher 9 = 150 ms, devastating 10 = 167 ms (fully charged heavies);
        critical = the finishing-blow freeze (attacker + victim only: other fighters keep playing) */
-    hitstop: { light: 3, medium: 4, heavy: 7, finisher: 9, devastating: 10, slam: 6, throw: 8, shield: 3, perfect: 8, projectile: 2, splash: 4, ultimate: 4, critical: 20 },
+    hitstop: { light: 3, medium: 4, heavy: 7, finisher: 9, devastating: 10, slam: 6, throw: 8, shield: 3, perfect: 8, projectile: 2, splash: 4, ultimate: 4, critical: 20, ultMajor: 9, ultMajorDmg: 8.5 },   // ultMajor: any ULTIMATE hit of ultMajorDmg+ damage freezes the victim (and a melee attacker) ~150 ms
 
     meter: { perDamage: 3, shieldPerDamage: 1 },          // ultimate meter gained per damage dealt / blocked
     shieldHit: { damageMult: 4, push: .08, breakStun: 80 },   // melee vs shield

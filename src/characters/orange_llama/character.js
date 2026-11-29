@@ -167,7 +167,7 @@
         countMin: 8, countMax: 12, budget: 10, dsMin: .85, dsMax: 1.2,         // damage scale = 10 / count (clamped): a bigger crowd is individually softer
         lifeMin: 480, lifeMax: 540,                                           // 7.5 - 9.5 s each
         enterFrames: 26, leaveFrames: 48, leaveSpeed: .24, spawnStart: 24, spawnEvery: 7, openFrames: 36, collapseFrames: 60,
-        portalDist: 3.6, portalRadius: 2.6, maxAttackers: 6, hit: VHIT,
+        portalDist: 4.4, portalRadius: 3.6, maxAttackers: 6, hit: VHIT,
         list: [
         { id: 'firefighter', name: 'Firefighter', speed: 0.07, recover: 22,
           atk: { b: 'cone', windup: 26, cd: 150, dur: 36, every: 12, reach: 6.2, radius: 1.7, keep: 4.2, range: 6.5, dmg: 1.5, kb: [0.1, 0.0012], lift: 0.02, stun: 10, fx: 'v_firefighter' } },

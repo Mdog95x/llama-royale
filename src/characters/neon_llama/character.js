@@ -192,7 +192,7 @@
         visual: { id: 'pt_cruiser' }
       },
       finale: {
-        warnAt: 380, warn: 90, fall: 44, rampDist: 9, rampHeight: 9, gravity: .014, minDist: 3, radius: 7.0, vertical: 3.4, damage: 17,
+        warnAt: 380, warn: 90, fall: 44, rampDist: 9, rampHeight: 9, gravity: .014, minDist: 3, radius: 8.5, vertical: 3.4, damage: 17,
         knockback: { base: .44, scale: .0058 }, lift: { base: .34, scale: .0030 }, stun: 38, strength: 'ultimate', fx: 'neon_king', hitstop: 6,
         shield: { damage: 40, push: .16, breakStun: 90, meterGain: 0 }, shake: { amount: 1.1, scope: 'global', onShield: true },
         tail: 70, musicOutAt: 40, shirtAt: 24

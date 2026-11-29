@@ -164,7 +164,9 @@
       training() {
         const t = app.training, T = C.training, inPause = app.prev === 'paused' && cb.inMatch();
         return chrome('Training', '<div class="cfg tr"><section><h3>You</h3>' + stepper('Character', 'tr', 'character', nameOf(t.character)) + stepper('Starting damage', 'tr', 'startDamage', t.startDamage + '%', { bar: t.startDamage / T.startDamage.max }) + stepper('Instant ultimate charge', 'tr', 'instantUlt', t.instantUlt ? 'On' : 'Off') + stepper('Infinite lives', 'tr', 'infiniteLives', t.infiniteLives ? 'On' : 'Off') + stepper('Unlimited time', 'tr', 'unlimitedTime', t.unlimitedTime ? 'On' : 'Off') + '</section>' +
-          '<section><h3>Opponent</h3>' + stepper('Opponent', 'tr', 'opponent', t.opponent === 'training_dummy' ? 'Training dummy' : nameOf(t.opponent)) + stepper('Behaviour', 'tr', 'behavior', T.behaviorText[t.behavior]) + (t.behavior === 'ai' ? stepper('AI difficulty', 'tr', 'difficulty', diffText(t.difficulty)) : '') + stepper('Debug information', 'tr', 'debug', t.debug ? 'On' : 'Off') + '<p class="hint">Arena: Kahler Farms (compact). Restarting the match resets both positions.</p></section></div>' +
+          '<section><h3>Opponent</h3>' + stepper('Opponent', 'tr', 'opponent', t.opponent === 'training_dummy' ? 'Training dummy' : nameOf(t.opponent)) + stepper('Behaviour', 'tr', 'behavior', T.behaviorText[t.behavior]) + (t.behavior === 'ai' ? stepper('AI difficulty', 'tr', 'difficulty', diffText(t.difficulty)) : '') + stepper('Debug information', 'tr', 'debug', t.debug ? 'On' : 'Off') + stepper('Arena', 'tr', 'arena', (LR.arenas.get(t.arena || 'kahler_farms') || {}).name || t.arena) +
+          '<h3>Developer</h3>' + stepper('Ultimate test mode', 'tr', 'ultTest', t.ultTest ? 'On' : 'Off', { cls: t.ultTest ? 'on' : '' }) +
+          '<p class="hint">' + (t.ultTest ? 'Ultimate test: your meter is always full (press ' + esc(bindKey('ultimate')) + '), three dummies to hit, full-size arena. In the match, [ and ] switch character.' : 'Restarting the match resets both positions.') + '</p></section></div>' +
           '<div class="mbar">' + btn('BACK', 'back', null, 'ghost') + btn(inPause ? 'APPLY AND RESET' : 'START TRAINING', 'launch', 'training', 'pri') + '</div>', { cls: inPause ? 'sset' : '' });
       },
       roster() {
@@ -351,6 +353,7 @@
       tr(arg, dir) { const t = app.training, T = C.training; dir = dir || 1;
         if (arg === 'character') { t.character = cycle(PLAY, t.character, dir); cb.highlight(t.character); } else if (arg === 'opponent') t.opponent = cycle(['training_dummy'].concat(PLAY), t.opponent, dir);
         else if (arg === 'behavior') t.behavior = cycle(T.opponentBehaviors, t.behavior, dir); else if (arg === 'difficulty') t.difficulty = cycle(C.difficulties, t.difficulty, dir);
+        else if (arg === 'arena') t.arena = cycle(T.arenas, t.arena || T.arenas[0], dir);
         else if (arg === 'startDamage') t.startDamage = Math.max(0, Math.min(T.startDamage.max, t.startDamage + dir * T.startDamage.step)); else if (typeof t[arg] === 'boolean') t[arg] = !t[arg];
         sound('ui_move'); persist(); render(true); },
       watchOpening() { sound('ui_select'); watchOpening(); },

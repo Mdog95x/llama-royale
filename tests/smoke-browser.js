@@ -406,15 +406,15 @@ t('Red: his select card has a unique animated portrait, ratings incl. unpredicta
 });
 
 /* ================= Green Llama (browser layers, stub THREE) ================= */
-t('Green: select, combo, breakdown, Crop Duster, Emergency Beer, Fart Propulsion, Gas Counter, taunt render; HUD shows the Rage can that EMPTIES as Rage rises', () => {
+t('Green: select, combo, breakdown, Crop Duster, Emergency Beer, Fart Propulsion, Gas Counter, taunt render; HUD shows the GAS meter that FILLS as Gas builds', () => {
   releaseAll(); startAs('green_llama'); const m = M(); ok(m.fighters[0].character === 'green_llama' && m.fighters[0].controller === 'human', 'human is Green');
   freezeBots(); frames(40); calm(); frames(3); const before = counts.meshes;
-  ok(!els.buzz.classList.contains('off'), 'rage meter visible'); ok(/RAGE/.test(els.bzt.textContent), els.bzt.textContent); ok(els.buzz.dataset.th === 'can', 'can theme: ' + els.buzz.dataset.th);
-  P().p.rage = 10; frames(3); const w0 = parseFloat(els.bzf ? els.bzf.style.width : '100'); P().p.rage = 80; frames(3); const w1 = parseFloat(els.bzf ? els.bzf.style.width : '0'); if (els.bzf) ok(w1 < w0, 'the can empties as rage rises: ' + w0 + ' -> ' + w1);
+  ok(!els.buzz.classList.contains('off'), 'rage meter visible'); ok(/GAS/.test(els.bzt.textContent) && !/RAGE/.test(els.bzt.textContent), els.bzt.textContent); ok(els.buzz.dataset.th === 'can', 'can theme: ' + els.buzz.dataset.th);
+  P().p.rage = 10; frames(3); const w0 = parseFloat(els.bzf ? els.bzf.style.width : '100'); P().p.rage = 80; frames(3); const w1 = parseFloat(els.bzf ? els.bzf.style.width : '0'); if (els.bzf) ok(w1 > w0, 'the meter fills as gas builds: ' + w0 + ' -> ' + w1);
   P().ang = 0; for (let k = 0; k < 4; k++) { mouse(0, 2); frames(8); } calm();
   canvas.fire('mousedown', { button: 0 }); frames(40); winL.mouseup.forEach(fn => fn({ button: 0 })); frames(70); calm();
   tap('KeyQ', 3); frames(30); ok(m.entities.some(e => e.visual && e.visual.id === 'green_gas'), 'gas clouds'); frames(200); calm();
-  calm(); frames(2); tap('KeyG', 3); frames(45); ok(m.entities.some(e => e.visual && e.visual.id === 'green_can') || P().p.drinkT > 0, 'beer thrown / buff: state ' + P().state + ' drinkT ' + P().p.drinkT + ' cd ' + JSON.stringify(P().cd) + ' ev ' + m.events.filter(e => /beer/.test(e.type)).length); calm();
+  calm(); frames(2); tap('KeyG', 3); frames(80); ok(m.entities.some(e => e.visual && e.visual.id === 'green_can') || P().p.drinkT > 0, 'beer thrown / buff: state ' + P().state + ' drinkT ' + P().p.drinkT + ' cd ' + JSON.stringify(P().cd) + ' ev ' + m.events.filter(e => /beer/.test(e.type)).length); calm();
   tap('KeyE', 3); frames(40); calm();
   canvas.fire('mousedown', { button: 2 }); frames(30); winL.mouseup.forEach(fn => fn({ button: 2 })); frames(40); calm();
   tap('KeyT', 2); ok(P().tauntT > 0, 'taunt started'); frames(LR.characters.get('green_llama').taunt.frames + 10);

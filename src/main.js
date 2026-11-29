@@ -276,6 +276,13 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) return; if (AUTO) { if (match && !match.over && !paused) setPaused(true); } else if (app.state === 'match' && match && !match.over) pauseApp(); });
 
   /* developer hitbox view: F9 toggles it (also Settings > Gameplay) */
+  /* ULTIMATE TEST mode (developer, Training): [ and ] switch to the previous / next character and restart at once */
+  addEventListener('keydown', e => {
+    if ((e.code !== 'BracketLeft' && e.code !== 'BracketRight') || !lastSetup || !lastSetup.ultTest || scene !== 'battle' || !match) return;
+    e.preventDefault(); const P = LR.characters.ids().filter(id => id !== 'training_dummy' && LR.characters.get(id).selectable !== false && LR.characters.get(id).profile);
+    const i = P.indexOf(app.training.character), d = e.code === 'BracketRight' ? 1 : -1; app.training.character = P[(i + d + P.length) % P.length];
+    if (app.state === 'match') LR.app.go(app, 'paused'); menu.act('launch', 'training');
+  });
   addEventListener('keydown', e => { if (e.code === 'F9') { e.preventDefault(); LR.settings.showHitboxes = !LR.settings.showHitboxes; try { LR.saveSettings(); } catch (x) { /* storage optional */ } } });
   /* finishing blow: a quick white flash + radial speed lines over the whole screen (stronger when it involves the local player) */
   /* spatial audio: pan each sound by where it is on screen (left .. right) */

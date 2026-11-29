@@ -37,6 +37,7 @@ New combat controls (Nov 29, 2026):
 - **Clear Llama – Tick Manipulation**: press the next combo hit right as it can chain (don't mash). A perfect tick is faster and stacks Calculated Risk.
 - **Green Llama – Momentum Strike**: attacks started at a sprint hit much harder.
 - **Black Llama – Meltdown**: landed sword hits build HEAT (meter on the HUD); hot = stronger strikes.
+- **Ultimate test mode** (Training -> Developer): your ultimate is always ready (F), three dummies to hit; `[` and `]` switch character.
 - **F9**: show hitboxes (green = hurtbox, red = active attack, yellow = sweet spot). Settings -> Gameplay also has *Impact effects* intensity.
 
 ## Reporting

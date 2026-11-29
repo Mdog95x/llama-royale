@@ -162,7 +162,7 @@
       S.joint = parts([['cyl', C.FOAM, .012, .12, .012, 0, 0, 0]]); S.joint.position.set(.05, -.05, .26); S.joint.rotation.x = H; S.joint.visible = false; headG.add(S.joint);
       S.tireProp = K.tire(false); S.tireProp.scale.setScalar(.8); S.tireProp.position.set(0, -.5, .55); S.tireProp.rotation.x = H; S.tireProp.visible = false; armR.add(S.tireProp);
       S.glow = new THREE.Mesh(SPH(), add(C.AQUA, 0)); S.glow.scale.set(.8, 1.2, .8); S.glow.position.y = .6; rig.group.add(S.glow);
-      S.car = K.car(); S.car.visible = false; scene.add(S.car); S.mini = K.car(); S.mini.scale.setScalar(.38); S.mini.visible = false; scene.add(S.mini);
+      S.car = K.car(); S.car.scale.setScalar(1.3); S.car.visible = false; scene.add(S.car);    /* full-size muscle car (~4.2 m) */ S.mini = K.car(); S.mini.scale.setScalar(.38); S.mini.visible = false; scene.add(S.mini);
       S.stack = K.tireStack(4); S.stack.visible = false; scene.add(S.stack); S.pile = K.tireStack(3); S.pile.visible = false; scene.add(S.pile);
       S.thrownMesh = K.dynamite(true); S.thrownMesh.visible = false; scene.add(S.thrownMesh);
       S.hemi = new THREE.HemisphereLight(0xffffff, 0x0f5a60, 0); scene.add(S.hemi); S.spot = new THREE.PointLight(0x2fd6d0, 0, 28); S.spot.position.set(0, 7, 0); scene.add(S.spot);

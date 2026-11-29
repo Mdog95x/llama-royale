@@ -1,12 +1,12 @@
 /* ==== characters/green_llama/abilities.js — Green Llama's abilities (PURE) ====
    Plain data manipulation only (entities / emitters / cutscene): no meshes, no DOM, no Math.random (seeded m.rng).
-     natural_speed       passive: the RAGE METER (rises while he goes without beer), rage levels, momentum, gestures, voice
-     beerless_breakdown  hold LMB: the heavy's shockwave event (damage / knockback scaling by Rage is in the passive's beforeHit)
-     emergency_beer      G  chug: Rage -35, a short damage / knockback buff, throws the can
+     natural_speed       passive: the GAS METER (internal key `rage`: builds while he moves fast and fights), levels, momentum, gestures, voice
+     beerless_breakdown  hold LMB: Turbo Smash's shockwave event (damage / knockback scaling by Gas is in the passive's beforeHit)
+     emergency_beer      G  Liquid Fuel: chug for +Gas, a speed boost and toughness, then throw the can (Beer Bullet)
      crop_duster         Q  a fast dash that drops gas clouds (an emitter with cheap sphere checks, never per-particle damage)
      fart_propulsion     E  a rocket dash (aim up in the air to recover; once per airtime, shared with Crop Duster)
      gas_counter         shield tap: a counter window that cancels the incoming hit and blasts everyone nearby
-     goy_blast           F  ultimate: pockets, hush, metal, one long aimed stream (a capsule volume), the squeak, a warned explosion
+     goy_blast           F  ultimate: a chugged beer, a rumble, metal, then ROCKET RUNS across the arena (steerable, rams foes, bounces off the edge), a warned explosion
    Flatulence is a cartoon gimmick and is exclusive to this character. NO randomised inputs: random rolls pick WHAT is said / WHERE a cloud
    decorates the arena, never where Green goes or whether his controls respond. */
 (function () {
@@ -47,8 +47,9 @@
         p.gest = null; p.gestT = 0; p.gestAt = ri(m, c.celebrate.idleAfter[0], c.celebrate.idleAfter[1]); p.celT = 0; p.musicOn = false; p.shake = 0;
       }
       for (const k of ['lineCd', 'rageCd', 'momT', 'drinkT', 'relaxT', 'counterCd', 'celT']) if (p[k] > 0) p[k]--;
-      /* Rage rises gradually while he is in the match and not in his own ultimate; a beer buff slows it */
-      if (f.state !== 'ult') addRage(m, f, R.perSecond / 60 * (p.drinkT > 0 ? B.rateMult : 1));
+      /* the GAS meter (internal key: rage) builds while he moves fast and fights; a beer (Liquid Fuel) makes it build faster; standing around lets it settle */
+      const spd = Math.hypot(f.vx || 0, f.vz || 0), top = defOf(f).stats.speed;
+      if (f.state !== 'ult') { if (spd > top * R.moveFrac) addRage(m, f, R.perSecond / 60 * (p.drinkT > 0 ? B.rateMult : 1)); else if (f.state === 'neutral' && spd < .02) addRage(m, f, -R.idleDecay / 60); }
       const lvl = levelOf(c, p.rage);
       if (lvl !== p.lvl) { sim.emit(m, { type: 'rage_level', id: f.id, level: lvl, name: c.levels[lvl].name, up: lvl > p.lvl, x: f.x, y: f.y, z: f.z }); p.lvl = lvl; }
       p.shake = 0;                                              // kept for save/replay compatibility: Green Llama no longer trembles
@@ -95,7 +96,7 @@
     const p = f.p, G = c.celebrate;
     if (p.gestT > 0) { p.gestT--; if (f.state !== 'neutral' || !f.ground || f.idleT < 2) { p.gestT = 0; p.gest = null; } else if (p.gestT === 0) p.gest = null; }
     else if (f.state === 'neutral' && f.ground && f.idleT >= p.gestAt && f.tauntT <= 0) {
-      const K = [['beer', 'laugh', 'toot'], ['pockets', 'beer', 'toot'], ['pockets', 'rage', 'toot'], ['rage', 'pockets']][p.lvl || 0], kind = K[ri(m, 0, K.length - 1)];
+      const K = [['beer', 'laugh', 'toot'], ['beer', 'laugh', 'toot'], ['beer', 'toot', 'laugh'], ['toot', 'laugh', 'beer']][p.lvl || 0], kind = K[ri(m, 0, K.length - 1)];   // laid-back gestures only
       p.gest = kind; p.gestT = ri(m, G.idleFrames[0], G.idleFrames[1]); p.gestAt = ri(m, G.idleAfter[0], G.idleAfter[1]); f.idleT = 0;
       sim.emit(m, { type: 'green_gesture', id: f.id, kind, x: f.x, y: f.y, z: f.z });
       if (kind === 'toot') { sim.emit(m, { type: 'toot', id: f.id, x: f.x, y: f.y, z: f.z }); say(m, f, 'toot'); } else if (kind === 'beer') say(m, f, 'beer'); else say(m, f, kind === 'rage' || kind === 'shake' ? 'rage' : 'idle');
@@ -119,7 +120,7 @@
     },
     fire(m, f) {
       const c = defOf(f).special, p = f.p, before = p.rage || 0;
-      const dropped = -addRage(m, f, -c.drop);
+      const dropped = -addRage(m, f, c.gain);                                                          // Liquid Fuel: a beer ADDS gas
       p.drinkT = c.buffFrames; p.relaxT = c.relaxFrames;
       sim.emit(m, { type: 'beer_drunk', id: f.id, from: before, to: p.rage, dropped, x: f.x, y: f.y, z: f.z });
       const sx = Math.sin(f.atkAng), sz = Math.cos(f.atkAng), C = c.can;
@@ -238,9 +239,9 @@
     cutsceneTick(m, f, c, t) {
       const S = c.cutscene, pos = { owner: f.id, x: f.x, y: f.y, z: f.z };
       if (t === S.pauseAt) sim.emit(m, Object.assign({ type: 'goy_pause' }, pos));
-      if (t === S.pocketsAt) sim.emit(m, Object.assign({ type: 'goy_pockets' }, pos));
-      if (t === S.noBeerAt) { sim.emit(m, Object.assign({ type: 'goy_nobeer' }, pos)); sayId(m, f, 'anyone'); }
-      if (t === S.rageMaxAt) { f.p.rage = defOf(f).passive.rage.max; sim.emit(m, Object.assign({ type: 'rage_max' }, pos)); }
+      if (t === S.chugAt) { sim.emit(m, Object.assign({ type: 'goy_chug' }, pos)); sayId(m, f, 'cheers'); }                 // cracks a cold one and chugs it
+      if (t === S.crushAt) sim.emit(m, Object.assign({ type: 'goy_crush' }, pos));                                         // crushes the can, grins
+      if (t === S.rumbleAt) { f.p.rage = defOf(f).passive.rage.max; sim.emit(m, Object.assign({ type: 'goy_rumble' }, pos)); }   // the gas tank is FULL
       if (t === S.hushAt) sim.emit(m, Object.assign({ type: 'goy_hush' }, pos));                                 // the arena goes silent
       if (t === S.turnAt) sim.emit(m, Object.assign({ type: 'goy_turn' }, pos));
       if (t === S.bendAt) sim.emit(m, Object.assign({ type: 'goy_bend' }, pos));
@@ -256,49 +257,76 @@
       sim.enter(m, f, 'ult', null, true);
       f.ult = Bl.frames + c.relief + c.finale.warn; f.inv = 0;
       const [foe] = sim.nearest(m, f), p = f.p;
-      p.gAng = foe ? Math.atan2(foe.x - f.x, foe.z - f.z) : f.ang; p.gT = 0; p.pvx = p.pvz = 0; p.hitT = {}; p.bud = {}; p.celT = 0; p.warned = false; p.rage = defOf(f).passive.rage.max;
-      f.ang = p.gAng + Math.PI; f.faceWant = f.ang; f.atkAng = p.gAng;
+      p.gAng = foe ? Math.atan2(foe.x - f.x, foe.z - f.z) : f.ang; p.gT = 0; p.pvx = p.pvz = 0; p.hitT = {}; p.bud = {}; p.ramRun = {}; p.rams = {}; p.run = -1; p.celT = 0; p.warned = false; p.rage = defOf(f).passive.rage.max;
+      f.ang = p.gAng; f.faceWant = f.ang; f.atkAng = p.gAng;
       sim.emit(m, { type: 'cutscene_end', owner: f.id });
       sim.emit(m, { type: 'goy_start', id: f.id, x: f.x, y: f.y, z: f.z, frames: Bl.frames, dx: Math.sin(p.gAng), dz: Math.cos(p.gAng) });
       sayId(m, f, 'goy');
     },
-    /* every frame of the blast: aim (turn-rate limited), controllable propulsion (capped, never off the stage), the stream volume, clouds, shocks, beats */
+    /* every frame of the blast: IGNITION (hover, pressure builds), then ROCKET RUNS: he launches at extreme speed in the aimed direction,
+       steers a little, rams foes (one heavy directional hit per foe per run, a hard cap per foe), bounces off the arena edge (never leaves the
+       stage), pauses briefly to re-aim (the counterplay window), and his exhaust trail chips anyone behind him. */
     tickState(m, f, c, n) {
-      const Bl = c.blast, p = f.p, total = Bl.frames + c.relief + c.finale.warn, t = total - f.ult, st = defOf(f).stats, R = m.arena.radius;
+      const Bl = c.blast, RN = Bl.run, p = f.p, total = Bl.frames + c.relief + c.finale.warn, t = total - f.ult, st = defOf(f).stats, R = m.arena.radius;
       p.gT = t;
       if (t < Bl.frames) {
         const ph = phaseOf(Bl.phases, t), k = t / Bl.frames, len = ramp(Bl.len, Bl.phases, t, Bl.frames), w = ramp(Bl.halfW, Bl.phases, t, Bl.frames);
         const [foe] = sim.nearest(m, f);
-        let ax = 0, az = 0;
-        if (n.aim && (n.aim.x || n.aim.z)) { ax = n.aim.x; az = n.aim.z; } else if (foe) { ax = foe.x - f.x; az = foe.z - f.z; } else { ax = Math.sin(p.gAng); az = Math.cos(p.gAng); }
-        p.gAng = U.wrapAngle(p.gAng + clamp(U.wrapAngle(Math.atan2(ax, az) - p.gAng), -Bl.turn, Bl.turn));            // the stream swings: foes can run out of the line
-        f.ang = U.wrapAngle(p.gAng + Math.PI); f.faceWant = f.ang; f.atkAng = p.gAng;
-        const bx = Math.sin(p.gAng), bz = Math.cos(p.gAng), thr = ramp(Bl.thrust, Bl.phases, t, Bl.frames);
-        /* propulsion pushes him AWAY from the stream; it is capped, decays, never pushes outward at the rim, and he keeps responsive steering on top of it */
-        p.pvx = p.pvx * .93 - bx * thr; p.pvz = p.pvz * .93 - bz * thr;
-        const pm = Math.hypot(p.pvx, p.pvz); if (pm > Bl.cap) { p.pvx *= Bl.cap / pm; p.pvz *= Bl.cap / pm; }
-        const r = Math.hypot(f.x, f.z);
-        if (r > R - Bl.edge) { const rx = f.x / (r || 1), rz = f.z / (r || 1), out = p.pvx * rx + p.pvz * rz; if (out > 0) { p.pvx -= rx * out; p.pvz -= rz * out; } p.pvx -= rx * .006; p.pvz -= rz * .006; }
-        const sp = st.speed * Bl.moveMult; let vx = n.mx * sp + p.pvx, vz = n.mz * sp + p.pvz;
-        const nx = f.x + vx, nz = f.z + vz;
-        if (Math.hypot(nx, nz) > R - 1 && Math.hypot(nx, nz) > r) { vx = 0; vz = 0; p.pvx = p.pvz = 0; }
+        const aimAng = () => { let ax = 0, az = 0; if (n.aim && (n.aim.x || n.aim.z)) { ax = n.aim.x; az = n.aim.z; } else if (n.mx || n.mz) { ax = n.mx; az = n.mz; } else if (foe) { ax = foe.x - f.x; az = foe.z - f.z; } else return p.gAng; return Math.atan2(ax, az); };
+        const steer = lim => { p.gAng = U.wrapAngle(p.gAng + clamp(U.wrapAngle(aimAng() - p.gAng), -lim, lim)); };
+        let vx = 0, vz = 0, running = false;
+        if (ph === 0) {                                                                                             // IGNITION: hovering, the pressure builds
+          steer(.08); const sp = st.speed * Bl.moveMult; vx = n.mx * sp; vz = n.mz * sp;
+          if (t % 6 === 0) sim.emit(m, { type: 'goy_charge', id: f.id, x: f.x, y: f.y, z: f.z, k: t / Bl.phases[1] });
+        } else {
+          const rt = t - Bl.phases[1], cyc = RN.frames + RN.pause, run = Math.floor(rt / cyc), ct = rt % cyc;
+          if (ct >= RN.frames) { steer(.25); if (ct === RN.frames) sim.emit(m, { type: 'goy_reaim', id: f.id, x: f.x, y: f.y, z: f.z }); }   // re-aim pause: everyone gets a beat to move
+          else {
+            running = true;
+            if (ct === 0) { p.run = run; steer(Math.PI); sim.emit(m, { type: 'goy_launch', id: f.id, x: f.x, y: f.y, z: f.z, dx: Math.sin(p.gAng), dz: Math.cos(p.gAng), ph, n: run }); }
+            else steer(RN.turn);
+            const spd = RN.speed[ph] * Math.min(1, (ct + 1) / 6);                                              // a short spool-up so the launch reads
+            let dx = Math.sin(p.gAng), dz = Math.cos(p.gAng);
+            const r = Math.hypot(f.x, f.z);
+            if (r > R - RN.edge) {                                                                              // the rim: BOUNCE back inward (never off the stage)
+              const nx = f.x / (r || 1), nz = f.z / (r || 1), out = dx * nx + dz * nz;
+              if (out > 0) { dx -= 2 * out * nx; dz -= 2 * out * nz; p.gAng = Math.atan2(dx, dz); sim.emit(m, { type: 'goy_bounce', id: f.id, x: f.x, y: f.y, z: f.z }); sim.emit(m, { type: 'shake', amount: RN.bounceShake, scope: 'global', ids: [f.id] }); }
+            }
+            vx = dx * spd; vz = dz * spd;
+            /* the RAM: a swept test along this frame's path (no tunnelling at speed); one hit per foe per run, a hard cap per foe */
+            const L2 = vx * vx + vz * vz;
+            for (const o of m.fighters) {
+              if (o === f || !sim.alive(o) || o.inv > 0 || Math.abs(o.y - f.y) > Bl.vertical || p.ramRun[o.id] === run || (p.rams[o.id] || 0) >= RN.maxPerFoe) continue;
+              const ox = o.x - f.x, oz = o.z - f.z, q = L2 > 0 ? clamp((ox * vx + oz * vz) / L2, 0, 1) : 0, ex = ox - vx * q, ez = oz - vz * q;
+              if (Math.hypot(ex, ez) > RN.radius + (o.bodyR || .5)) continue;
+              p.ramRun[o.id] = run; p.rams[o.id] = (p.rams[o.id] || 0) + 1;
+              const side = (ox * dz - oz * dx) >= 0 ? 1 : -1, lx = dx + side * dz * RN.side, lz = dz - side * dx * RN.side, ll = Math.hypot(lx, lz) || 1;
+              const dmg = RN.damage[ph];
+              sim.resolveHit(m, f, o, { damage: dmg, dir: { x: lx / ll, z: lz / ll }, knockback: RN.knockback, lift: RN.lift, stun: RN.stun, strength: ph >= 2 ? 'finisher' : 'heavy', fx: 'goy_ram', melee: true,
+                shield: { damage: dmg * 2, push: .12, breakStun: 70, meterGain: 0 }, shake: { amount: .35, scope: 'involved', onShield: true } });
+              sim.emit(m, { type: 'goy_ram', id: f.id, target: o.id, x: o.x, y: o.y + 1, z: o.z, dx: lx / ll, dz: lz / ll, ph });
+            }
+          }
+        }
+        f.ang = p.gAng; f.faceWant = f.ang; f.atkAng = p.gAng;                                                    // he faces where he flies; the exhaust points behind him
         f.vx = vx; f.vz = vz;
-        if (t % 2 === 0) sim.emit(m, { type: 'goy_stream', id: f.id, x: f.x, y: f.y, z: f.z, dx: bx, dz: bz, len, w, k, ph, t });
+        const bx = -Math.sin(p.gAng), bz = -Math.cos(p.gAng);                                                     // exhaust direction (behind him)
+        if (t % 2 === 0) sim.emit(m, { type: 'goy_stream', id: f.id, x: f.x, y: f.y, z: f.z, dx: bx, dz: bz, len: running ? len : len * .5, w, k, ph, t, run: running });
         if (t % Bl.beatFrames === 0 && t > 0) sim.emit(m, { type: 'ult_beat', owner: f.id, i: Math.round((t + c.cutscene.frames - c.music.startAt) / Bl.beatFrames) });
         if (t === Bl.phases[1]) sayId(m, f, 'more'); else if (t === Bl.phases[2]) sayId(m, f, 'notdone');
-        if (t % 12 === 0) sim.emit(m, { type: 'shake', amount: ramp(Bl.shake, Bl.phases, t, Bl.frames), scope: 'global', ids: [f.id] });
+        if (t % 12 === 0) sim.emit(m, { type: 'shake', amount: ramp(Bl.shake, Bl.phases, t, Bl.frames) * (running ? 1 : .5), scope: 'global', ids: [f.id] });
         if (ph === 2 && t % Bl.pulse === 0) sim.emit(m, { type: 'goy_pulse', id: f.id, x: f.x, y: f.y, z: f.z, radius: w * 3.2 });
         if (t > 0 && t % Bl.clouds.every === 0) {                                                                // gas spreads through the arena (decoration: no damage)
           const a = m.rng() * Math.PI * 2, d = m.rng() * (R - 3), x = Math.sin(a) * d, z = Math.cos(a) * d, y = floorAt(m, x, f.y, z);
           sim.spawnZone(m, f.id, x, y, z, { kind: 'goygas', radius: Bl.clouds.radius, noSlip: true }, Bl.clouds.life, Bl.clouds.max, { id: 'green_gas', radius: Bl.clouds.radius, life: Bl.clouds.life, big: true });
         }
-        /* the damage: ONE capsule volume, ticked, with a per-victim gap and a hard per-victim damage budget (it never guarantees an elimination) */
+        /* the exhaust trail: a capsule behind him, ticked, with a per-victim gap and a hard per-victim damage budget (chip only) */
         if (t % Bl.every === 0) {
-          const dmg = ramp(Bl.dmg, Bl.phases, t, Bl.frames), kb = ramp(Bl.kb, Bl.phases, t, Bl.frames);
+          const dmg = ramp(Bl.dmg, Bl.phases, t, Bl.frames), kb = ramp(Bl.kb, Bl.phases, t, Bl.frames), L = running ? len : len * .5;
           for (const o of m.fighters) {
             if (o === f || !sim.alive(o) || o.inv > 0 || (p.hitT[o.id] || 0) > t || (p.bud[o.id] || 0) >= Bl.budget) continue;
             const dx = o.x - f.x, dz = o.z - f.z, u = dx * bx + dz * bz, v = dx * bz - dz * bx;
-            if (u < -.4 || u > len || Math.abs(v) > w + .4 || Math.abs(o.y - f.y) > Bl.vertical) continue;
+            if (u < -.4 || u > L || Math.abs(v) > w + .4 || Math.abs(o.y - f.y) > Bl.vertical) continue;
             p.hitT[o.id] = t + Bl.hitGap; p.bud[o.id] = (p.bud[o.id] || 0) + dmg;
             sim.resolveHit(m, f, o, { damage: dmg, dir: { x: bx, z: bz }, knockback: { base: kb, scale: Bl.kbScale }, lift: { base: Bl.lift, scale: 0 }, stun: Bl.stun, strength: 'projectile', fx: 'goy', melee: false, chip: true,
               shield: { damage: dmg * 2.2, push: .03, breakStun: 70, meterGain: 0 }, shake: { amount: .05, scope: 'involved', onShield: false } });
@@ -352,7 +380,7 @@
     meleeRange: 2.5, closeSlow: 1.1, heavyW: .14, comboW: .75, grabW: .08, backoffW: .06, dodgeAwayW: .1, heavyHold: [2, 5],
     keep: 0, shoot: [3, 9], shootProb: .0, tapChance: .5, decideCd: [8, 20],
     splashRange: 4, splashProb: .05, rangedMin: 3, rangedMax: 8, rangedProb: .04,
-    specialProb: .03, specialWhen: f => (f.p && f.p.rage || 0) > 60,
+    specialProb: .03, specialWhen: f => (f.p && f.p.rage || 0) < 50,   /* Liquid Fuel when the tank is low */
     ultRange: 14, ultProb: .08
   })));
 })();

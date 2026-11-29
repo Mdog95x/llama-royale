@@ -1,9 +1,9 @@
 /* ==== characters/green_llama/visuals.js — Green Llama's body, poses and per-fighter effects (BROWSER) ====
    Plugs into the shared registries (nothing in the shared renderer mentions Green Llama):
      attackPoses  gm1 / gm2 (jabs) / gm3 (spin kick) / gm4 (finisher), breakdown (huge scream wind-up), duster (dash), beer (chug + throw), propel, brace (Gas Counter)
-     animations   goy_blast (cutscene: pause, pocket search, no beer, rage up, turn, bend)
+     animations   goy_blast (cutscene: pause, cracks + chugs a beer, crushes the can, rumble, turn, bend)
      poseHooks    idle (relaxed, tenser as Rage builds), taunt (green_taunt), victory, the blast (bent over, aimed), relief
-     posePost     fast loping stride; the SHAKES are an upper-body tremble only (movement is never affected)
+     posePost     fast loping stride (no shaking or trembling of any kind)
      charFx       green shirt + jeans + sneakers, a beer can in hand, face states (relaxed -> twitching -> screaming), rage glow + sweat,
                   lightning around him in the ultimate, the exhaust flame while propelling, the green concert lighting, defeat pose
    Everything here is COSMETIC: poses never change what he does. His hit-capsule is the same as every fighter's.
@@ -38,7 +38,7 @@
     else if (ph === 'a') { P.rR = lerp(3.0, H, out(p)); P.rS = lerp(.2, .8, p); P.lR = 1.0; P.lean = lerp(-.3, .5, out(p)); P.twist = lerp(.5, -.7, out(p)); P.hip = -.2; }
     else { P.rR = lerp(H, .3, ease(p)); P.lean = lerp(.5, .1, ease(p)); P.twist = lerp(-.7, 0, p); P.hip = lerp(-.2, 0, p); P.lR = .5; }
   };
-  A.breakdown = function (P, ph, p, a) {          // Heavy Beerless Breakdown: fists raised overhead, a scream, then the slam
+  A.breakdown = function (P, ph, p, a) {          // Turbo Smash: fists raised overhead, a shout, then the slam
     P.rate = .7; P.legA = .3; P.legB = -.3;
     if (ph === 'w') { const q = ease(p); P.lR = P.rR = lerp(.5, 3.1, q); P.lS = P.rS = .3; P.lean = -.3 * q; P.headX = -.45 * q; P.hip = -.1 * q; }
     else if (ph === 'a') { P.lR = P.rR = lerp(3.1, .9, out(p)); P.lean = lerp(-.3, .8, out(p)); P.headX = .25; P.hip = -.35; P.legA = .6; P.legB = -.5; }
@@ -65,9 +65,9 @@
   R.animations.register('goy_blast', (t, def) => {
     const c = def.ultimate.cutscene, P = { rate: .5, legA: .1, legB: -.1, rR: .3, rS: .12, lR: .3, lS: .12, hideHeld: false };
     P.sway = 0;                                     // no trembling: Green Llama does not get 'the shakes'
-    if (t < c.pocketsAt) { P.lR = P.rR = .5; P.lean = .05; }
-    else if (t < c.noBeerAt) { const k = Math.floor((t - c.pocketsAt) / 9) % 2; P.lR = k ? -.4 : .2; P.rR = k ? .2 : -.4; P.lS = P.rS = -.25; P.hip = -.05; P.headX = .15; P.lean = .12; P.legA = Math.sin(t * .5) * .1; P.legB = -P.legA; }   // patting every pocket
-    else if (t < c.turnAt) { const q = ease(clamp((t - c.noBeerAt) / 10, 0, 1)); P.lR = P.rR = lerp(.2, 2.6, q); P.lS = P.rS = .6; P.headX = -.45 * q; P.lean = -.15 * q; }          // NO BEER: arms up in frustration
+    if (t < c.chugAt) { P.lR = P.rR = .5; P.lean = .05; }
+    else if (t < c.crushAt) { const q = ease(clamp((t - c.chugAt) / 14, 0, 1)); P.rR = lerp(.3, 2.9, q); P.rS = -.35; P.headX = -.5 * q; P.lean = -.12 * q; P.lR = .4; }   // cracks a cold one and chugs it, head back
+    else if (t < c.turnAt) { const q = ease(clamp((t - c.crushAt) / 10, 0, 1)); P.rR = lerp(2.9, 1.2, q); P.rS = .3; P.lR = lerp(.4, 1.6, q); P.headX = .05; P.lean = .06 * Math.sin((t - c.crushAt) * .4); P.hip = .03 * Math.sin((t - c.crushAt) * .5); }   // crushes the can, a big grin, a satisfied little bounce as the rumble builds
     else if (t < c.bendAt) { const q = ease(clamp((t - c.turnAt) / 36, 0, 1)); P.spin = q * PI; P.lR = P.rR = lerp(2.6, .6, q); P.lean = .1 * q; P.headX = lerp(-.45, .1, q); }              // turns around
     else { const q = ease(clamp((t - c.bendAt) / 30, 0, 1)); P.spin = PI; P.lean = lerp(.1, 1.0, q); P.hip = -.25 * q; P.lR = P.rR = lerp(.6, -.6, q); P.lS = P.rS = .2; P.headX = -.35 * q; P.legA = .2 * q; P.legB = -.3 * q; }     // bends over (the camera stays tasteful)
     return P;
@@ -155,8 +155,8 @@
         }
       }
       if (alive && f.y > -2.5) { S.last.x = x; S.last.y = y; S.last.z = z; S.last.ang = ang; }
-      /* ---- face: smile -> twitch -> scream with Rage; the scream in the breakdown and the cutscene ---- */
-      const ct = mine ? cut.t : -1, scream = mid === 'beerless_breakdown' || (mine && ct >= cfg.noBeerAt && ct < cfg.turnAt) || (blast && (p.gPh || 0) >= 2);
+      /* ---- face: relaxed smile -> big grin with Gas; a shout in the smash and the cutscene ---- */
+      const ct = mine ? cut.t : -1, scream = mid === 'beerless_breakdown' || (mine && ct >= cfg.rumbleAt && ct < cfg.turnAt) || (blast && (p.gPh || 0) >= 2);
       if (scream) S.mouth.scale.set(.08, .06 + Math.abs(Math.sin(t * .6)) * .04, .02);
       else if (f.state === 'hitstun') S.mouth.scale.set(.04, .035, .016);
       else if (blast) S.mouth.scale.set(.065, .03 + Math.abs(Math.sin(t * .5)) * .02, .016);
@@ -164,18 +164,18 @@
       else if (lvl >= 1) S.mouth.scale.set(.06, .014, .014);
       else S.mouth.scale.set(.065, .02, .014);                                                            // a relaxed smile
       S.sweat.forEach((o, i) => { o.visible = alive && lvl >= 2 && !blast; if (o.visible) o.position.y = .12 - ((t * .004 + i * .4) % 1) * .1; });
-      /* ---- the rage glow (more of it, and flickering, as Rage climbs) ---- */
+      /* ---- the gas glow (more of it as Gas climbs) ---- */
       const g = alive ? (lvl >= 3 ? .22 + Math.sin(t * .6) * .06 : lvl === 2 ? .08 : 0) + (blast ? .22 : 0) : 0; S.glow.material.opacity += (g - S.glow.material.opacity) * .2; S.glow.visible = S.glow.material.opacity > .01;
       if (alive && lvl >= 3 && t % 8 === 0) fx.burst(x, y + 1.9 * scl, z, 1, { color: [C.BOLT, 0xff6a2a], speed: .8, up: 1, size: .06, life: .4, grav: 0, spread: .6 });
-      /* ---- the can in his hand: Emergency Beer, the celebration, and the cutscene's ghost-memory of one is NOT shown (he has none) ---- */
+      /* ---- the can in his hand: Liquid Fuel, the celebration, and the cutscene's cold one ---- */
       if (S.can > 0) S.can--;
-      S.canMesh.visible = alive && (S.can > 0 || (p.celT > 0) || mid === 'emergency_beer');
+      S.canMesh.visible = alive && (S.can > 0 || (p.celT > 0) || mid === 'emergency_beer' || (mine && ct >= cfg.chugAt && ct < cfg.crushAt + 8));   // the cutscene's cold one
       /* ---- the exhaust flame while propelling (a cartoon jet, cosmetic) ---- */
       const prop = alive && (mid === 'fart_propulsion' || (S.flameT > 0 && f.state === 'attack')); if (S.flameT > 0) S.flameT--;
       S.flame.visible = !!prop; S.flame.material.opacity = prop ? .5 + Math.sin(t * 1.3) * .15 : 0;
       if (prop) { const d = f.atkAng != null ? f.atkAng : ang, bx = Math.sin(d), bz = Math.cos(d); S.flame.position.set(x - bx * .9, y + .7 * scl, z - bz * .9); S.flame.rotation.set(0, d, 0); S.flame.rotateX(H); S.flame.scale.set(1, .8 + Math.random() * .5, 1); }
       /* ---- the ultimate's lightning (a few thin green bolts that flicker around the arena) ---- */
-      const bolting = alive && (mine ? ct >= cfg.rageMaxAt - 4 : blast);
+      const bolting = alive && (mine ? ct >= cfg.rumbleAt - 4 : blast);
       S.bolts.forEach((b, i) => { b.visible = bolting && ((t + i * 7) % 11 < 4); if (b.visible) { const a = i / 4 * TAU + t * .01 + (mine ? 0 : .7), r = 2 + (i % 2) * 1.5; b.position.set(x + Math.cos(a) * r, y + 1.4, z + Math.sin(a) * r); b.rotation.z = (Math.random() - .5) * .5; b.material.opacity = .75; } });
       /* ---- green concert lighting (cutscene + blast) ---- */
       const lk = mine ? clamp((ct - cfg.lightsFrom) / 40, 0, 1) : (blast ? 1 : 0); S.lk = (S.lk || 0) + (lk - (S.lk || 0)) * .12; if (S.lk < .004) S.lk = 0;

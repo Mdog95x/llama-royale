@@ -63,7 +63,13 @@
 
   /* ---- the Goy Blast ---- */
   on('goy_hush', (ev, c) => { K.ult.hush = true; });
-  on('goy_pockets', (ev, c) => { });
+  on('goy_chug', (ev, c) => { c.fx.burst(ev.x, ev.y + 1.8, ev.z, 6, { color: [0xffffff, 0xf2e03a], speed: 1.2, up: 1.5, size: .06, life: .4, grav: 2 }); });
+  on('goy_rumble', (ev, c) => { c.fx.ring('ground', ev.x, ev.y + .06, ev.z, 0x7dff6a, .4, 3.2, .5, .7); c.fx.burst(ev.x, ev.y + .8, ev.z, 18, { color: [0x7dff6a, 0x4cc36b], speed: 2.5, up: .8, size: .12, life: .6, grav: 0 }); });
+  on('goy_charge', (ev, c) => { c.fx.ring('ground', ev.x, ev.y + .06, ev.z, 0x7dff6a, .3, 1.6 + ev.k * 2.4, .3, .5); c.fx.puff(ev.x, ev.y + .3, ev.z, 0x9fff7a, .5 + ev.k * .6, .5, .6); });
+  on('goy_launch', (ev, c) => { c.fx.ring('ground', ev.x, ev.y + .06, ev.z, 0x7dff6a, .5, 5.5, .45, .85); c.fx.ring('sphere', ev.x, ev.y + 1, ev.z, 0xffffff, .4, 3.2, .3, .6); c.fx.burst(ev.x, ev.y + .6, ev.z, 26, { color: [0x7dff6a, 0xf2e03a, 0xffffff], speed: 6, up: 1.4, size: .14, life: .5, grav: 1, spread: 1.2 }); if (c.shake) c.shake(.35); });
+  on('goy_ram', (ev, c) => { c.fx.ring('sphere', ev.x, ev.y, ev.z, 0xffffff, .4, 3.4, .28, .9); c.fx.ring('ground', ev.x, ev.y - .9, ev.z, 0x7dff6a, .5, 4.6, .4, .8); c.fx.burst(ev.x, ev.y, ev.z, 30, { color: [0x7dff6a, 0xffffff, 0xf2e03a], speed: 8, up: 2, size: .14, life: .5, grav: 2, spread: 1.4 }); for (let i = 0; i < 4; i++) c.fx.streak && c.fx.streak(ev.x, ev.y, ev.z, ev.dx || 0, .15, ev.dz || 0, 3.5, 0xd8ffd0); });
+  on('goy_bounce', (ev, c) => { c.fx.ring('ground', ev.x, ev.y + .06, ev.z, 0x7dff6a, .5, 4, .35, .8); c.fx.burst(ev.x, ev.y + .4, ev.z, 20, { color: [0x8a7a5a, 0x7dff6a], speed: 5, up: 2.5, size: .16, life: .6, grav: 6 }); });
+  on('goy_reaim', (ev, c) => { c.fx.ring('ground', ev.x, ev.y + .06, ev.z, 0xf2e03a, .3, 2.2, .3, .6); });
   on('goy_bolt', (ev, c) => { c.shock.v = Math.max(c.shock.v, .05); const hgt = 6 + Math.random() * 3; c.fx.burst(ev.x, ev.y + hgt * .5, ev.z, 5, { color: [C.BOLT, 0xffffff, C.GREEN2], speed: .6, up: 0, size: .22, life: .22, grav: 0, spread: 3 }); c.fx.ring('ground', ev.x, .08, ev.z, C.BOLT, .2, 1.1, .3, .55); });
   on('ult_beat', (ev, c) => { K.ult.beatT = c.m.frame; K.ult.last = c.m.frame; });
   on('goy_start', (ev, c) => { K.ult.hush = false; c.shock.v = Math.max(c.shock.v, .25); ring(c, ev.x, ev.y, ev.z, C.BOLT, .5, 5, .5, .7); gas(c, ev.x, ev.y + .6, ev.z, 28, { speed: 6, size: .28 }); });

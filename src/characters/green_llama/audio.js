@@ -1,14 +1,13 @@
-/* ==== characters/green_llama/audio.js — Green Llama's sound cues, voice lines, the SUSTAINED fart and the ultimate-music control (BROWSER) ====
+/* ==== characters/green_llama/audio.js — Green Llama's sound cues, voice lines, the propulsion roar and the ultimate-music control (BROWSER) ====
    Named cues (from the character config): green_ult (cutscene start: the arena falls quiet).
-   Everything else reacts to simulation events: punches, the breakdown, the beer, Crop Duster toots, propulsion, the Gas Counter, Rage level-ups,
+   Everything else reacts to simulation events: punches, the breakdown, the beer, Crop Duster toots, propulsion, the Gas Counter, Gas level-ups,
    and the whole Goy Blast (hush, the squeak, the warning beeps, the explosion).
-   THE SUSTAINED FART: ONE continuous synthesised sound (a raspy low oscillator + filtered noise with a flutter) that starts on `goy_start`,
-   is steered by the stream events (pitch, flutter, loudness follow the three phases) and ends on `goy_end`, the owner's KO / elimination, the match
-   ending, or if the events stop arriving. It runs on its OWN gain (not the ducked effects bus), scaled by the master volume, so it stays audible over
-   the metal; it is muted while the game is paused. Never a series of short sounds.
+   THE PROPULSION ROAR: ONE continuous synthesised sound (filtered jet noise + a sub rumble, on the normal SFX bus) that starts on `goy_start`,
+   is steered by the stream events (it idles while he ignites and opens up during each rocket run) and ends on `goy_end`, the owner's KO / elimination,
+   the match ending, or if the events stop arriving. It goes through the normal effects bus (volume, ducking, master limiter); muted while paused.
    MUSIC: `ult_music on:true` starts the "green_ult" slot (a licensed recording if one was supplied, else the original synth placeholder); `ult_music on:false`,
    the owner's KO / elimination, or the match ending stops it and restores the normal audio. `goy_hush` drops the normal audio to near silence first.
-   VOICE: speechSynthesis (may be missing / blocked -> wrapped). Normal lines are laid-back, Rage lines are fast and loud. THE ULTIMATE LINE ("GOY BLAST!") plays on EVERY activation.
+   VOICE: speechSynthesis (may be missing / blocked -> wrapped). Normal lines are laid-back, hype lines are fast. THE ULTIMATE LINE ("GOY BLAST!") plays on EVERY activation.
    Audio is UNVERIFIED by execution (no audio device in the build environment). */
 (function () {
   const LR = globalThis.LR, A = LR.audio, ID = 'green_llama';
@@ -57,39 +56,46 @@
   A.onEvent('goy_explosion', (ev, s) => { s.tone({ f0: 70, f1: 22, dur: 1.2, gain: .65 }); s.noise({ dur: 1.0, gain: .45, f0: 3000, f1: 60, q: .5, type: 'lowpass' }); s.noise({ dur: .2, gain: .3, f0: 7000, f1: 1200, q: .5, type: 'highpass' }); });
   A.onEvent('beer_celebrate', (ev, s) => { s.noise({ dur: .08, gain: .1, f0: 5000, f1: 3000, q: 2 }); [440, 554, 659].forEach((f, i) => s.tone({ f0: f, f1: f, dur: .18, gain: .06, type: 'square', lp: 2200, delay: .1 + i * .08 })); });
 
-  /* ---- the sustained fart: ONE continuous sound, steered by the stream events ---- */
+  /* ---- the propulsion roar (owner correction, Nov 29 2026: no prolonged fart noise, nothing harsh or loud). ONE continuous sound: a filtered
+     jet-noise roar + a low rumble, routed through the normal sound-effect bus (volume setting, ducking, the master limiter). It idles low while he
+     ignites, opens up during each rocket run, and is steered by the stream events. ---- */
   const F = { on: false, t: 0, last: 0, nodes: null, owner: null };
+  const LEVEL = .22;
   function fartStart(ev) {
     try {
       const ctx = ctxOf(); if (!ctx || F.on) return; if (ctx.state === 'suspended') ctx.resume();
-      const out = ctx.createGain(); out.gain.value = 0; out.connect(ctx.destination);
-      const sat = ctx.createWaveShaper(), curve = new Float32Array(129); for (let i = 0; i < 129; i++) { const x = i / 64 - 1; curve[i] = Math.tanh(x * 2.4); } sat.curve = curve; sat.connect(out);
-      const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), lfo = ctx.createOscillator(), lfoG = ctx.createGain(), body = ctx.createGain(), lp = ctx.createBiquadFilter();
-      o1.type = 'sawtooth'; o2.type = 'square'; o1.frequency.value = 92; o2.frequency.value = 46; lfo.type = 'sawtooth'; lfo.frequency.value = 27; lfoG.gain.value = .5; body.gain.value = .5;
-      lp.type = 'lowpass'; lp.frequency.value = 520; lp.Q.value = 3;
-      lfo.connect(lfoG); lfoG.connect(body.gain); o1.connect(body); o2.connect(body); body.connect(lp); lp.connect(sat);                       // flutter: the LFO modulates the body's amplitude
+      const dest = (A.buses && A.buses.sfx) || ctx.destination, out = ctx.createGain(); out.gain.value = 0; out.connect(dest);
       const nb = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-      const ns = ctx.createBufferSource(), nf = ctx.createBiquadFilter(), ng = ctx.createGain(); ns.buffer = nb; ns.loop = true; nf.type = 'bandpass'; nf.frequency.value = 320; nf.Q.value = 1.2; ng.gain.value = .35; ns.connect(nf); nf.connect(ng); ng.connect(sat);
-      const t0 = ctx.currentTime; o1.start(t0); o2.start(t0); lfo.start(t0); ns.start(t0);
-      out.gain.setTargetAtTime(.5 * Math.max(0, volume()) * 1.6, t0, .12);
-      F.nodes = { ctx, out, o1, o2, lfo, lp, nf, ng, ns }; F.on = true; F.last = now(); F.owner = ev.id;
-      F.watch = setInterval(() => { try { if (F.on && !(LR.game && LR.game.paused) && now() - F.last > 1500) fartStop(.15); if (F.nodes) F.nodes.out.gain.setTargetAtTime((LR.game && LR.game.paused) ? 0 : .5 * Math.max(0, volume()) * 1.6, F.nodes.ctx.currentTime, .05); } catch (e) { /* ignore */ } }, 250);
+      const ns = ctx.createBufferSource(), nf = ctx.createBiquadFilter(), ng = ctx.createGain(); ns.buffer = nb; ns.loop = true; nf.type = 'lowpass'; nf.frequency.value = 700; nf.Q.value = .7; ng.gain.value = .6; ns.connect(nf); nf.connect(ng); ng.connect(out);   // the jet roar
+      const o1 = ctx.createOscillator(), lp = ctx.createBiquadFilter(), body = ctx.createGain(); o1.type = 'sine'; o1.frequency.value = 48; body.gain.value = .5; lp.type = 'lowpass'; lp.frequency.value = 200; o1.connect(body); body.connect(lp); lp.connect(out);   // the sub rumble
+      const lfo = ctx.createOscillator(), lfoG = ctx.createGain(); lfo.frequency.value = 6; lfoG.gain.value = .12; lfo.connect(lfoG); lfoG.connect(ng.gain);          // a slight engine pulse
+      const t0 = ctx.currentTime; o1.start(t0); ns.start(t0); lfo.start(t0);
+      out.gain.setTargetAtTime(LEVEL * .5, t0, .2);
+      F.nodes = { ctx, out, o1, lfo, lp, nf, ng, ns, o2: null }; F.on = true; F.last = now(); F.owner = ev.id;
+      F.watch = setInterval(() => { try { if (F.on && !(LR.game && LR.game.paused) && now() - F.last > 1500) fartStop(.15); if (F.nodes && LR.game && LR.game.paused) F.nodes.out.gain.setTargetAtTime(0, F.nodes.ctx.currentTime, .05); } catch (e) { /* ignore */ } }, 200);
     } catch (e) { F.on = false; if (A.onError) A.onError(e, { type: 'goy_start' }); }
   }
   function fartSteer(ev) {
     if (!F.on || !F.nodes) return; F.last = now();
     try {
-      const n = F.nodes, t = n.ctx.currentTime, ph = ev.ph || 0, k = Math.max(0, Math.min(1, ev.k || 0)), base = 84 + ph * 16 + k * 26;
-      n.o1.frequency.setTargetAtTime(base + Math.sin(ev.t * .13) * 4, t, .06); n.o2.frequency.setTargetAtTime(base * .5, t, .06);
-      n.lfo.frequency.setTargetAtTime(24 + ph * 5 + k * 6, t, .1); n.lp.frequency.setTargetAtTime(420 + ph * 260 + k * 400, t, .1); n.nf.frequency.setTargetAtTime(280 + ph * 180, t, .1);
-      n.ng.gain.setTargetAtTime(.28 + ph * .12, t, .1);
+      const n = F.nodes, t = n.ctx.currentTime, ph = ev.ph || 0, run = !!ev.run;
+      n.nf.frequency.setTargetAtTime(run ? 1400 + ph * 500 : 500 + ph * 120, t, .08); n.o1.frequency.setTargetAtTime(run ? 56 + ph * 6 : 44, t, .1);
+      n.out.gain.setTargetAtTime(LEVEL * (run ? .9 + ph * .1 : .45), t, .08);
     } catch (e) { /* ignore */ }
   }
   function fartStop(fade) {
     const n = F.nodes; F.on = false; F.nodes = null; if (F.watch) { clearInterval(F.watch); F.watch = null; } if (!n) return;
     try { const t = n.ctx.currentTime, f = fade == null ? .25 : fade; n.out.gain.cancelScheduledValues(t); n.out.gain.setTargetAtTime(0, t, Math.max(.01, f / 4));
-      setTimeout(() => { try { n.o1.stop(); n.o2.stop(); n.lfo.stop(); n.ns.stop(); n.out.disconnect(); } catch (e) { /* ignore */ } }, f * 1000 + 120); } catch (e) { /* ignore */ }
+      setTimeout(() => { try { n.o1.stop(); n.lfo.stop(); n.ns.stop(); n.out.disconnect(); } catch (e) { /* ignore */ } }, f * 1000 + 120); } catch (e) { /* ignore */ }
   }
+  /* the brief comedic activation (one short, soft toot as he bends over), the launches, rams and bounces */
+  A.onEvent('goy_bend', (ev, s) => { s.tone({ f0: 160, f1: 120, dur: .22, gain: .07, type: 'triangle', lp: 900 }); s.tone({ f0: 320, f1: 260, dur: .08, gain: .03, type: 'sine', delay: .2 }); });
+  A.onEvent('goy_chug', (ev, s) => { s.noise({ dur: .07, gain: .08, f0: 5000, f1: 3000, q: 2 }); for (let i = 0; i < 4; i++) s.tone({ f0: 180, f1: 150, dur: .08, gain: .05, type: 'sine', delay: .15 + i * .14 }); });   // can crack + gulps
+  A.onEvent('goy_crush', (ev, s) => { s.noise({ dur: .12, gain: .1, f0: 3500, f1: 900, q: 1.4 }); });
+  A.onEvent('goy_rumble', (ev, s) => { s.tone({ f0: 40, f1: 70, dur: .9, gain: .3 }); s.noise({ dur: .8, gain: .06, f0: 200, f1: 600, q: .8, type: 'lowpass' }); });
+  A.onEvent('goy_launch', (ev, s) => { s.tone({ f0: 70, f1: 34, dur: .45, gain: .38 }); s.noise({ dur: .5, gain: .14, f0: 600, f1: 4200, q: 1.2 }); [82.4, 123.5].forEach((f, i) => s.tone({ f0: f, f1: f, dur: .35, gain: .045, type: 'sawtooth', lp: 1100, delay: i * .005 })); });   // bass hit + whoosh + a metal stab
+  A.onEvent('goy_ram', (ev, s) => { s.tone({ f0: 62, f1: 26, dur: .5, gain: .45 }); s.noise({ dur: .25, gain: .18, f0: 2500, f1: 300, q: .6, type: 'lowpass' }); });
+  A.onEvent('goy_bounce', (ev, s) => { s.tone({ f0: 90, f1: 40, dur: .3, gain: .28 }); s.noise({ dur: .2, gain: .1, f0: 1600, f1: 300, q: .7 }); });
   A.green = { fartPlaying: () => F.on, fartStop };                                                                      // for tests and the match-over path
   A.onEvent('goy_start', (ev) => { fartStart(ev); });
   A.onEvent('goy_stream', (ev) => { if (!F.on) fartStart(ev); fartSteer(ev); });

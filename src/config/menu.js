@@ -99,9 +99,10 @@
   const training = {
     opponentBehaviors: ['stationary', 'defensive', 'aggressive', 'ai'],
     behaviorText: { stationary: 'Stationary', defensive: 'Defensive', aggressive: 'Aggressive', ai: 'Normal AI' },
-    defaults: { character: 'neon_llama', opponent: 'training_dummy', behavior: 'stationary', difficulty: 'normal', infiniteLives: true, unlimitedTime: true, instantUlt: false, startDamage: 0, debug: false },
+    defaults: { character: 'neon_llama', opponent: 'training_dummy', behavior: 'stationary', difficulty: 'normal', infiniteLives: true, unlimitedTime: true, instantUlt: false, startDamage: 0, debug: false, ultTest: false, arena: 'kahler_farms' },
+    arenas: ['kahler_farms', 'default'],
     startDamage: { min: 0, max: 200, step: 10 },
-    notImplemented: ['Infinite character resource', 'Hitbox visualisation']
+    notImplemented: ['Infinite character resource']
   };
 
   /* ---- settings screen: category -> setting keys (definitions live in LR.controls.settings). `action` rows are buttons. ---- */

@@ -50,7 +50,7 @@
     return root;
   });
   R.visuals.register('corn_cob', e => {
-    const root = new THREE.Group(), cob = new THREE.Group(); root.add(cob);
+    const root = new THREE.Group(), cob = new THREE.Group(); root.add(cob); cob.scale.setScalar(1.45);          // giant cobs (collision radius 2.1)
     const body = new THREE.Mesh(CYL(), new THREE.MeshStandardMaterial({ map: K.cornTex(), roughness: .6 })); body.scale.set(.5, 1.6, .5); body.rotation.z = H; cob.add(body);
     parts([['cone', C.HUSK, .52, .9, .52, -.92, 0, 0, 0, 0, H], ['cone', C.CORND, .5, .4, .5, .95, 0, 0, 0, 0, -H], ['cone', C.HUSK, .2, .8, .06, -1.1, .2, .1, 0, 0, 2.2]], cob);
     root.userData.update = (en, c) => { cob.rotation.set(en.age * e.visual.spin * 3, en.age * e.visual.spin, 0); if (c.frame % 2 === 0) c.fx.burst(en.x, en.y, en.z, 2, { color: CC, speed: 1.4, size: .1, life: .4, grav: 4 }); };

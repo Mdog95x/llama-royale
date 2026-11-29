@@ -164,7 +164,7 @@
         for (const o of m.fighters) {
           if (o.id === e.owner || !sim.alive(o) || !e.affected[o.id]) continue;
           const dx = o.x - ent.x, dz = o.z - ent.z, d = Math.hypot(dx, dz);
-          if (d > T.radius * 1.15 || o.inv > 0) continue;
+          if (d > (T.finalRadius || T.radius) || o.inv > 0) continue;                                           // the dispersal launches whoever is still INSIDE the storm
           const dir = d > .05 ? { x: dx / d, z: dz / d } : { x: Math.sin(o.id * 2.1), z: Math.cos(o.id * 2.1) };
           sim.resolveHit(m, f, o, sim.makeHit(T, { dir, strength: 'ultimate', fx: 'tornado_finish', hitstop: 7, damage: T.finalDamage, knockback: T.finalKnockback, lift: T.finalLift, stun: T.finalStun, shield: T.finalShield, pierceShield: true, shieldCap: T.finalShieldCap }));
         }

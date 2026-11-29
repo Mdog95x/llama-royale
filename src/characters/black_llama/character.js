@@ -143,13 +143,14 @@
       },
       /* all tornado numbers in one place */
       tornado: {
-        radius: 7.5,            // pull radius
-        coreRadius: 1.8,        // no pull inside this
-        damageRadius: 3.6,      // damage ticks only here
-        height: 7,
+        radius: 9.5,            // pull radius (ultimate overhaul: a much bigger storm, 9.5 of the 14-21 arena radius)
+        coreRadius: 2.2,        // no pull inside this
+        damageRadius: 4.4,      // damage ticks only here
+        finalRadius: 7.2,       // the dispersal launches whoever is still near the storm (smaller than the pull, so it can be outrun)
+        height: 11,
         duration: ms(5200),     // active frames (after the 40-frame formation)
         formFrames: 40, dissipateFrames: 40,
-        speed: .042, turnRate: .035, arenaLimit: .85, spinSpeed: .32,
+        speed: .05, turnRate: .035, arenaLimit: .85, spinSpeed: .32,      // travels further across the arena
         pull: .05,              // max pull speed per frame (sprinting is .15+, dodging .3, so it can always be outrun)
         damage: 3.2, tickInterval: 26, maxTicks: 5,     // at most 16 damage from ticks per target (+10 final)
         tickKnockback: { base: .03, scale: 0 }, tickLift: { base: .11, scale: 0 }, tickStun: 9,

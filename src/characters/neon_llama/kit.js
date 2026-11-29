@@ -48,6 +48,12 @@
     else if (V.deco === 'flames') { [-1, 1].forEach(sd => { for (let i = 0; i < 4; i++) g.add(K.part(['sph', i % 2 ? C.YEL : C.FLAME, .02, .12 - i * .018, .3 - i * .04, sd * .93, .78 + i * .01, .9 - i * .45, 0, 0, 0, EM(C.FLAME, .6)])); }); }
     else if (V.deco === 'woodie') { [-1, 1].forEach(sd => g.add(K.part(['box', 0x8a5a2a, .02, .22, 1.8, sd * .94, .78, -.2]))); }
     else if (V.deco === 'racks') { g.add(K.part(['box', C.CHROME, .7, .04, 1.2, 0, 1.68, -.15, 0, 0, 0, { metalness: .8 }])); [-1, 1].forEach(sd => { g.add(K.part(['box', C.CHROME, .03, .12, 1.1, sd * .34, 1.62, -.15])); }); }
+    /* Neon's customisations (ultimate overhaul): neon underglow, glowing side strips, a big rear spoiler, side exhausts and a hood scoop on every other car */
+    const NE = [0x39ff14, 0xff2bd6, 0x22e6ff, 0xffe600][((variant || 0) % 4 + 4) % 4];
+    g.add(K.part(['glow', NE, 1.9, .03, 3.9, 0, .12, 0]));                                                        // underglow
+    [-1, 1].forEach(sd => { g.add(K.part(['box', NE, .03, .05, 3.0, sd * .95, .58, 0, 0, 0, 0, EM(NE, 1.2)])); g.add(K.part(['cyl', C.CHROME, .08, .5, .08, sd * .6, .3, -2.05, PI / 2, 0, 0, { metalness: .9 }])); });
+    g.add(K.part(['box', C.DARK, 1.7, .06, .4, 0, 1.6, -1.75])); [-1, 1].forEach(sd => g.add(K.part(['box', C.DARK, .06, .3, .2, sd * .7, 1.45, -1.75]))); g.add(K.part(['box', NE, 1.7, .02, .02, 0, 1.64, -1.56, 0, 0, 0, EM(NE, 1.2)]));   // rear spoiler with a neon edge
+    if ((variant || 0) % 2 === 0) g.add(K.part(['box', C.CHROME, .4, .16, .5, 0, 1.0, 1.25, 0, 0, 0, { metalness: .8 }]));                                                   // hood scoop
     g.scale.setScalar(s || 1); return g;
   };
   K.spinWheels = (g, a) => { const w = g.userData.wheels; if (w) w.forEach(x => { x.children[0].rotation.x = a; x.children[1].rotation.x = a; }); };

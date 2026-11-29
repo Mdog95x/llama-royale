@@ -137,13 +137,13 @@
         camera: { startDist: 6.2, endDist: 5.0, lateral: .6, height: 1.6, zoomFrames: 70, fovFrom: 60, fovTo: 48 }
       },
       cannon: {
-        frames: 330, sinkFrames: 40, startDelay: 18, fireEvery: 8, flight: 34, gravity: .006, barrelHeight: 1.9, barrelLength: 1.7,
+        frames: 330, sinkFrames: 40, startDelay: 18, fireEvery: 8, flight: 34, gravity: .006, barrelHeight: 2.9, barrelLength: 2.6,
         turnRate: .03, rangeRate: .14, range: [4, 19], spread: .11, warnFrames: 50,
         shell: {
           puddleEvery: 3,
-          shape: { type: 'cylinder', radius: .8, yMin: -.3, yMax: 2.1 },
+          shape: { type: 'cylinder', radius: 1.0, yMin: -.3, yMax: 2.1 },
           explosion: {
-            radius: 1.9, vertical: 2.6, damage: 5.5, knockback: { base: .2, scale: .0036 }, lift: { base: .16, scale: .0016 }, stun: 18,
+            radius: 2.4, vertical: 2.6, damage: 5.5, knockback: { base: .2, scale: .0036 }, lift: { base: .16, scale: .0016 }, stun: 18,
             meterGain: 0, strength: 'splash', fx: 'bean', hitstop: 4, cap: { key: 'shell', max: 3 },
             shield: { damage: 12, push: .06, breakStun: 70, meterGain: 0 },
             shake: { amount: .18, scope: 'global', onShield: false }
@@ -153,9 +153,9 @@
         canStart: 44, canEvery: 36, canMax: 7,
         can: {
           fallFrames: 66, fallSpeed: .4, aimedChance: .6, jitter: 2.2,
-          shape: { type: 'cylinder', radius: 1.2, yMin: -.5, yMax: 2.8 },
+          shape: { type: 'cylinder', radius: 1.5, yMin: -.5, yMax: 2.8 },
           explosion: {
-            radius: 2.8, vertical: 3.2, damage: 8, knockback: { base: .24, scale: .0042 }, lift: { base: .24, scale: .0022 }, stun: 24,
+            radius: 3.4, vertical: 3.2, damage: 8, knockback: { base: .24, scale: .0042 }, lift: { base: .24, scale: .0022 }, stun: 24,
             meterGain: 0, strength: 'heavy', fx: 'bean_big', hitstop: 6, cap: { key: 'can', max: 2 },
             shield: { damage: 30, push: .08, breakStun: 80, meterGain: 0 },
             shake: { amount: .35, scope: 'global', onShield: true },
@@ -163,7 +163,7 @@
           }
         },
         finale: {
-          radius: 6.5, vertical: 4, damage: 11, knockback: { base: .36, scale: .0052 }, lift: { base: .34, scale: .0022 }, stun: 34,
+          radius: 8, vertical: 4.5, damage: 11, knockback: { base: .36, scale: .0052 }, lift: { base: .34, scale: .0022 }, stun: 34,
           meterGain: 0, strength: 'ultimate', fx: 'bean_finale', hitstop: 8,
           shield: { damage: 45, push: .1, breakStun: 90, meterGain: 0 },
           shake: { amount: .9, scope: 'global', onShield: true },

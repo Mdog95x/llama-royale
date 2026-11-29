@@ -25,7 +25,9 @@
         /* SOUND switch: every sound node (effects, voices' beeps, ambience, ultimate songs, synth music) connects to ctx.destination. From here on that is a
            gate gain in front of the real output, so LR.settings.soundOn can mute them all in one place. The recorded music (audio/music.js) connects to
            `out`, the real output, and is not affected. If the browser will not let us redefine `destination`, the gate stays unused (the switch then only mutes via `sfx`). */
-        const out = ctx.destination, gate = ctx.createGain(); gate.connect(out);
+        const out = ctx.destination, gate = ctx.createGain();
+        /* master LIMITER on every synthesised sound + ultimate song (the recorded soundtrack bypasses it): no clipping, no ultimate louder than the rest */
+        let lim = null; try { lim = ctx.createDynamicsCompressor(); lim.threshold.value = -8; lim.knee.value = 6; lim.ratio.value = 12; lim.attack.value = .003; lim.release.value = .22; gate.connect(lim); lim.connect(out); } catch (e) { gate.connect(out); }
         try { Object.defineProperty(ctx, 'destination', { value: gate, configurable: true }); } catch (e) { /* keep the real destination */ }
         master = ctx.createGain(); master.connect(ctx.destination);
         /* extra buses (kept OUT of `master` so the ultimate-music volume and the ducking are independent of the sound-effect level):
@@ -157,6 +159,7 @@
           if (ev.launched) SFX.launch(ev.k || .4, pan);
           break; }
         case 'critical': SFX.critical(panOf(ev)); break;
+        case 'ult_impact': if (allow('ultimp', 90)) { const pan = panOf(ev); tone({ f0: 58 * J(.06), f1: 24, dur: .55, gain: .5, pan }); noise({ dur: .35, gain: .22, f0: 3000, f1: 200, q: .5, type: 'lowpass', pan }); } break;   // a felt bass boom under the hit
         case 'momentum_strike': if (allow('mom', 120)) noise({ dur: .22, gain: .12, f0: 700, f1: 3800, q: 1.3, pan: panOf(ev) }); break;                                   // Green: a rushing whoosh
         case 'tick_perfect': tone({ f0: 1046 * (1 + (ev.n - 1) * .26), f1: 1046 * (1 + (ev.n - 1) * .26), dur: .06, gain: .06, type: 'square', lp: 5000, pan: panOf(ev) }); break;   // Clear: a rising game-tick blip
         case 'tick_lost': tone({ f0: 330, f1: 220, dur: .12, gain: .04, type: 'square', lp: 2000 }); break;
