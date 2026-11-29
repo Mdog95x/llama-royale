@@ -38,7 +38,7 @@
     if (!sim.alive(tgt)) return null;
     if (att && sim.sameTeam(att, tgt) && !m.cfg.friendlyFire) return null;            // team matches: allies cannot be hit unless friendly fire is on
     const tdef = sim.defOf(tgt), res = { shielded: false, broke: false, perfect: false, k: 0 };
-    const M = LR.pacing.meter, RANK = { light: 1, medium: 2, projectile: 1, splash: 2, heavy: 3, finisher: 3, slam: 3, throw: 4, ultimate: 5 };
+    const M = LR.pacing.meter, RANK = { light: 1, medium: 2, projectile: 1, splash: 2, heavy: 3, finisher: 3, devastating: 4, slam: 3, throw: 4, ultimate: 5 };
     let P = m.cfg.powerMult * m.cfg.damageMult * (1 + (att && att.mod ? att.mod.dmg : 0));                       // + character attack-power modifiers (Orange's buzz)
     if (att && att.disgustT > 0) P *= 1 - att.disgustF;                                       // Disgusted: a small temporary attack-power reduction
     const adef = att ? sim.defOf(att) : null, EMP = adef && adef.shield && adef.shield.brace;
@@ -112,9 +112,14 @@
       res.k = k;
       sim.releaseGrab(m, tgt);
       /* `chip` hits (rapid-fire bullets) never cancel a launch that is already under way: they only add to it */
-      const chipOn = !!h.chip && tgt.state === 'hitstun';
-      if (chipOn) { tgt.kx += dir.x * k; tgt.kz += dir.z * k; tgt.vy = Math.max(tgt.vy, h.lift.base + tgt.dmg * h.lift.scale); }
-      else { tgt.kx = dir.x * k; tgt.kz = dir.z * k; tgt.vx = tgt.vz = 0; tgt.vy = h.lift.base + tgt.dmg * h.lift.scale; }
+      const chipOn = !!h.chip && tgt.state === 'hitstun', wasGround = tgt.ground;
+      let kh = k, vy = h.lift.base + tgt.dmg * h.lift.scale, spike = false;
+      if (h.angle != null && !chipOn) {                                       // explicit launch angle (directional heavies, spikes): k is split into horizontal + vertical
+        const an = h.angle * Math.PI / 180; kh = k * Math.cos(an); vy = k * Math.sin(an) * B.knockback.angleLift + (an > 0 ? h.lift.base * .3 : 0);
+        if (an < 0) { spike = true; if (wasGround) { vy = -vy * B.knockback.spikeBounce; sim.emit(m, { type: 'spike_bounce', id: tgt.id, x: tgt.x, y: tgt.y, z: tgt.z }); } }
+      }
+      if (chipOn) { tgt.kx += dir.x * k; tgt.kz += dir.z * k; tgt.vy = Math.max(tgt.vy, vy); }
+      else { tgt.kx = dir.x * kh; tgt.kz = dir.z * kh; tgt.vx = tgt.vz = 0; tgt.vy = vy; }
       tgt.ground = false; tgt.coyote = 0;
 
       /* hitstun with anti stun-lock chain decay */
@@ -127,19 +132,42 @@
       }
       if (stun > 0 && chipOn) { tgt.stun = Math.max(tgt.stun, stun); tgt.stunMax = Math.max(tgt.stunMax, tgt.stun); }
       else if (stun > 0) {
+        if (tgt.state === 'charge') sim.emit(m, { type: 'charge_cancel', id: tgt.id });       // a successful hit interrupts a charge
         sim.enter(m, tgt, 'hitstun', null, true);
         tgt.stun = stun; tgt.stunMax = stun; tgt.punished = false; tgt.chargeT = 0;
         tgt.kbInit = k; tgt.diX = tgt.diZ = 0; tgt.launched = k >= B.knockback.launchSpeed;
         tgt.stateT = 0;
       }
       freeze(h.hitstop != null ? h.hitstop : (B.hitstop[strength] || 0));
-      sim.emit(m, { type: 'hit', attacker: att ? att.id : null, target: tgt.id, damage: dmgDealt, strength, fx: h.fx || null, k, launched: tgt.launched, x: pos.x, y: pos.y, z: pos.z, dx: dir.x, dz: dir.z, shielded: false });
+      /* finishing blow: predicted ring-out, or a full charge with a huge launch. Sparing (cooldown), and only attacker + victim freeze. */
+      let critical = false;
+      const full = (h.charge || 0) >= .99;
+      if (!chipOn && stun > 0 && (tgt.launched || full) && m.frame - (m.critAt == null ? -1e9 : m.critAt) >= B.critical.cooldown && ((sim.predictKO(m, tgt) && (k >= B.critical.predictMinK || full)) || (full && k >= B.critical.minK))) {
+        critical = true; m.critAt = m.frame; tgt.critT = 90; tgt.hitstop = Math.max(tgt.hitstop, B.hitstop.critical); if (att) att.hitstop = Math.max(att.hitstop, Math.round(B.hitstop.critical * .6));   // the victim hangs longest; the attacker gets control back first
+        sim.emit(m, { type: 'critical', attacker: att ? att.id : null, target: tgt.id, k, x: pos.x, y: pos.y, z: pos.z, dx: dir.x, dz: dir.z });
+      }
+      sim.emit(m, { type: 'hit', attacker: att ? att.id : null, target: tgt.id, damage: dmgDealt, strength, fx: h.fx || null, k, launched: tgt.launched, x: pos.x, y: pos.y, z: pos.z, dx: dir.x, dz: dir.z, shielded: false,
+        spot: h.spot || null, charge: h.charge || 0, spike, critical, multi: h.multiIdx || 0, heavyDir: h.heavyDir || null });
       if (att && adef && adef.passive) { const pi = LR.abilities.get(adef.passive.ability); if (pi.onDealt) pi.onDealt(m, att, tgt, h, strength, dmgDealt); }   // passives that react to landing a hit (Orange's chuckle / combo buzz)
     }
     if (h.shake && (!res.shielded || h.shake.onShield)) {
       sim.emit(m, { type: 'shake', amount: h.shake.amount, scope: h.shake.scope || 'global', ids: [att ? att.id : -1, tgt.id] });
     }
     return res;
+  };
+
+  /* Would this launched fighter leave the arena? Rough ballistic look-ahead (ignores DI and platforms): pure + deterministic. */
+  sim.predictKO = function (m, f) {
+    const A = m.arena, K = B.knockback, g = LR.physics.gravity * (sim.defOf(f).stats.gravityScale || 1);
+    let x = f.x, y = f.y, z = f.z, kx = f.kx, kz = f.kz, vy = f.vy;
+    const stun = f.stun || 0;
+    for (let i = 0; i < B.critical.predictFrames; i++) {
+      vy = Math.max(vy - g, LR.physics.terminalFall); x += kx; z += kz; y += vy;
+      const d = i < stun ? K.hitstunDecay : K.airDecay; kx *= d; kz *= d;
+      if (sim.blasted(A, { x, y, z })) return true;
+      if (y <= 0 && vy <= 0 && sim.rimDist(A, x, z) > 0) return false;           // lands on the island
+    }
+    return false;
   };
 
   /* Build a hit description from an ability config block (projectiles + swarms share this shape). */

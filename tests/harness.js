@@ -19,5 +19,7 @@ exports.load = function () {
 
 exports.fresh = function (LR, roster, seed) {
   /* unit tests are calibrated at 1x knockback; the shipped game uses LR.pacing's baseline (see tests/pacing.test.js for that) */
-  return LR.sim.createMatch({ arena: 'default', ruleset: 'ffa', seed: seed || 7, roster, match: { preset: 'custom', tuning: { knockbackBase: 1, knockbackGrowth: 1 } } });
+  const m = LR.sim.createMatch({ arena: 'default', ruleset: 'ffa', seed: seed || 7, roster, match: { preset: 'custom', tuning: { knockbackBase: 1, knockbackGrowth: 1 } } });
+  m.critAt = 1e12;              // finishing-blow freezes OFF in unit tests (they change frame timings); tests/combat.test.js turns them on with m.critAt = null
+  return m;
 };

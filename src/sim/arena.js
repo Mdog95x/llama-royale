@@ -97,6 +97,8 @@
   sim.pushOutSolids = function (m, f, prev) {
     const A = m.arena, su = A.stepUp || 0, launched = !!f.launched, fast = launched && Math.hypot(f.vx + f.kx, f.vz + f.kz) > sim.CRASH_SPEED;
     let hit = false;
+    const spd = Math.hypot(f.kx, f.kz);
+    if (f.wallFxT > 0) f.wallFxT--;
     if (A.walls) for (const w of A.walls) if (f.y < w.y1 && f.y + FIGHTER_H > w.y0 && pushBox(f, w.x, w.z, w.hw, w.hd, launched)) hit = true;
     for (const q of A.platforms) {
       if (!q.solid) continue;
@@ -108,6 +110,7 @@
       if (p.broken) continue; const h = PROP_H[p.kind]; if (!h || f.y >= h - .05 || prev >= h - .05) continue;
       if (pushBox(f, p.x, p.z, p.hw, p.hd, launched)) hit = true;
     }
+    if (hit && (launched || f.state === 'hitstun') && spd > .2 && !(f.wallFxT > 0)) { f.wallFxT = 12; sim.emit(m, { type: 'wall_impact', id: f.id, x: f.x, y: f.y + 1, z: f.z, speed: spd }); }   // slammed into a wall / bale / tractor
     f.blockedT = hit ? 8 : Math.max(0, (f.blockedT || 0) - 1);                 // the AI reads this to hop over / around what it ran into
     return hit;
   };

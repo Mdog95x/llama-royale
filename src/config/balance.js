@@ -23,6 +23,8 @@
       groundDecay: .7,            // ...after hitstun, grounded
       airDecay: .88,              // ...after hitstun, airborne
       launchSpeed: .38,           // knockback speed that counts as "launched" (trails, tumble anim)
+      angleLift: 1.05,            // hits with an explicit launch `angle`: vertical speed = k * sin(angle) * angleLift
+      spikeBounce: .5,            // a downward (spike) hit on a GROUNDED target pops it up at this fraction instead
       diAccel: .0065,             // directional-influence acceleration per frame
       diMax: .2                   // DI can change at most this fraction of the launch speed
     },
@@ -37,22 +39,35 @@
     },
 
     /* freeze-frames applied to attacker and victim on contact */
-    hitstop: { light: 3, medium: 4, heavy: 7, finisher: 9, slam: 6, throw: 8, shield: 3, perfect: 8, projectile: 2, splash: 4, ultimate: 4 },
+    /* light 3 = 50 ms, medium 4 = 67 ms, heavy 7 = 117 ms, finisher 9 = 150 ms, devastating 10 = 167 ms (fully charged heavies);
+       critical = the finishing-blow freeze (attacker + victim only: other fighters keep playing) */
+    hitstop: { light: 3, medium: 4, heavy: 7, finisher: 9, devastating: 10, slam: 6, throw: 8, shield: 3, perfect: 8, projectile: 2, splash: 4, ultimate: 4, critical: 20 },
 
     meter: { perDamage: 3, shieldPerDamage: 1 },          // ultimate meter gained per damage dealt / blocked
     shieldHit: { damageMult: 4, push: .08, breakStun: 80 },   // melee vs shield
 
     combo: { chainGrace: 8, finisherCooldown: 12 },
 
+    /* charged heavies (hold attack, release to strike). Every number can be overridden per character / move with move.charge.
+       knockback multiplier by charge fraction (piecewise linear): uncharged 100%, partial 140%, heavy 180%, maximum 220% */
     charge: {
       threshold: ms(230),         // hold longer than this => heavy attack on release
-      max: ms(1200),              // charge stops growing here
-      damageBonus: 1,             // +100% damage at full charge
-      knockbackBonus: .45,        // +45% knockback at full charge
-      stunBonus: 8,
-      moveMult: .35,              // movement speed while charging
-      missRecovery: 20            // extra recovery frames when a heavy hits nothing
+      max: ms(1500),              // full charge 1.5 s after the press
+      kb: [[0, 1], [.33, 1.4], [.66, 1.8], [1, 2.2]],
+      tiers: [.33, .66, 1],       // charge_tier events (partial / heavy / MAX) for sound + visuals
+      damageBonus: .5,            // +50% damage at full charge
+      stunBonus: 10,
+      moveMult: .35,               // movement speed while charging
+      holdMax: 45,                // frames a full charge can be held before it fires by itself (no indefinite charging)
+      missRecovery: 20,           // extra recovery frames when a heavy hits nothing
+      air: { threshold: 0, max: 40, kb: [[0, 1], [.5, 1.35], [1, 1.7]], damageBonus: .3 }   // aerial heavy: a short charge while falling
     },
+    /* sweet / sour spots: the hit's distance from the attacker as a fraction of its reach (per move: hit.sweet) */
+    spots: { sweet: { within: .45, dmg: 1.15, kb: 1.2 }, sour: { beyond: .85, dmg: .85, kb: .8 } },
+    /* finishing blows: a hit predicted to ring the target out (or a full charge at a huge launch) freezes attacker + victim longer,
+       with lightning, flash and a bass hit. Rare by design. */
+    critical: { cooldown: 600, minK: 1.15, predictMinK: .6, predictFrames: 220 },
+    tech: { window: 12, invuln: 20, bounceMin: .22 },     // press shield just before landing from a launch to tech (quick recovery)
 
     shield: {
       perfect: ms(100),           // perfect-shield window after raising the shield

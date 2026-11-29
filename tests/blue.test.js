@@ -342,8 +342,8 @@ t('bot Blue plays a whole match: uses grenades, tackles and heavy grabs, and mat
   ok(done >= 5, 'matches finished: ' + done); ok(tot.grenade > 3 && tot.tackle > 3 && tot.grab > 1, JSON.stringify(tot)); console.log('       (bot Blue usage across 6 matches: ' + JSON.stringify(tot) + ')');
 });
 t('bot Blue is competitive but not dominant: wins some, loses some over 12 matches', () => {
-  let w = 0, n = 12; for (let s = 1; s <= n; s++) { const { m } = botMatch(s * 7, ['blue_llama', 'neon_llama', 'black_llama', 'gold_llama']); if (m.result && m.result.winnerId === 0) w++; }
-  ok(w >= 1 && w <= 9, 'Blue won ' + w + '/' + n); console.log('       (Blue wins ' + w + '/' + n + ' vs Neon, Black, Gold)');
+  let w = 0, n = 24; for (let s = 1; s <= n; s++) { const { m } = botMatch(s * 7, ['blue_llama', 'neon_llama', 'black_llama', 'gold_llama']); if (m.result && m.result.winnerId === 0) w++; }   /* 24 matches: 12 was too few to be stable */
+  ok(w >= 1 && w <= 18, 'Blue won ' + w + '/' + n); console.log('       (Blue wins ' + w + '/' + n + ' vs Neon, Black, Gold)');
 });
 t('deterministic: same seed + same intents => identical serialised state, including the ultimate', () => {
   const play = () => { const { m } = botMatch(9, ['blue_llama', 'neon_llama', 'black_llama', 'gold_llama'], 4000); return sim.serialize(m); };

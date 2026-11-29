@@ -85,3 +85,17 @@ Tested for the first time in a REAL browser (the owner's desktop app browser pan
 - main.js: host steps + broadcasts each frame's bundle; clients step received bundles; worker heartbeat keeps a hidden host tab ticking; clients show "Waiting for the host…" if frames stop.
 - Verified: tests/net.test.js (31 checks: 8-player match identical on every machine under latency/jitter, leaving, re-sync, lobby rules). REAL browser test on the owner's PC: host + friend in two tabs over real WebRTC, 4-fighter match with 2 CPUs, both players' inputs moving fighters, no checksum mismatch over ~27 checks.
 - NOT yet verified: friends on different networks / different browsers, 8 real players at once, how input delay feels for non-host players (one round trip to the host).
+
+## Combat impact + charged attack overhaul (Nov 29, 2026)
+- Central combat stays in `sim.resolveHit` (src/sim/combat.js); all tuning is data in `src/config/balance.js` (`hitstop`, `charge`, `spots`, `critical`, `tech`, `knockback.angleLift/spikeBounce`), overridable per character via `move.charge` / `hit.*`.
+- Hitstop by strength (light ~50 ms, medium ~67, heavy ~117, devastating ~167); only attacker + victim freeze; misses get none.
+- Knockback: damage %, attack damage, base, scaling, charge, weight, explicit launch angle (`hit.angle`, negative = spike), DI. Ground bounce, wall impact, tech (shield before landing).
+- Charged heavies: 1.0 / 1.4 / 1.8 / 2.2x knockback tiers, full at 1.5 s, auto-release, interruptible, reduced movement; weight shapes charge time. Directional heavies from `LR.moveset.directional`: up (JUMP tap while charging), down (SLAM tap), aerial spike (SHIELD+ATTACK in air).
+- Hit detection: sweet/sour spots on heavies (`hit.sweet` opt-in elsewhere), intentional multi-hit (`hit.multi`), swept projectile collision, F9 hitbox/hurtbox view.
+- Finishing blow (`sim.predictKO` + cooldown 600 frames): longer freeze, lightning, bass hit, screen flash (`#critfx`); off in unit tests via `m.critAt`.
+- Audio: synthesized layered SFX library with pitch jitter, stereo panning from screen position, per-category rate limits, charge hum.
+- VFX: swing arcs, sparks, shockwaves, dust, smoke trails + speed streaks, hit flash, charge aura (character accent color), scaled by the *Impact effects* setting.
+- Tests: tests/combat.test.js (22 checks). Headless 4-bot matches: ~1,775 hits, 66 launches, 10 finishing blows, 31 KOs over 16 minutes. Browser: bot match in the real game ran 16,000+ frames with all new events firing and no errors.
+- Balance notes: Gold Llama's headless win rate dropped (3/16, was 8/16); Blue's low win rate is pre-existing. Needs a human balance pass.
+- NOT verified: how the effects look and sound, how charging feels.
+

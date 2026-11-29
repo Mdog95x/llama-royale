@@ -17,7 +17,7 @@
       dmg: 0, stocks: rules.stocks, jumps: def.stats.jumps, ground: false, coyote: 0, airDodge: true, slamUsed: false,
       sprinting: false, runT: 0, djT: 0, noGrav: false,
       state: 'neutral', stateT: 0, act: null, shOn: false,
-      comboIdx: 0, comboWindow: 0, comboCd: 0, chargeT: 0,
+      comboIdx: 0, comboWindow: 0, comboCd: 0, chargeT: 0, chargeHold: 0, chargeAir: false, chargeDir: null, chargeLatch: null, techBuf: 0, techHeld: false, wallFxT: 0, critT: 0,
       buf: sim.newBuffers(),
       sh: def.shield.max, shieldT: 0, shLow: 99, shRegenWait: 0, perfectOk: false, shieldLock: 0,
       stun: 0, stunMax: 0, chain: 0, chainT: 0, launched: false, punished: false, kbInit: 0, diX: 0, diZ: 0,
@@ -146,10 +146,14 @@
 
   function chargeStateH(m, f, def, n) {
     if (tryUltimate(m, f, def)) return;
-    if (sim.peek(f, 'jump')) { sim.enter(m, f, 'neutral'); f.chargeT = 0; sim.tryJump(m, f, def); return; }
+    /* directional heavies: while charging ON THE GROUND, a tap of JUMP queues the UP heavy and a tap of the SLAM key queues the DOWN heavy
+       (tap the other to switch). In the air, jump still cancels the charge into a jump. */
+    if (!f.chargeAir && f.ground && sim.take(f, 'jump')) { f.chargeLatch = f.chargeLatch === 'up' ? null : 'up'; sim.emit(m, { type: 'charge_dir', id: f.id, dir: f.chargeLatch || 'forward' }); }
+    else if (sim.peek(f, 'jump')) { sim.enter(m, f, 'neutral'); f.chargeT = 0; f.chargeAir = false; f.chargeLatch = null; sim.tryJump(m, f, def); return; }
+    if (!f.chargeAir && sim.take(f, 'slam')) { f.chargeLatch = f.chargeLatch === 'down' ? null : 'down'; sim.emit(m, { type: 'charge_dir', id: f.id, dir: f.chargeLatch || 'forward' }); }
     if (sim.tryDodge(m, f, def, n)) return;
     if (sim.tryGrab(m, f, def, n)) return;
-    if (sim.tryShield(m, f, def, n)) { f.chargeT = 0; return; }
+    if (!f.chargeAir && sim.tryShield(m, f, def, n)) { f.chargeT = 0; f.chargeLatch = null; sim.emit(m, { type: 'charge_cancel', id: f.id }); return; }   // (an aerial heavy is charged WITH shield held)
     sim.tryAbilities(m, f, def, n);
     if (f.state !== 'charge') return;
     sim.chargeState(m, f, def, n);
@@ -158,6 +162,9 @@
   function hitstunState(m, f, def, n) {
     const K = B.knockback;
     f.stun--;
+    if (f.techBuf > 0) f.techBuf--;
+    if (n.shield && !f.techHeld && !f.ground) f.techBuf = B.tech.window;           // tech input: a fresh shield press while airborne in hitstun
+    f.techHeld = !!n.shield;
     if ((n.mx || n.mz) && !f.punished) {                       // limited directional influence
       const room = K.diMax * f.kbInit - Math.hypot(f.diX, f.diZ);
       if (room > 0) {
@@ -191,6 +198,7 @@
     if (f.state !== 'neutral') f.idleT = 0;                              // being hit / acting always wakes a dozing fighter, even mid-hitstop
     if (f.hitstop > 0) { f.hitstop--; f.stateT++; return; }              // hitstop: frozen, but inputs still buffer
     tickTimers(m, f, def);
+    if (f.critT > 0) f.critT--;
     if (def.passive) ab(def.passive.ability).tick(m, f, def.passive);     // passive abilities set f.mod / f.p
     f.slip = f.ground ? sim.slipAt(m, f) : null;
     f.stateT++;

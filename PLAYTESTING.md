@@ -28,12 +28,20 @@ Good to know:
 ## Controls
 See the in-game Settings -> Controls screen (keyboard + mouse, gamepad supported).
 
+New combat controls (Nov 29, 2026):
+- **Charged heavy**: hold heavy attack to charge (max at about 1.5 s; the glow flashes white at MAX), release to strike. Getting hit cancels the charge.
+- **Up heavy / down heavy**: while charging, tap JUMP (up launcher) or SLAM (low sweep). Tap again to go back to forward.
+- **Aerial heavy (spike)**: in the air, hold SHIELD and press ATTACK.
+- **Tech**: press SHIELD just before landing from a launch to recover instantly.
+- **F9**: show hitboxes (green = hurtbox, red = active attack, yellow = sweet spot). Settings -> Gameplay also has *Impact effects* intensity.
+
 ## Reporting
 Open an **Issue** on GitHub and pick *Playtest bug report* or *Playtest feedback*.
 The most useful reports say **which characters were in the match, exactly when it happened, and your device/browser**.
 A screenshot or short screen recording helps a lot.
 
 ### Known open issues (please add details if you hit them)
+- New combat feel (hitstop, knockback, charged heavies, finishing-blow flash, new hit sounds): tell us if anything feels too strong, too weak, too frequent or too loud.
 - Orange Llama's camera may not refocus after his ultimate.
 - New: barn, shed, tractor, hay bales, crates, barrels and fences are now solid. Tell us if you ever get stuck on or inside something.
 

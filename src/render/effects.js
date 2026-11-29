@@ -10,7 +10,7 @@
       const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false }));
       m.visible = false; scene.add(m); pool.push({ m, vx: 0, vy: 0, vz: 0, life: 0, max: 1, g: 0, s0: 1, s1: 0, drag: 0 });
     }
-    const rings = [], ringGeo = new THREE.RingGeometry(.82, 1, 40), sphGeo = new THREE.SphereGeometry(1, 20, 14);
+    const rings = [], lines = [], ringGeo = new THREE.RingGeometry(.82, 1, 40), sphGeo = new THREE.SphereGeometry(1, 20, 14);
 
     function spawn(x, y, z, o) {
       const p = pool.pop(); if (!p) return;
@@ -37,7 +37,33 @@
         mesh.position.set(x, y, z); if (kind === 'ground') mesh.rotation.x = -Math.PI / 2; mesh.scale.setScalar(from); scene.add(mesh);
         rings.push({ mesh, t: 0, life, from, to, o0: opacity == null ? .6 : opacity });
       },
+      /* weapon swing arc: a fading crescent around (x, z) at height y, centred on facing `ang`, sweeping `sweep` radians */
+      arc(x, y, z, ang, radius, color, life, sweep, tilt) {
+        const sw = sweep || 2.4, g = new THREE.RingGeometry(radius * .62, radius, 28, 1, Math.PI / 2 - ang - sw / 2, sw);
+        const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: .55, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }));
+        mesh.position.set(x, y, z); mesh.rotation.x = -Math.PI / 2 + (tilt || 0); scene.add(mesh);
+        lines.push({ mesh, t: 0, life: life || .22, o0: .55, geo: g, grow: 1.12 });
+      },
+      /* lightning: a jagged bright line from (x,y,z) in a random direction (finishing blows) */
+      bolt(x, y, z, color, len) {
+        const pts = [], n = 7, a = Math.random() * 6.283, e = (Math.random() - .3) * 1.4; let px = x, py = y, pz = z;
+        const dx = Math.cos(a) * Math.cos(e), dy = Math.sin(e), dz = Math.sin(a) * Math.cos(e), L = (len || 3) / n;
+        for (let i = 0; i <= n; i++) { pts.push(new THREE.Vector3(px, py, pz)); px += dx * L + (Math.random() - .5) * L * .9; py += dy * L + (Math.random() - .5) * L * .9; pz += dz * L + (Math.random() - .5) * L * .9; }
+        const g = new THREE.BufferGeometry().setFromPoints(pts), mesh = new THREE.Line(g, new THREE.LineBasicMaterial({ color, transparent: true, opacity: 1, depthWrite: false, blending: THREE.AdditiveBlending }));
+        scene.add(mesh); lines.push({ mesh, t: 0, life: .28, o0: 1, geo: g });
+      },
+      /* straight speed streak (extreme launches): from (x,y,z) backwards along (dx,dy,dz) */
+      streak(x, y, z, dx, dy, dz, len, color) {
+        const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, y, z), new THREE.Vector3(x - dx * len, y - dy * len, z - dz * len)]);
+        const mesh = new THREE.Line(g, new THREE.LineBasicMaterial({ color: color || 0xffffff, transparent: true, opacity: .8, depthWrite: false, blending: THREE.AdditiveBlending }));
+        scene.add(mesh); lines.push({ mesh, t: 0, life: .18, o0: .8, geo: g });
+      },
       update(dt) {
+        for (let i = lines.length - 1; i >= 0; i--) {
+          const L = lines[i]; L.t += dt; const k = Math.min(1, L.t / L.life);
+          L.mesh.material.opacity = L.o0 * (1 - k); if (L.grow) L.mesh.scale.setScalar(1 + (L.grow - 1) * k);
+          if (k >= 1) { scene.remove(L.mesh); L.mesh.material.dispose(); L.geo.dispose(); lines.splice(i, 1); }
+        }
         for (let i = live.length - 1; i >= 0; i--) {
           const p = live[i]; p.life -= dt;
           if (p.life <= 0) { p.m.visible = false; live.splice(i, 1); pool.push(p); continue; }
@@ -55,6 +81,7 @@
       clear() {
         for (let i = live.length - 1; i >= 0; i--) { live[i].m.visible = false; pool.push(live[i]); } live.length = 0;
         rings.forEach(r => { scene.remove(r.mesh); r.mesh.material.dispose(); }); rings.length = 0;
+        lines.forEach(L => { scene.remove(L.mesh); L.mesh.material.dispose(); L.geo.dispose(); }); lines.length = 0;
       }
     };
   };

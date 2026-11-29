@@ -110,7 +110,7 @@
       ue5: ['Display resolution', 'Fullscreen / borderless / windowed', 'Frame rate limit', 'VSync', 'Quality presets Low-Ultra-Custom', 'Texture / shadow / effects quality', 'Anti-aliasing', 'View distance', 'Motion blur', 'Upscaling: DLSS, FSR, TSR'] },
     { id: 'audio', name: 'Audio', keys: ['muteAll', 'volume', 'musicVolume', 'sfxVolume', 'voiceVolume', 'notifyVolume', 'uiVolume', 'cinematicVolume', 'muteUnfocused', 'musicShuffle', 'nowPlaying', 'musicOn', 'soundOn', 'voice', 'ultMusicVolume', 'ambientVolume'], ue5: ['Character voice volume slider', 'Audio output device'] },
     { id: 'controls', name: 'Controls', keys: ['sensitivity', 'invertY'], bindings: true, ue5: ['Controller bindings', 'Controller sensitivity and dead zones', 'Vibration', 'Input device assignment'] },
-    { id: 'gameplay', name: 'Gameplay', keys: ['defaultDifficulty', 'defaultPreset', 'shake', 'openingMode', 'skipStartup', 'skipArenaIntro', 'quickResults', 'defeatCommentary'], ue5: ['Cinematic ultimate introductions toggle', 'Automatic character confirmation'] },
+    { id: 'gameplay', name: 'Gameplay', keys: ['defaultDifficulty', 'defaultPreset', 'shake', 'impactFx', 'showHitboxes', 'openingMode', 'skipStartup', 'skipArenaIntro', 'quickResults', 'defeatCommentary'], ue5: ['Cinematic ultimate introductions toggle', 'Automatic character confirmation'] },
     { id: 'interface', name: 'Interface', keys: ['hudScale', 'hudOpacity', 'floatingDamage', 'showCooldowns', 'showNames', 'showFeed', 'showUltAnnouncements', 'menuBackgrounds'] },
     { id: 'accessibility', name: 'Accessibility', keys: ['reducedMotion', 'flashIntensity', 'colorblind', 'textSize', 'highContrast', 'reducedChewing', 'chewVolume'], ue5: ['Loud-sound intensity limiter'] }
   ];

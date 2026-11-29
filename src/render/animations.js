@@ -53,6 +53,24 @@
       else if (ph === 'a') { P.lR = P.rR = lerp(2.95, .95, out(p)); P.lS = P.rS = 0; P.lean = lerp(-.4, .6, out(p)); P.hip = -.16; }
       else { P.lR = P.rR = lerp(.95, .25, ease(p)); P.lS = P.rS = .12; P.lean = lerp(.6, 0, ease(p)); P.hip = lerp(-.16, 0, p); }
     },
+    heavy_up(P, ph, p) {                  // rising double uppercut: crouch, then explode upward
+      P.rate = .75;
+      if (ph === 'w') { P.lR = P.rR = lerp(.6, .3, p); P.lS = P.rS = .5; P.legA = .9; P.legB = -.9; P.lean = .25; P.hip = -.25 * p; }
+      else if (ph === 'a') { P.lR = P.rR = lerp(.3, 3.1, out(p)); P.lS = P.rS = lerp(.5, -.1, p); P.legA = .1; P.legB = -.1; P.lean = lerp(.25, -.35, out(p)); P.hip = .08; P.headX = -.3; }
+      else { P.lR = P.rR = lerp(3.1, .3, ease(p)); P.lS = P.rS = .12; P.lean = lerp(-.35, 0, p); P.headX = lerp(-.3, 0, p); }
+    },
+    heavy_down(P, ph, p) {                // low spinning sweep: drop into a squat and whip around
+      P.rate = .75; P.legA = .95; P.legB = -.95; P.hip = -.3;
+      if (ph === 'w') { P.lR = P.rR = .9; P.lS = P.rS = 1.4; P.lean = .45; P.twist = lerp(0, .9, p); }
+      else if (ph === 'a') { P.lR = P.rR = 1.45; P.lS = P.rS = 1.55; P.lean = .55; P.spin = out(p) * TAU; }
+      else { P.lR = P.rR = lerp(1.45, .3, ease(p)); P.lS = P.rS = lerp(1.55, .15, p); P.lean = lerp(.55, 0, ease(p)); P.hip = lerp(-.3, 0, p); P.spin = TAU; }
+    },
+    air_heavy(P, ph, p) {                 // aerial axe-hammer: both fists overhead, then straight down (spike)
+      P.rate = .75; P.legA = .5; P.legB = -.2;
+      if (ph === 'w') { P.lR = P.rR = lerp(2.4, 3.1, p); P.lS = P.rS = .05; P.lean = -.45; P.headX = -.2; }
+      else if (ph === 'a') { P.lR = P.rR = lerp(3.1, .2, out(p)); P.lS = P.rS = 0; P.lean = lerp(-.45, .85, out(p)); P.headX = .3; }
+      else { P.lR = P.rR = lerp(.2, .4, p); P.lean = lerp(.85, .15, ease(p)); P.headX = lerp(.3, 0, p); }
+    },
     run_attack(P, ph, p) {                // sprinting shoulder-lunge punch
       P.rate = .7; P.lean = .5; P.legA = .85; P.legB = -.65; P.lR = .6; P.lS = .5; P.hip = -.08;
       if (ph === 'w') { P.rR = lerp(.5, .8, p); P.rS = .2; P.lean = .35; P.twist = -.2; }
@@ -91,9 +109,13 @@
         return P;
       }
       case 'charge': {
-        const c = Math.min(1, f.chargeT / LR.balance.charge.max);
-        P.rate = .35; P.lR = P.rR = 1.9 + c * .9; P.lS = P.rS = .2 + c * .3; P.lean = -.12 - .3 * c; P.hip = -.08 - .1 * c; P.legA = .5; P.legB = -.3;
-        P.sway = Math.sin(t * (.6 + c)) * .04 * c; P.headX = -.1;
+        const C = LR.sim.chargeCfg ? LR.sim.chargeCfg(def, !!f.chargeAir) : LR.balance.charge, c = Math.min(1, f.chargeT / C.max), full = f.chargeT >= C.max;
+        const shake = full ? Math.sin(t * 2.7) * .035 : 0;                              // a fully charged fighter trembles with power
+        if (f.chargeDir === 'up') { P.rate = .35; P.lR = P.rR = .4 - c * .2; P.lS = P.rS = .55; P.legA = .8 + c * .2; P.legB = -.8 - c * .2; P.lean = .2 + c * .1; P.hip = -.2 - c * .15; P.headX = -.25; }
+        else if (f.chargeDir === 'down') { P.rate = .35; P.lR = P.rR = .8; P.lS = P.rS = 1.2 + c * .3; P.legA = .9; P.legB = -.9; P.lean = .35 + c * .15; P.hip = -.25 - c * .1; P.twist = .5 + c * .5; }
+        else if (f.chargeDir === 'air') { P.rate = .35; P.lR = P.rR = 2.6 + c * .5; P.lS = P.rS = .05; P.lean = -.4 - c * .2; P.legA = .6; P.legB = .3; P.headX = .2; }
+        else { P.rate = .35; P.lR = P.rR = 1.9 + c * .9; P.lS = P.rS = .2 + c * .3; P.lean = -.12 - .3 * c; P.hip = -.08 - .1 * c; P.legA = .5; P.legB = -.3; P.headX = -.1; }
+        P.sway = Math.sin(t * (.6 + c)) * .04 * c + shake;
         return P;
       }
       case 'slam': {

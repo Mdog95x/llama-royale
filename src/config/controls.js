@@ -27,6 +27,8 @@
     cameraDistance: { value: 9, min: 5, max: 16, step: .5, label: 'Camera distance' },
     fov: { value: 60, min: 45, max: 90, step: 1, label: 'Field of view' },
     shake: { value: 1, min: 0, max: 1, step: .05, label: 'Camera shake (0 = off)' },
+    impactFx: { value: 1, min: 0, max: 1, step: .05, label: 'Impact effects intensity (flashes, sparks, speed lines)' },
+    showHitboxes: { value: false, label: 'Show hitboxes and hurtboxes (developer view, also F9)' },
     muteAll: { value: false, label: 'Mute all audio' },
     soundOn: { value: true, label: 'Sound (effects, voices, ambience)' },
     musicOn: { value: true, label: 'Music' },
@@ -66,9 +68,9 @@
 
 
   const names = {
-    forward: 'Move forward', back: 'Move back', left: 'Move left', right: 'Move right', jump: 'Jump / double jump',
-    attack: 'Attack (tap = combo, hold = heavy)', shield: 'Shield (hold)', dodge: 'Dodge / air dodge', ranged: 'Ranged', splash: 'Splash ability', special: 'Special ability (characters that have one)', special2: 'Second special ability (characters that have one)',
-    grab: 'Grab / throw', ultimate: 'Ultimate', taunt: 'Taunt (cosmetic)', slam: 'Ground slam (air)', scoreboard: 'Scoreboard (hold)', pause: 'Pause / settings'
+    forward: 'Move forward', back: 'Move back', left: 'Move left', right: 'Move right', jump: 'Jump / double jump (while charging a heavy: UP heavy)',
+    attack: 'Attack (tap = combo, hold + release = charged heavy; with Shield held in the air = aerial heavy)', shield: 'Shield (hold) / tech (press just before landing from a launch)', dodge: 'Dodge / air dodge', ranged: 'Ranged', splash: 'Splash ability', special: 'Special ability (characters that have one)', special2: 'Second special ability (characters that have one)',
+    grab: 'Grab / throw', ultimate: 'Ultimate', taunt: 'Taunt (cosmetic)', slam: 'Ground slam (air) / DOWN heavy (while charging)', scoreboard: 'Scoreboard (hold)', pause: 'Pause / settings'
   };
 
   const pretty = c => ({ Mouse0: 'Left click', Mouse1: 'Middle click', Mouse2: 'Right click', ShiftLeft: 'Shift', ShiftRight: 'Shift', ControlLeft: 'Ctrl', Space: 'Space', Escape: 'Esc' }[c] || c.replace(/^Key/, '').replace(/^Arrow/, '↑↓←→'.length ? 'Arrow ' : ''));

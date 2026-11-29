@@ -113,7 +113,7 @@ t('Barroom Brawler is a 3-hit combo that ends in a launcher (finisher strength, 
 });
 t('Last Call: heaviest melee, long-ish windup, and a miss leaves him open longer than a connect', () => {
   const H = OR.moves.heavy; ok(H.windup >= 14 && H.windup <= 22); ok(H.hit.damage > OR.moves.combo[2].hit.damage); ok(H.missRecovery >= 22);
-  const total = hit => { const { m, a, b } = duel(); if (!hit) b.x = 30; step(m, TAP); run(m, 24, HOLD); step(m, {}); let n = 0; while (a.state === 'attack' || a.state === 'charge') { step(m); if (++n > 200) break; } return n; };
+  const total = hit => { const { m, a, b } = duel(); m.critAt = 1e9; if (!hit) b.x = 30;   /* finishing-blow freezes off: this compares recovery only */ step(m, TAP); run(m, 24, HOLD); step(m, {}); let n = 0; while (a.state === 'attack' || a.state === 'charge') { step(m); if (++n > 200) break; } return n; };
   const hitN = total(true), missN = total(false); ok(missN > hitN + 10, 'miss ' + missN + ' vs hit ' + hitN);
 });
 t('Last Call connects with a shattering mug hit (fx "mug"), more buzz, big launch', () => {

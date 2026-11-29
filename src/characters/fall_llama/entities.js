@@ -50,7 +50,7 @@
     root.userData.update = (en, c) => {
       root.rotation.y = v.yaw || en.yaw || 0; const sp = Math.hypot(en.vx || 0, en.vz || 0), ph = en.age * .32;
       mem.forEach((mm, i) => { const o = mm.userData.o; const lane = kind === 'float' ? (i < 2 ? -half * .9 - .5 : half * .9 + .5) : o * (kind === 'committee' ? .8 : 1.0); const row = kind === 'float' ? (i % 2) * -1.2 : (kind === 'group' ? ((i % 2) ? -.7 : .7) : 0);
-        mm.position.set(lane, Math.abs(Math.sin(ph + i * .8)) * .1 * (sp > .01 ? 1 : 0), row); mm.userData.body.rotation.z = Math.sin(ph + i * .8) * .08; });
+        mm.position.set(lane, Math.abs(Math.sin(ph + i * .8)) * .1 * (sp > .01 ? 1 : 0), row); if (mm.userData.body) mm.userData.body.rotation.z = Math.sin(ph + i * .8) * .08; });
       if (kind === 'float' && items[0]) items[0].userData.st.rotation.y = Math.sin(en.age * .02) * .15;
       if (c.frame % 6 === 0 && kind !== 'committee') c.fx.puff(en.x, en.y + .1, en.z, C.GOLD, .12, .3, .1);
       if (c.frame % 16 === 0) c.fx.burst(en.x, en.y + 1.8, en.z, 1, { color: AUT, speed: .4, up: .6, size: .09, life: .8, grav: .4 });

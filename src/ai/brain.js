@@ -111,6 +111,7 @@
         n.special = !!def.special && !!tg && f.cd.special === 0 && f.state === 'neutral' && f.ground && rng() < (P.specialProb || 0) && (!P.specialWhen || P.specialWhen(f, d, def));
         n.special2 = !!def.special2 && !!tg && f.cd.special2 === 0 && f.state === 'neutral' && f.ground && rng() < (P.special2Prob || 0) && (!P.special2When || P.special2When(f, d, def));
         n.splash = !!def.splash && !!tg && d < P.splashRange && f.cd.splash === 0 && rng() < P.splashProb;
+        if (n.splash && def.splash.recovery && (sim.rimDist(m.arena, tg.x, tg.z) < 4 || sim.rimDist(m.arena, f.x, f.z) < 3)) n.splash = false;   // a movement ability (Green's propulsion) is never used offensively near the edge: it would carry the bot off the island
 
         /* ---- offensive decision ---- */
         if (tg && free && mem.cool === 0 && P.shoot && d >= P.shoot[0] && d <= P.shoot[1] && (f.p.ammo == null || f.p.ammo > 0) && rng() < P.shootProb) {
@@ -135,6 +136,20 @@
         return n;
       }
     };
-    return Object.assign({}, core, { think(m, f) { return unstick(m, f, core.think(m, f)); } });
+    /* directional heavies: while a heavy is charging, aim it (UP at a foe above, DOWN sweep at a foe close on the ground); in the air above
+       a foe, sometimes an aerial heavy spike. Decided once per charge, deterministic (seeded rng). */
+    function heavies(m, f, n) {
+      if (f.state !== 'charge') mem.chDec = false;
+      const [t, d] = sim.nearest(m, f); if (!t) return n;
+      const hr = k => (Math.imul((m.frame + k * 7919) ^ (f.id * 2654435761), 2246822519) >>> 0) / 4294967296;   // own hash-based dice: never shifts the brain's main random sequence
+      if (f.state === 'charge' && !f.chargeAir && !mem.chDec && f.chargeT > 4) {
+        mem.chDec = true; const dy = t.y - f.y, r = hr(1);
+        if (dy > 1.6 && d < 2.2 && r < .45) n.jump = true;                           // foe overhead: up heavy
+        else if (Math.abs(dy) < .8 && d < 2.4 && r < .2) n.slam = true;             // foe right beside: down sweep
+      }
+      if (!f.ground && f.state === 'neutral' && f.airAtkCd <= 0 && f.y - t.y > 1.2 && d < 2.2 && hr(2) < .025) { n.attackPress = true; n.attackDown = true; n.shield = true; }
+      return n;
+    }
+    return Object.assign({}, core, { think(m, f) { return heavies(m, f, unstick(m, f, core.think(m, f))); } });
   };
 })();

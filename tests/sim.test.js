@@ -32,8 +32,8 @@ const strike = (m, a, b, dmg, extra) => sim.resolveHit(m, a, b, Object.assign({ 
 /* ================================================================ STAGE 1 */
 S('Stage 1 — balance, buffering, movement');
 t('timings are converted from milliseconds at 60 Hz', () => {
-  eq(LR.ms(100), 6); eq(LR.ms(120), 7); eq(LR.ms(150), 9); eq(LR.ms(1200), 72);
-  eq(B.movement.coyote, 6); eq(B.buffer.jump, 7); eq(B.shield.perfect, 6); eq(B.charge.max, 72);
+  eq(LR.ms(100), 6); eq(LR.ms(120), 7); eq(LR.ms(150), 9); eq(LR.ms(1200), 72); eq(LR.ms(1500), 90);
+  eq(B.movement.coyote, 6); eq(B.buffer.jump, 7); eq(B.shield.perfect, 6); eq(B.charge.max, 90);
 });
 t('Neon values preserved (weight 1.03, speed .14, scale .97; resistance .08 = Built Different)', () => {
   const d = LR.characters.get('neon_llama');
@@ -143,7 +143,7 @@ t('each attack hits each target at most once (multi-target safe)', () => {
   const hits = m.events.filter(e => e.type === 'hit');
   eq(hits.length, 2, 'one hit per target'); eq(new Set(hits.map(h => h.target)).size, 2);
 });
-t('heavy: quick release = normal attack; hold = heavy; damage/knockback grow with charge; capped at 1.2 s', () => {
+t('heavy: quick release = normal attack; hold = heavy; damage/knockback grow with charge; capped at full charge (1.5 s, scaled by weight), held too long it fires by itself', () => {
   const heavy = hold => {
     const { m, b } = duel(); b.z = 1.5; b.dmg = 50;
     run(m, 1, TAP); run(m, hold - 1, HOLD); run(m, 1, {});
@@ -151,11 +151,11 @@ t('heavy: quick release = normal attack; hold = heavy; damage/knockback grow wit
     for (let i = 0; i < 25 && !hit; i++) { step(m, {}); hit = m.events.find(e => e.type === 'hit'); }
     ok(hit && st, 'hit for hold ' + hold); return { kind: st.kind, dmg: hit.damage, k: hit.k };
   };
-  const tap = heavy(5), mid = heavy(40), full = heavy(72), over = heavy(150);
+  const full0 = LR.sim.chargeCfg(LR.characters.get('neon_llama'), false).max; const tap = heavy(5), mid = heavy(40), full = heavy(full0 + 2), over = heavy(full0 + 30);
   eq(tap.kind, 'combo', 'quick release is a normal attack'); eq(mid.kind, 'heavy', 'held = heavy');
   ok(mid.dmg > tap.dmg * 2, 'heavy hits harder ' + mid.dmg + ' vs ' + tap.dmg);
   ok(full.dmg > mid.dmg && full.k > mid.k, 'charge scales: ' + mid.dmg + ' -> ' + full.dmg);
-  near(full.dmg, over.dmg, 1e-9, 'charge capped at 1.2 s');
+  near(full.dmg, over.dmg, 1e-9, 'charge capped at full');
 });
 t('charging slows movement, can be interrupted; a whiffed heavy has extra recovery', () => {
   const { m, a, b } = duel(); b.x = 20; b.z = 20; b.stocks = 9;

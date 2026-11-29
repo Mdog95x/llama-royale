@@ -478,6 +478,13 @@ b.k{color:var(--fg)}
 #app.hc{--pn:#000;--mu:#E5E7EB}#app.hc .scr{background:rgba(0,0,0,.94)}#app.hc .row,#app.hc .mb.ghost,#app.hc .tile,#app.hc .slot,#app.hc .pcard{background:#000;outline:.06em solid #fff}
 #app ::-webkit-scrollbar{width:.5em}#app ::-webkit-scrollbar-thumb{background:#3a4656}
 @media (max-width:640px){#app .mb{padding:.5em .8em}}
+
+/* finishing blow overlay: white flash + radial speed lines (renderer -> LR.render.onCritical) */
+#critfx{position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,0) 22%,rgba(255,255,255,.0) 23%),repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,255,255,.0) 0deg 5deg,rgba(255,255,255,.55) 5deg 6deg);-webkit-mask:radial-gradient(circle at 50% 50%,transparent 26%,#000 60%);mask:radial-gradient(circle at 50% 50%,transparent 26%,#000 60%)}
+#critfx.on{animation:critfx .55s ease-out}
+#critfx.on.mine{animation:critfxMine .7s ease-out}
+@keyframes critfx{0%{opacity:.6;background-color:rgba(255,255,255,.35)}100%{opacity:0;background-color:rgba(255,255,255,0)}}
+@keyframes critfxMine{0%{opacity:1;background-color:rgba(255,255,255,.7)}15%{background-color:rgba(255,255,255,.15)}100%{opacity:0;background-color:rgba(255,255,255,0)}}
 </style>
 </head>
 <body>
@@ -516,7 +523,7 @@ b.k{color:var(--fg)}
  <div id="cine"></div>
  <div id="cer"></div>
  <div id="app"></div>
- <div id="np"></div>
+ <div id="critfx"></div><div id="np"></div>
 </div>
 <div class="help" id="help"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>

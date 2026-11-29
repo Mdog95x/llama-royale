@@ -31,7 +31,13 @@
     const s = e.shape;
     if (s.type === 'cylinder') {
       if (o.lowT > 0 && e.y > o.y + .9) return false;                       // a low slide passes under high projectiles
-      return Math.hypot(o.x - e.x, o.z - e.z) < s.radius + (o.bodyR || 0) && e.y > o.y + s.yMin && e.y < o.y + s.yMax;
+      if (!(e.y > o.y + s.yMin && e.y < o.y + s.yMax)) return false;
+      const R = s.radius + (o.bodyR || 0), sp = Math.hypot(e.vx, e.vz);
+      if (sp <= R) return Math.hypot(o.x - e.x, o.z - e.z) < R;
+      /* swept test for fast shots: closest point of this frame's path (previous -> current position) to the fighter, so a projectile
+         that travels more than its own width per frame can never tunnel through someone */
+      const ax = e.x - e.vx, az = e.z - e.vz, t = Math.max(0, Math.min(1, ((o.x - ax) * e.vx + (o.z - az) * e.vz) / (sp * sp)));
+      return Math.hypot(o.x - (ax + e.vx * t), o.z - (az + e.vz * t)) < R;
     }
     return Math.abs(o.x - e.x) < s.hx && Math.abs(o.z - e.z) < s.hz && Math.abs(o.y - e.y) < s.hy;
   }

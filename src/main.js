@@ -22,7 +22,7 @@
   const app = LR.app.create({ mc: LR.profile.matchConfig, training: LR.profile.training });
 
   const inBattle = () => scene === 'battle' && !!match;
-  LR.debug = { get match() { return match; }, get app() { return app; }, get scene() { return scene; }, gfx, get localId() { return localId; } };      // read-only playtest/debug handle (console)
+  LR.debug = { get match() { return match; }, get app() { return app; }, get scene() { return scene; }, gfx, get localId() { return localId; }, get input() { return input; } };      // read-only playtest/debug handle (console)
   const input = LR.input.create({
     canvas: gfx.canvas, view,
     onPause(force) {
@@ -275,6 +275,16 @@
   addEventListener('focus', () => { try { if (LR.audio.buses) LR.audio.buses.ctx.resume(); } catch (e) { /* no audio yet */ } });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) return; if (AUTO) { if (match && !match.over && !paused) setPaused(true); } else if (app.state === 'match' && match && !match.over) pauseApp(); });
 
+  /* developer hitbox view: F9 toggles it (also Settings > Gameplay) */
+  addEventListener('keydown', e => { if (e.code === 'F9') { e.preventDefault(); LR.settings.showHitboxes = !LR.settings.showHitboxes; try { LR.saveSettings(); } catch (x) { /* storage optional */ } } });
+  /* finishing blow: a quick white flash + radial speed lines over the whole screen (stronger when it involves the local player) */
+  /* spatial audio: pan each sound by where it is on screen (left .. right) */
+  LR.audio.panOf = (x, y, z) => { try { const p = gfx.project(x, y, z); return p.front ? Math.max(-1, Math.min(1, (p.x * 2 - 1) * .85)) : 0; } catch (e) { return 0; } };
+  LR.render.onCritical = (ev, mine) => {
+    if (LR.settings.reducedMotion) return;
+    const el = document.getElementById('critfx'); if (!el || (LR.settings.impactFx != null && LR.settings.impactFx <= 0)) return;
+    el.classList.remove('on', 'mine'); void el.offsetWidth; el.classList.add('on'); if (mine) el.classList.add('mine');
+  };
   const STEP = 1000 / LR.STEP_HZ;
   let last = performance.now(), acc = 0, alpha = 1;
 

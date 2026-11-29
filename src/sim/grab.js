@@ -88,7 +88,7 @@
         f.holdTarget = null; v.heldBy = null; v.grabImmune = G.immunity;
         sim.enter(m, v, 'neutral', null, true);
         sim.resolveHit(m, f, v, {
-          damage: T.damage * (1 + bonus * fr), dir: { x: a.dx, z: a.dz }, fx: T.fx, knockback: bonus ? { base: T.knockback.base * (1 + bonus * .6 * fr), scale: T.knockback.scale } : T.knockback, lift: T.lift, stun: T.stun,
+          damage: T.damage * (1 + bonus * fr), dir: { x: a.dx, z: a.dz }, fx: T.fx, knockback: bonus ? (km => ({ base: T.knockback.base * km, scale: T.knockback.scale * km }))(sim.chargeCurve(sim.chargeCfg(sim.defOf(f), false).kb, fr)) : T.knockback, charge: bonus ? fr : 0,   /* a charged heavy GRAB follows the same charge curve as every other heavy */ lift: T.lift, stun: T.stun,
           strength: T.strength, melee: true, grab: true, meterGain: T.damage * B.meter.perDamage,
           shake: { amount: T.shake, scope: 'involved', onShield: true }
         });

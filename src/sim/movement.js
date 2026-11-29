@@ -85,6 +85,17 @@
   sim.onLand = function (m, f, def, impact) {
     const a = f.act;
     if (impact > .08) sim.emit(m, { type: 'land', id: f.id, x: f.x, y: f.y, z: f.z, speed: impact });
+    /* landing out of a launch: TECH (shield pressed just before touching down) = instant recovery with a short invulnerability;
+       otherwise a hard landing bounces once and kicks up dust */
+    if (f.state === 'hitstun' && f.launched) {
+      const T = B.tech;
+      if (f.techBuf > 0) {
+        f.techBuf = 0; f.stun = 0; f.launched = false; f.kx = f.kz = 0; f.vx = f.vz = 0; f.inv = Math.max(f.inv, T.invuln); f.chainT = 0;
+        sim.enter(m, f, 'neutral', null, true); sim.emit(m, { type: 'tech', id: f.id, x: f.x, y: f.y, z: f.z });
+        return;
+      }
+      if (impact > T.bounceMin) { f.vy = impact * .38; f.ground = false; f.kx *= .6; f.kz *= .6; sim.emit(m, { type: 'ground_impact', id: f.id, x: f.x, y: f.y, z: f.z, speed: impact }); }
+    }
     if (f.state === 'attack' && a && a.air) {
       a.total = a.t + (a.move.landingLag || 8);
       a.air = false;

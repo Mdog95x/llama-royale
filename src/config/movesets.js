@@ -43,6 +43,23 @@
         airDodge: { invuln: ms(150), duration: 16, recovery: 6, hover: 8, speed: .26 }
       };
       return o.override ? M(set, o.override) : set;
+    },
+    /* Directional heavies built from a character's OWN forward heavy (its damage, weapon fx, strength), so every llama keeps its identity.
+       A character can still define moves.heavyUp / heavyDown / airHeavy itself; those win.
+         up    : rising strike that reaches above (launch angle ~78 deg)          -> hold JUMP while releasing a charge
+         down  : low 360-degree sweep that pops foes out at a shallow angle      -> hold the slam key (Ctrl / C) while releasing
+         air   : charged aerial, a downward spike (meteor) by default            -> hold attack in the air */
+    directional(heavy) {
+      const h = (heavy && heavy.hit) || {}, d = h.damage || 13, fx = h.fx, kb = h.knockback || { base: .18, scale: .0035 };
+      const r1 = x => Math.round(x * 10) / 10;
+      return {
+        heavyUp: { id: 'heavy_up', animation: 'heavy_up', windup: 9, active: 5, recovery: 26, advance: { speed: .04, frames: 4 },
+          hit: { damage: r1(d * .8), shape: 'sphere', range: 2.2, vertical: 1.0, above: 3.4, knockback: { base: kb.base * .85, scale: kb.scale * .9 }, lift: { base: .16, scale: .002 }, angle: 78, stun: 20, strength: 'heavy', shake: .45, fx } },
+        heavyDown: { id: 'heavy_down', animation: 'heavy_down', windup: 10, active: 6, recovery: 30,
+          hit: { damage: r1(d * .75), shape: 'sphere', range: 2.7, vertical: .9, knockback: { base: kb.base * .95, scale: kb.scale * .85 }, lift: { base: .08, scale: .001 }, angle: 16, stun: 20, strength: 'heavy', shake: .45, fx } },
+        airHeavy: { id: 'air_heavy', animation: 'air_heavy', windup: 10, active: 5, recovery: 16, landingLag: 22, cooldown: 30,
+          hit: { damage: r1(d * .7), shape: 'sphere', range: 2.1, vertical: 2.2, knockback: { base: kb.base * .7, scale: kb.scale * .75 }, lift: { base: .05, scale: 0 }, angle: -55, stun: 18, strength: 'heavy', shake: .5, fx } }
+      };
     }
   };
 })();
