@@ -4733,7 +4733,7 @@ LR.sim = LR.sim || {};
     finish(m, f, c) {
       const C = c.cannon, F = C.finale, ent = cannonEnt(m, f);
       sim.emit(m, { type: 'explosion', x: f.x, y: f.y + 1, z: f.z, radius: F.radius, fx: 'bean_finale', owner: f.id });
-      sim.emit(m, { type: 'shake', amount: F.shake, scope: 'global', ids: [f.id] });
+      sim.emit(m, { type: 'shake', amount: F.shake.amount, scope: 'global', ids: [f.id] });      // F.shake is {amount, scope, onShield}: passing the object made the camera NaN (the 'light-blue screen' bug)
       sim.areaHit(m, f, f.x, f.y + 1, f.z, F, { x: Math.sin(f.ang), z: Math.cos(f.ang) });
       for (let i = 0; i < F.puddles; i++) {                       // splatter ring
         const a = i / F.puddles * Math.PI * 2 + f.p.cAng, r = F.radius * .62;
@@ -13878,6 +13878,11 @@ var LR=globalThis.LR;LR.assets={faces:{"neon_face":"data:image/jpeg;base64,/9j/4
           for (let i = 0; i < 3; i++) { pos[i] += (cutPos[i] - pos[i]) * e; look[i] += (cutLook[i] - look[i]) * e; }
           fov += (cutFov - fov) * e;
         }
+        if (!(isFinite(pos[0]) && isFinite(pos[1]) && isFinite(pos[2]) && isFinite(look[0]) && isFinite(look[1]) && isFinite(look[2]))) {   // self-heal: a NaN anywhere used to stick forever (screen = sky colour)
+          init = false; blend = 0; curDist = 9; lookX = lookZ = 0; if (!isFinite(view.yaw)) view.yaw = 0; if (!isFinite(view.pitch)) view.pitch = .45;
+          if (typeof console !== 'undefined') console.warn('[camera] non-finite camera state reset');
+          return;
+        }
         cam.position.set(pos[0], pos[1], pos[2]); cam.lookAt(look[0], look[1], look[2]);
         if (Math.abs(cam.fov - fov) > .01) { cam.fov = fov; cam.updateProjectionMatrix(); }
       },
@@ -13969,7 +13974,7 @@ var LR=globalThis.LR;LR.assets={faces:{"neon_face":"data:image/jpeg;base64,/9j/4
         switch (ev.type) {
           case 'shake':
             if (ev.scope === 'involved' && ev.ids.indexOf(localId) < 0) break;
-            shock.v = Math.max(shock.v, ev.amount); break;
+            { const a = typeof ev.amount === 'number' ? ev.amount : ev.amount && typeof ev.amount.amount === 'number' ? ev.amount.amount : 0; if (isFinite(a)) shock.v = Math.max(shock.v, a); } break;   // never let a bad amount poison the camera
           case 'vfx':
             if (ev.kind === 'ring') fx.ring('sphere', ev.x, ev.y, ev.z, ev.color, 1, 1 + ev.grow, ev.frames / 60, ev.opacity);
             break;
@@ -14150,6 +14155,7 @@ var LR=globalThis.LR;LR.assets={faces:{"neon_face":"data:image/jpeg;base64,/9j/4
       handleEvents(m, events); if (farm) { farm.handleEvents(events, m, fx); if (!farmDirty) for (const e of events) if (e.type === 'prop_break' || e.type === 'farm_warn') { farmDirty = true; break; } }
       drawFighters(m, alpha, dt, events); drawEntities(m, dt); fx.update(dt);
 
+      if (!isFinite(shock.v)) shock.v = 0;
       const amt = shock.v * S.shake; shock.v *= Math.pow(.85, dt * 60); if (shock.v < .01) shock.v = 0;
       let cut = null;
       if (m.cutscene) { const f = m.fighters[m.cutscene.owner]; cut = { f, t: m.cutscene.t, cfg: LR.characters.get(f.character).ultimate.cutscene }; }
