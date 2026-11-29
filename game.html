@@ -14020,7 +14020,7 @@ var LR=globalThis.LR;LR.assets={faces:{"neon_face":"data:image/jpeg;base64,/9j/4
           case 'respawn': { fx.ring('ground', ev.x, ev.y - .5, ev.z, 0xffffff, 1, 3, .6, .6); break; }
         }
         const L = LR.render.eventListeners[ev.type];
-        if (L) for (const fn of L) fn(ev, { m, fx, rigs, scene, colorOf, shock, localId });
+        if (L) for (const fn of L) guard('event ' + ev.type, () => fn(ev, { m, fx, rigs, scene, colorOf, shock, localId }));
       }
     }
 
@@ -14112,7 +14112,7 @@ var LR=globalThis.LR;LR.assets={faces:{"neon_face":"data:image/jpeg;base64,/9j/4
         rig.arrow.position.set(x, y + 2.55 * def.appearance.scale + Math.sin(m.frame * .1) * .08, z); rig.arrow.rotation.y = m.frame * .05;
 
         /* character-specific per-frame extras (flames, props in the world, status meshes) */
-        if (rig.fxState) LR.render.charFx.get(f.character).frame({ rig, state: rig.fxState, def, f, m, fx, scene, dt, x, y, z, ang, scl, c, cut, alive, localId, evs });
+        if (rig.fxState) guard('fighter ' + f.character, () => LR.render.charFx.get(f.character).frame({ rig, state: rig.fxState, def, f, m, fx, scene, dt, x, y, z, ang, scl, c, cut, alive, localId, evs }));
 
         /* continuous trails */
         const speed = Math.hypot(f.kx, f.kz) + Math.abs(f.vy);
@@ -14125,6 +14125,11 @@ var LR=globalThis.LR;LR.assets={faces:{"neon_face":"data:image/jpeg;base64,/9j/4
       }
     }
 
+    /* one broken effect must never stop the frame: before this, an exception in any character/entity visual skipped
+       renderer.render(), freezing the 3D view while the HTML name tags kept moving ("invisible players"). Logged once per source. */
+    const guardSeen = new Set();
+    function guard(src, fn) { try { fn(); } catch (e) { if (!guardSeen.has(src)) { guardSeen.add(src); console.error('[render] ' + src + ' failed:', e); } if (LR.render.onGuardError) LR.render.onGuardError(src, e); } }
+    LR.render.guardErrors = guardSeen;
     function drawEntities(m, dt) {
       const seen = new Set();
       for (const e of m.entities) {
@@ -14132,7 +14137,7 @@ var LR=globalThis.LR;LR.assets={faces:{"neon_face":"data:image/jpeg;base64,/9j/4
         let mesh = ents.get(e.id);
         if (!mesh) { mesh = LR.render.visuals.get(e.visual.id)(e); scene.add(mesh); ents.set(e.id, mesh); }
         mesh.position.set(e.x, e.y, e.z);
-        if (mesh.userData.update) mesh.userData.update(e, { m, fx, dt, frame: m.frame });
+        if (mesh.userData.update) guard('entity ' + e.visual.id, () => mesh.userData.update(e, { m, fx, dt, frame: m.frame }));
         else if (e.visual.spin) { mesh.rotation.x = e.age * e.visual.spin.x; mesh.rotation.z = e.age * e.visual.spin.z; }
         else mesh.rotation.y = e.yaw;
       }
@@ -19922,7 +19927,7 @@ var LR=globalThis.LR;LR.assets={faces:{"neon_face":"data:image/jpeg;base64,/9j/4
   };
   /* a cabin-committee member: a little llama-ish figure with a clipboard and rulebook; original look, orange vest, NO uniform of any real force */
   K.member = function (rule) {
-    const g = new THREE.Group(), body = new THREE.Group(); body.userData.body = body;
+    const g = new THREE.Group(), body = new THREE.Group(); g.userData.body = body;
     K.parts([['cyl', C.ORANGE, .26, .38, .22, 0, .55, 0], ['sph', C.PAPER, .17, .17, .17, 0, 1.05, 0], ['cyl', C.BURG, .14, .05, .14, 0, 1.2, 0], ['cyl', C.BROWN, .09, .36, .09, -.1, .2, 0], ['cyl', C.BROWN, .09, .36, .09, .1, .2, 0], ['box', C.PAPER, .2, .26, .03, .24, .65, .1], ['box', C.BURG, .16, .22, .03, -.24, .65, .1]], body);
     const brow = K.part(['box', C.BROWN, .16, .02, .02, 0, 1.1, .16]); body.add(brow); g.add(body); return g;
   };
