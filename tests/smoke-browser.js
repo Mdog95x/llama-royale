@@ -283,7 +283,7 @@ t('Orange: ultimate shows the cinematic, portal + variants (rigs built, pooled a
   for (let i = 0; i < 170; i++) frames(1); ok(!m.cutscene, 'cutscene over'); ok(m.entities.some(e => e.visual.id === 'portal'), 'portal');
   frames(120); ok(m.entities.filter(e => e.visual.id === 'variant').length >= 8, 'variants on stage'); const built = counts.meshes;
   let n = 0; while ((f.ultActive || m.entities.length) && n++ < 1500) frames(1); ok(n < 1500, 'cleaned up after ' + n); const afterFirst = counts.meshes;
-  f.ultCd = 0; f.meter = 100; frames(2); tap('KeyF', 2); for (let i = 0; i < 400; i++) frames(1); ok(counts.meshes - afterFirst < (afterFirst - built) + 400, 'second ultimate reuses pooled rigs');
+  f.ultCd = 0; f.meter = 100; frames(2); tap('KeyF', 2); for (let i = 0; i < 400; i++) frames(1); ok(counts.meshes - afterFirst < (afterFirst - built) + 400, 'second ultimate reuses pooled rigs: ' + (counts.meshes - afterFirst) + ' vs ' + (afterFirst - built) + ' roster ' + m.fighters.map(x => x.character).join());
   n = 0; while ((f.ultActive || m.entities.length) && n++ < 1500) frames(1); ok(n < 1500);
 });
 t('Orange: defeat fall + victory cooler + 30 s soak with random mashing (all ability keys incl. G)', () => {
@@ -465,35 +465,34 @@ t('Green: select card has a unique animated portrait, ratings incl. unpredictabi
 });
 
 /* ================= White Llama (browser layers, stub THREE) ================= */
-t('White: select, combo, Table Smasher (table appears + breaks), Flick, IPA, Furniture Throw (V), Table Tackle, Don\'t Touch Me, taunt render; HUD shows the Table Rage meter with the table theme', () => {
+t('White: select, combo, Poopy Finger Attack (charged jab), Shotgun Temper Tantrum (Q), Stink Cloud (G), Finger Barrage (V), Table Tackle, Don\'t Touch Me, taunt render; HUD shows the Table Rage meter with the table theme', () => {
   releaseAll(); startAs('white_llama'); const m = M(); ok(m.fighters[0].character === 'white_llama' && m.fighters[0].controller === 'human', 'human is White');
   freezeBots(); frames(40); calm(); frames(3); const before = counts.meshes;
   ok(!els.buzz.classList.contains('off'), 'rage meter visible'); ok(/TABLE RAGE/.test(els.bzt.textContent), els.bzt.textContent); ok(els.buzz.dataset.th === 'table', 'table theme: ' + els.buzz.dataset.th);
   P().p.rage = 10; frames(3); const w0 = parseFloat(els.bzf.style.width); P().p.rage = 80; frames(3); const w1 = parseFloat(els.bzf.style.width); ok(w1 > w0, 'the bar fills as rage rises: ' + w0 + ' -> ' + w1); ok(/l3/.test(els.buzz.className), 'cracked / shaking at max level: ' + els.buzz.className);
   P().p.rage = 0; frames(3); P().ang = 0; for (let k = 0; k < 4; k++) { mouse(0, 2); frames(8); } calm();
-  canvas.fire('mousedown', { button: 0 }); watch(45); winL.mouseup.forEach(fn => fn({ button: 0 })); watch(80); calm();
-  ok(SEEN.has('table_summon') && SEEN.has('table_break'), 'a table appears and breaks: '+[...SEEN].join()+' st '+P().state+' cd '+JSON.stringify(P().cd)); frames(90);
-  calm(); frames(2); tap('KeyQ', 3); frames(40); calm();
-  calm(); frames(2); tap('KeyG', 3); watch(70); ok(SEEN.has('ipa_drunk') || P().p.drinkT > 0, 'IPA drunk'); calm();
-  calm(); frames(2); tap('KeyV', 3); watch(60); ok(SEEN.has('furn_summon'), 'V throws furniture'); calm();
+  canvas.fire('mousedown', { button: 0 }); watch(120); winL.mouseup.forEach(fn => fn({ button: 0 })); watch(80); calm();
+  ok(SEEN.has('charge_release'), 'a held click releases the charged jab: ' + [...SEEN].slice(-12).join()); frames(30);
+  calm(); frames(2); tap('KeyQ', 3); watch(50); ok(SEEN.has('shotgun_throw') && SEEN.has('shotgun_blast'), 'the shotgun is thrown, then blasts'); calm();
+  calm(); frames(2); tap('KeyG', 3); watch(60); ok(SEEN.has('stink_cloud'), 'stink cloud placed'); ok(m.entities.some(e => e.visual && e.visual.id === 'white_stink'), 'cloud entity'); calm();
+  calm(); frames(2); tap('KeyV', 3); watch(70); ok(SEEN.has('finger_barrage'), 'barrage'); calm();
   calm(); frames(2); tap('KeyE', 3); watch(60); ok(SEEN.has('tackle_start'), 'tackle'); calm();
   calm(); frames(2); key('keydown', 'ShiftLeft'); frames(1); key('keyup', 'ShiftLeft'); frames(40); calm();
   tap('KeyT', 2); ok(P().tauntT > 0, 'taunt started'); frames(LR.characters.get('white_llama').taunt.frames + 10);
   for (let r of [0, 30, 60, 95]) { P().p.rage = r; frames(30); }
   for (let i = 0; i < 900; i++) frames(1); ok(counts.meshes > before, 'meshes built');
 });
-t('White: The Triple IPA Meltdown — cinematic, the line, full control, furniture appears and is removed, the finale, nothing left running', () => {
+t('White: Poopocalypse — cinematic, the line, giant form under full control, the stink cloud, the warned finger slam, nothing left running', () => {
   releaseAll(); const spoken = []; ctx.SpeechSynthesisUtterance = function (tx) { this.text = tx; }; ctx.speechSynthesis = { speak(u) { spoken.push({ text: u.text, volume: u.volume }); }, cancel() {} };
   const wasVoice = LR.settings.voice; LR.settings.voice = false;
   try {
     startAs('white_llama'); freezeBots(); frames(40); calm(); const m = M(), f = m.fighters[0]; f.meter = 100; frames(2); ok(/READY/.test(els.mt.textContent), 'meter ready: ' + els.mt.textContent);
     tap('KeyF', 2); frames(2); ok(m.cutscene, 'cutscene started'); ok(/WHITE/i.test(els.cutT.textContent), els.cutT.textContent);
-    let n = 0, ctrl = false, maxFurn = 0; while ((m.cutscene || f.ultActive) && n++ < 3000) { watch(1); if (!m.cutscene && f.ultActive && f.state === 'neutral') ctrl = true; maxFurn = Math.max(maxFurn, m.entities.filter(e => e.visual && e.visual.id === 'white_furn').length); }
-    ok(n < 3000, 'finished after ' + n); ok(ctrl, 'player had control'); ok(maxFurn >= 3, 'furniture spawned: ' + maxFurn); frames(240); ok(!m.cutscene && !f.ultActive, 'all effects gone'); ok(m.entities.filter(e => e.visual && e.visual.id === 'white_furn').length === 0, 'no furniture left');
-    ok(SEEN.has('hof_warn') && SEEN.has('hof_explosion'), [...SEEN].join()+'the Hand of Filth was warned, then landed');
-    const line = spoken.filter(x => /smash this fucking table/i.test(x.text)); ok(line.length === 1 && line[0].volume >= .9, 'ultimate line spoken once, loud: ' + spoken.map(x => x.text + '@' + x.volume).join('|'));
-    ok(spoken.every(x => /smash this fucking table/i.test(x.text)), 'no waiting lines while the voice toggle is off');
-    f.stocks = 3; f.meter = 100; f.ultCd = 0; frames(900); tap('KeyF', 2); for (let i = 0; i < 700; i++) frames(1); f.dmg = 999; f.y = -40; frames(60); ok(true, 'knockout mid-meltdown renders');
+    let n = 0, ctrl = false, giant = false; while ((m.cutscene || f.ultActive) && n++ < 3000) { watch(1); if (!m.cutscene && f.ultActive && f.state === 'neutral') ctrl = true; if (f.form === 'giant') giant = true; }
+    ok(n < 3000, 'finished after ' + n); ok(ctrl, 'player had control'); ok(giant, 'giant form'); frames(240); ok(!m.cutscene && !f.ultActive && f.form == null, 'all effects gone');
+    ok(SEEN.has('poop_cloud') && SEEN.has('poop_warn') && SEEN.has('poop_slam'), [...SEEN].join() + ' — the cloud spread, the slam was warned, then landed');
+    const line = spoken.filter(x => /POOPY FINGERS/i.test(x.text)); ok(line.length === 1 && line[0].volume >= .9, 'ultimate line spoken once, loud: ' + spoken.map(x => x.text + '@' + x.volume).join('|'));
+    f.stocks = 3; f.meter = 100; f.ultCd = 0; frames(900); tap('KeyF', 2); for (let i = 0; i < 400; i++) frames(1); f.dmg = 999; f.y = -40; frames(60); ok(true, 'knockout mid-ultimate renders');
   } finally { LR.settings.voice = wasVoice; delete ctx.speechSynthesis; delete ctx.SpeechSynthesisUtterance; }
 });
 t('White: defeat (collapses onto a table) + victory (sits on the wreckage) + 30 s soak with random mashing (all ability keys incl. V)', () => {
@@ -710,31 +709,32 @@ t('Neon: select card has the animated portrait, ratings, the spec description; t
 });
 
 /* ================= Clear Llama (browser layers, stub THREE) ================= */
-t('Clear: select, combo, Q cells, G item, V drink, E tablet, taunt render; HUD shows the spreadsheet-style Optimization meter', () => {
+t('Clear: select, combo, Shelf Smash (charged, full = shatter), Q Spreadsheet Toss, G golem, V grid, E Home Teleport, taunt render; HUD shows the Efficiency meter', () => {
   releaseAll(); startAs('blank_llama'); const m = M(); ok(m.fighters[0].character === 'blank_llama' && m.fighters[0].controller === 'human', 'human is Clear');
   freezeBots(); frames(40); calm(); frames(3); const before = counts.meshes; SEEN.clear();
-  ok(!els.buzz.classList.contains('off'), 'optimization meter visible'); ok(/OPTIMIZATION/.test(els.bzt.textContent), els.bzt.textContent); ok(els.buzz.dataset.th === 'sheet', 'sheet theme: ' + els.buzz.dataset.th);
-  P().p.opt = 10; frames(3); const w0 = parseFloat(els.bzf.style.width); P().p.opt = 90; P().p.quiet = 0; P().p.lvl = 3; frames(3); const w1 = parseFloat(els.bzf.style.width); ok(w1 > w0, 'the meter fills: ' + w0 + ' -> ' + w1);
-  ok(els.buzz.classList.contains('emp'), 'empowered indicator on');
-  P().p.opt = 20; frames(3); P().ang = 0; for (let k = 0; k < 4; k++) { mouse(0, 2); frames(8); } calm(); frames(80);
-  calm(); frames(2); tap('KeyQ', 3); watch(60); ok(SEEN.has('sheet_open'), 'sheet: ' + [...SEEN].join()); calm(); frames(200);
-  tap('KeyG', 3); watch(60); ok(SEEN.has('ge_open') && SEEN.has('ge_launch'), 'exchange'); calm(); frames(320);
-  tap('KeyV', 3); watch(70); ok(SEEN.has('drink_pull') && SEEN.has('drink_done'), 'drink'); calm(); frames(200);
-  tap('KeyE', 3); watch(40); ok(SEEN.has('tablet_pull') && SEEN.has('tablet_done'), 'tablet'); calm(); frames(200);
+  ok(!els.buzz.classList.contains('off'), 'efficiency meter visible'); ok(/EFFICIENCY/.test(els.bzt.textContent), els.bzt.textContent); ok(els.buzz.dataset.th === 'sheet', 'sheet theme: ' + els.buzz.dataset.th);
+  P().p.eff = 6; P().p.effIdle = -9999; frames(3); const w0 = parseFloat(els.bzf.style.width); P().p.eff = 30; frames(3); const w1 = parseFloat(els.bzf.style.width); ok(w1 > w0, 'the meter fills: ' + w0 + ' -> ' + w1);
+  P().p.eff = 0; frames(3); P().ang = 0; for (let k = 0; k < 4; k++) { mouse(0, 2); frames(8); } calm(); frames(80);
+  canvas.fire('mousedown', { button: 0 }); watch(130); winL.mouseup.forEach(fn => fn({ button: 0 })); watch(60); calm();
+  ok(SEEN.has('shelf_pull'), 'Shelf Smash swung: ' + [...SEEN].slice(-12).join()); frames(40);
+  calm(); frames(2); tap('KeyQ', 3); watch(60); ok(SEEN.has('sheet_open') && SEEN.has('sheet_toss'), 'spreadsheets: ' + [...SEEN].join()); calm(); frames(60);
+  tap('KeyG', 3); watch(90); ok(SEEN.has('golem_spawn'), 'golem'); ok(m.entities.some(e => e.visual && e.visual.id === 'blank_golem'), 'golem entity'); calm(); frames(60);
+  tap('KeyV', 3); watch(60); ok(SEEN.has('grid_place'), 'grid'); ok(m.entities.some(e => e.visual && e.visual.id === 'blank_grid'), 'grid entity'); calm(); frames(200);
+  tap('KeyE', 3); watch(40); ok(SEEN.has('home_pull') && SEEN.has('home_done'), 'home teleport'); calm(); frames(200);
   tap('KeyT', 2); ok(P().tauntT > 0, 'taunt started'); frames(LR.characters.get('blank_llama').taunt.frames + 10);
-  for (let a of [0, 30, 60, 90]) { P().p.opt = a; P().p.quiet = 0; frames(30); }
+  for (let a of [0, 12, 24, 30]) { P().p.eff = a; frames(30); }
   P().meter = 100; frames(40); for (let i = 0; i < 300; i++) frames(1); ok(counts.meshes > before, 'meshes built');
 });
-t('Clear: The Shelving Incident — cutscene, the exact line spoken loudly, drunk form, 3 phases, warned collapse, restore, nothing left running; cleanup on KO', () => {
+t('Clear: The Shelving Incident — cutscene (one chug), the exact line spoken loudly, rampage form, 3 phases, chain reaction, warned collapse, restore, nothing left running; cleanup on KO', () => {
   releaseAll(); const spoken = []; ctx.SpeechSynthesisUtterance = function (tx) { this.text = tx; }; ctx.speechSynthesis = { speak(u) { spoken.push({ text: u.text, volume: u.volume }); }, cancel() {} };
   const wasVoice = LR.settings.voice; LR.settings.voice = false; SEEN.clear();
   try {
     startAs('blank_llama'); freezeBots(); frames(40); calm(); const m = M(), f = m.fighters[0]; f.meter = 100; frames(2); ok(/READY/.test(els.mt.textContent), 'meter ready: ' + els.mt.textContent);
     tap('KeyF', 2); frames(2); ok(m.cutscene, 'cutscene started');
-    let n = 0, sawDrunk = false, sawAlt = false; while ((m.cutscene || f.ultActive || m.entities.some(e => e.ultOf === 0)) && n++ < 4000) { watch(1); if (f.form === 'drunk') { sawDrunk = true; if (/SHELVING INCIDENT/.test(els.bzt.textContent)) sawAlt = true; } }
+    let n = 0, sawDrunk = false, sawAlt = false; while ((m.cutscene || f.ultActive || m.entities.some(e => e.ultOf === 0)) && n++ < 4000) { watch(1); if (f.form === 'rampage') { sawDrunk = true; if (/SHELVING INCIDENT/.test(els.bzt.textContent)) sawAlt = true; } }
     ok(n < 4000, 'finished after ' + n); frames(200);
-    ok(sawDrunk, 'drunk form seen'); ok(sawAlt, 'the ultimate duration indicator replaced the meter text'); ok(!m.cutscene && !f.ultActive && f.form == null, 'all effects gone'); ok(m.entities.filter(e => e.ultOf === 0).length === 0, 'nothing left'); ok(els.buzz.dataset.th === 'sheet', 'the Optimization meter is back');
-    for (const k of ['bottles_appear', 'blank_drink', 'sheet_errors', 'laptop_slam', 'blank_rage', 'bath_build', 'shelf_rip', 'blank_drunk', 'ult_line', 'ult_music', 'ult_phase', 'ult_stage', 'prop_break', 'plumbing_spray', 'last_shelf', 'tape_measure', 'bath_target', 'bath_collapse', 'assessment', 'ult_restore']) ok(SEEN.has(k), 'saw ' + k + ': ' + [...SEEN].join());
+    ok(sawDrunk, 'rampage form seen'); ok(sawAlt, 'the ultimate duration indicator replaced the meter text'); ok(!m.cutscene && !f.ultActive && f.form == null, 'all effects gone'); ok(m.entities.filter(e => e.ultOf === 0).length === 0, 'nothing left'); ok(els.buzz.dataset.th === 'sheet' && /EFFICIENCY/.test(els.bzt.textContent), 'the Efficiency meter is back');
+    for (const k of ['bottles_appear', 'blank_drink', 'sheet_errors', 'laptop_slam', 'blank_rage', 'bath_build', 'shelf_rip', 'blank_drunk', 'ult_line', 'ult_music', 'ult_phase', 'ult_stage', 'prop_break', 'plumbing_spray', 'last_shelf', 'tape_measure', 'bath_target', 'chain_start', 'chain_break', 'bath_collapse', 'assessment', 'ult_restore']) ok(SEEN.has(k), 'saw ' + k + ': ' + [...SEEN].join());
     const line = spoken.find(x => x.text === 'WHO PUT THESE FUCKING SHELVES HERE?'); ok(line, 'the exact line was spoken: ' + spoken.map(x => x.text).join('|')); ok(line.volume === 1, 'at full volume');
     SEEN.clear(); f.stocks = 3; f.meter = 100; f.ultCd = 0; frames(900); tap('KeyF', 2); for (let i = 0; i < 700; i++) frames(1); f.dmg = 999; f.y = -40; frames(160); ok(!m.entities.some(e => e.ultOf === 0), 'knockout mid-ultimate cleans up the bathroom'); ok(f.form == null, 'form cleared');
   } finally { LR.settings.voice = wasVoice; delete ctx.speechSynthesis; delete ctx.SpeechSynthesisUtterance; }
@@ -751,11 +751,11 @@ t('Clear: defeat (#ERROR!) + victory + 30 s soak with random mashing (all abilit
   ok(m2.over && m2.result.winnerId === 0, 'Clear won'); frames(240);
   startAs('blank_llama'); freezeBots(); const m3 = M(); m3.fighters[0].y = -40; for (let k = 0; k < 3; k++) { frames(200); m3.fighters[0].y = m3.fighters[0].stocks > 0 ? -40 : 0; } frames(300); ok(true, 'eliminated pose rendered');
 });
-t('Clear: no audio handler threw; select card portrait, ratings, spec description; fictional-beer setting swaps the name; music cues are safe', () => {
+t('Clear: no audio handler threw; select card portrait, ratings, spec description; fictional-beer setting swaps the ultimate\'s beer name; music cues are safe', () => {
   ok(audioErrs.length === 0, audioErrs.slice(0, 5).join(' | '));
-  const def = LR.characters.get('blank_llama'), html = LR.ui.portraits.get('blank_llama')(def); ok(/<svg/.test(html) && /blSip/.test(html), 'animated portrait'); ok(/poorly installed floating shelf/.test(def.description), 'description'); ok(def.ratings.unpredictability === 9, 'ratings');
+  const def = LR.characters.get('blank_llama'), html = LR.ui.portraits.get('blank_llama')(def); ok(/<svg/.test(html) && /blShelf/.test(html) && !/blSip/.test(html), 'animated portrait (no drinking)'); ok(/poorly installed floating shelf/.test(def.description), 'description'); ok(def.ratings.unpredictability === 8, 'ratings');
   ok(LR.ui.portraits.get('neon_llama')(LR.characters.get('neon_llama')) !== html, 'distinct from Neon');
-  const was = LR.settings.fictionalBeer; try { LR.settings.fictionalBeer = false; ok(/Heineken/.test(LR.blankKit.beerText('Anybody got a {beer}?'))); LR.settings.fictionalBeer = true; ok(/Green Lager/.test(LR.blankKit.beerText('Anybody got a {beer}?')) && !/Heineken/.test(LR.blankKit.beerText('{beer}'))); } finally { LR.settings.fictionalBeer = was; }
+  const was = LR.settings.fictionalBeer; try { LR.settings.fictionalBeer = false; ok(/Heineken/.test(LR.blankKit.beerText('a {beer}'))); LR.settings.fictionalBeer = true; ok(/Green Lager/.test(LR.blankKit.beerText('a {beer}')) && !/Heineken/.test(LR.blankKit.beerText('{beer}'))); } finally { LR.settings.fictionalBeer = was; }
   for (const c of ['stage1', 'stage5', 'stage6', 'impact']) ok(LR.audio.ultMusic.cue && (LR.audio.ultMusic.cue(c), true), 'cue ' + c + ' is safe with nothing playing');
 });
 

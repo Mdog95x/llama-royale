@@ -40,6 +40,10 @@
     bench: [['box', W, 1.9, .1, .5, 0, .55, 0], leg(-.8, 0, .55), leg(.8, 0, .55), ['box', W2, 1.8, .06, .06, 0, .3, 0]],
     nightstand: [['box', W, .75, .7, .6, 0, .45, 0], ['box', W2, .65, .04, .02, 0, .55, .31], ['sph', K.C.CAN, .035, .035, .03, 0, .55, .33], leg(-.32, -.25, .1), leg(.32, -.25, .1), leg(-.32, .25, .1), leg(.32, .25, .1)]
   };
+  K.C.STINK = 0x8fbf3a; K.C.STINK2 = 0x5a7a1e; K.C.FLASH = 0xffe28a; K.C.GUNM = 0x3a3d44; K.C.GUNW = 0x7a4a22;
+  /* a chunky cartoon pump shotgun (no real-world model): a wooden stock + fore-end, two fat grey barrels */
+  K.shotgun = function (s) { const g = K.parts([['box', K.C.GUNW, .12, .16, .5, 0, 0, -.35], ['cyl', K.C.GUNM, .05, .9, .05, -.03, .05, .3, PI / 2, 0, 0], ['cyl', K.C.GUNM, .05, .9, .05, .03, .05, .3, PI / 2, 0, 0],
+    ['box', K.C.GUNW, .13, .1, .26, 0, -.04, .25], ['box', K.C.GUNM, .1, .12, .2, 0, 0, -.06]]); g.scale.setScalar(s || 1); return g; };
   K.furn = function (kind, big) { const g = K.parts(K.FURN[kind] || K.FURN.chair); if (big) g.scale.setScalar(1.25); return g; };
   K.isGlass = kind => typeof kind === 'string' && kind.indexOf('table') >= 0;                      // every table White Llama smashes is glass
   K.shards = (c, x, y, z, n, o) => c.fx.burst(x, y, z, n, Object.assign({ color: [0xffffff, K.C.GLASS, 0xe6f7ff, K.C.GLASSE], speed: 6.5, up: 3.2, size: .09, life: .75, grav: 10, spread: 1.2 }, o || {}));

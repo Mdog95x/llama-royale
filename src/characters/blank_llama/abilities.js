@@ -1,14 +1,14 @@
 /* ==== characters/blank_llama/abilities.js — Clear Llama's abilities (PURE) ====
    Plain data manipulation only (entities / emitters / cutscene): no meshes, no DOM, no Math.random (seeded m.rng).
-     extremely_particular  passive: the OPTIMIZATION METER (levels, gains with per-source gaps, decay, cooldown recovery), crit messages, cosmetic fidgets, voice, the rivalry hook
-     spreadsheet_warfare   Q  laptop opens, a ROW of spreadsheet cells is launched (more cells / knockback when optimized)
-     grand_exchange        G  a fictional RPG item from a FIXED order (the next one is announced): direct / knockback / bouncing / spread / area / heavy
-     heineken_break        V  +20% Optimization, a brief attack and knockback-resistance bonus, then the empty bottle is thrown
-     teleport_tablet       E  a short validated teleport (recovery, once per airtime) leaving glowing symbols
+     efficiency            passive: EFFICIENCY (landing a DIFFERENT attack than the last one -> faster cooldown recovery, capped), Shelf Smash's full-charge shatter,
+                           crit messages, cosmetic fidgets, voice, the rivalry hook
+     home_teleport         E  a RuneScape-style teleport in the held direction (recovery, once per airtime) leaving a rune circle
      perfectly_calculated  shield tap: a counter window; "Calculation Complete." on a read, "#ERROR!" otherwise
-     --- the drunk form (character.js forms.drunk; sim.defOf swaps these in) ---
+     (Spreadsheet Toss = kit `volley`, RuneScape Summon = kit `summon`, Tactical Planning = kit `aura_zone`: configured in character.js)
+     --- the ultimate's rampage form (character.js forms.drunk; sim.defOf swaps these in) ---
      bathroom_barrage / vanity_destruction (once per ultimate, warned) / drunken_charge (recovery) / shelf_shield (a broken shelf soaks damage, then splinters)
-     shelving_incident     F  cutscene -> drunk form under FULL control (3 phases, a non-solid bathroom, torn shelves) -> The Final Shelf (a WARNED collapse) -> "Bathroom Damage Assessment"
+     shelving_incident     F  cutscene (one Heineken chug) -> the rampage under FULL control (3 phases, a large non-solid bathroom, torn shelves)
+                              -> The Final Shelf (a chain-reaction collapse, then a WARNED impact) -> "Bathroom Damage Assessment"
    The bathroom is entities with no collision at all (they can never trap anyone or block a recovery route) and everything is removed when the ultimate ends or its owner is KO'd.
    Flatulence is Green's and corn-vomiting is Red's: neither is here. */
 (function () {
@@ -26,12 +26,9 @@
   const dirOf = (f, n) => (n && n.aim && (n.aim.x || n.aim.z)) ? (() => { const l = Math.hypot(n.aim.x, n.aim.z); return { x: n.aim.x / l, z: n.aim.z / l }; })() : { x: Math.sin(f.atkAng), z: Math.cos(f.atkAng) };
   const foesOf = (m, f) => sim.foesOf(m, f);
   const ultEnts = (m, f) => m.entities.filter(e => e.ultOf === f.id);
-  const SRC = { blank_slash: 'melee', blank_1: 'melee', blank_2: 'melee', blank_3: 'melee', blank_sword: 'sword', blank_cell: 'sheet', blank_rune: 'exchange', blank_item: 'exchange', blank_coin: 'exchange', blank_potion: 'exchange', blank_lobster: 'exchange', blank_bottle: 'bottle', blank_counter: 'counter' };
-  const PROJ = { blank_cell: 1, blank_rune: 1, blank_item: 1, blank_coin: 1, blank_potion: 1, blank_lobster: 1, blank_bottle: 1 };
-  const drunk = f => !!(f.p && f.p.drunk);
-  const empowered = f => !drunk(f) && !f.p.ultOn && (f.p.opt || 0) >= base(f).passive.opt.empowerAt;
+  const CDS = ['ranged', 'special', 'special2', 'splash'];
 
-  /* ---------------- voice: a shared cooldown, never the same line twice in a row ({beer} is substituted at presentation time) ---------------- */
+  /* ---------------- voice: a shared cooldown, never the same line twice in a row ---------------- */
   function say(m, f, group, force) {
     const V = base(f).passive.voice, p = f.p;
     if (!force && p.lineCd > 0) return false;
@@ -44,91 +41,72 @@
   }
   const sayId = (m, f, id, group) => sim.emit(m, { type: 'blank_line', id: f.id, line: id, text: base(f).passive.voice.lines[id], group: group || 'ult', loud: group === 'rage' || group === 'rageFirst', x: f.x, y: f.y, z: f.z });
 
-  /* ---------------- the Optimization meter ---------------- */
-  function addOpt(m, f, amount, keepQuiet) {
-    const O = base(f).passive.opt, p = f.p, before = p.opt || 0;
-    p.opt = clamp(before + amount, 0, O.max); if (amount > 0 && !keepQuiet) p.quiet = 0; return p.opt - before;
+  /* ---------------- Efficiency: alternate what lands -> faster cooldown recovery (capped) ---------------- */
+  function effGain(m, f, grp) {
+    const P = base(f).passive, E = P.eff, p = f.p; if (p.eff == null || p.ultOn || p.drunk) return 0;
+    const fresh = p.lastGroup && p.lastGroup !== grp && m.frame - p.lastGroupT <= E.window;
+    p.lastGroup = grp; p.lastGroupT = m.frame;
+    if (!fresh || p.effGap > 0 || p.eff >= E.max) return 0;
+    const b = p.eff; p.eff = Math.min(E.max, p.eff + E.per); p.effGap = E.gap; p.effIdle = 0;
+    sim.emit(m, { type: 'eff_gain', id: f.id, src: grp, amount: p.eff - b, eff: p.eff, max: E.max, x: f.x, y: f.y + 1.2, z: f.z });
+    return p.eff - b;
   }
-  /* a gain from a named source: a per-source gap (anti-farming); never inside the ultimate */
-  function gain(m, f, src, opt) {
-    const O = base(f).passive.opt, p = f.p; if (p.opt == null || p.ultOn || p.drunk) return 0;
-    if (p.gcd[src] > 0) return 0;
-    p.gcd[src] = (opt && opt.gap != null) ? opt.gap : (O.gap[src] || 0);
-    const g = addOpt(m, f, (opt && opt.amount != null) ? opt.amount : O.gain[src]);
-    p.combatT = O.combatFrames;
-    if (g > 0) sim.emit(m, { type: 'opt_gain', id: f.id, src, amount: g, opt: p.opt, x: f.x, y: f.y + 1.2, z: f.z });
-    return g;
-  }
-  function spend(m, f, amount) { const p = f.p, b = p.opt; p.opt = Math.max(0, p.opt - amount); evAt(m, f, 'opt_spend', { amount: b - p.opt, opt: p.opt }); }
 
-  /* ---------------- the drunk form helpers ---------------- */
+  /* ---------------- the rampage form helpers ---------------- */
   function enterForm(m, f) {
-    f.form = 'drunk'; f.bodyR = 0;
+    f.form = 'rampage'; f.bodyR = 0;
     const p = f.p; p.drunk = true; p.vanityUsed = false; p.guard = null; p.counterCd = 0; p.tpLock = 0; p.chargeLock = 0; p.barrageN = 0; p.shockCd = 0; p.ph = -1; p.ultPct = 100;
-    for (const k of ['ranged', 'special', 'special2', 'splash']) f.cd[k] = 0;
+    for (const k of CDS) f.cd[k] = 0;
     f.dodgeCd = 0; f.comboIdx = 0; f.comboWindow = 0;
-    evAt(m, f, 'form_fit', { form: 'drunk', radius: 0, height: 0, scale: 1, moved: false });
+    evAt(m, f, 'form_fit', { form: 'rampage', radius: 0, height: 0, scale: 1, moved: false });
   }
-  function leaveForm(m, f) { f.form = null; f.bodyR = 0; f.p.drunk = false; f.p.guard = null; for (const k of ['ranged', 'special', 'special2', 'splash']) f.cd[k] = 0; }
+  function leaveForm(m, f) { f.form = null; f.bodyR = 0; f.p.drunk = false; f.p.guard = null; for (const k of CDS) f.cd[k] = 0; }
   function cleanProps(m, f, how) { for (const e of ultEnts(m, f)) { if (e.prop && e.life > 1 && how) evAt(m, f, 'prop_break', { kind: e.prop.kind, i: e.prop.i, x: e.x, y: e.y, z: e.z, how }); e.life = 1; } }
 
-  /* ---------------- passive: Extremely Particular ---------------- */
-  LR.abilities.register('extremely_particular', {
+  /* ---------------- passive: Efficiency ---------------- */
+  LR.abilities.register('efficiency', {
     slots: ['passive'],
-    addOpt, say, levelOf, empowered,
+    effGain, say, levelOf,
     tick(m, f, c) {
-      const p = f.p, O = c.opt, UL = ult(f);
+      const p = f.p, E = c.eff;
       if (!p.init) {
-        p.init = true; p.opt = p.opt != null ? p.opt : O.start; p.lvl = levelOf(c, p.opt); p.lineCd = 240; p.lastLine = ''; p.combatT = 0; p.quiet = 0; p.gcd = {}; p.heinT = 0; p.cdAcc = 0; p.msgCd = 0; p.fidgetAt = ri(m, c.cosmetic.fidgetAfter[0], c.cosmetic.fidgetAfter[1]);
-        p.geIdx = 0; p.tpLock = 0; p.counterCd = 0; p.guard = null; p.drunk = false; p.ultOn = false; p.ultPct = 0; p.lastGroup = ''; p.lastGroupT = -999; p.swordEmp = false; p.vanityUsed = false; p.chargeLock = 0; p.shockCd = 0; p.barrageN = 0; p.finDone = false; p.sheetN = 0;
+        p.init = true; p.eff = p.eff != null ? p.eff : 0; p.lvl = levelOf(c, p.eff); p.lineCd = 240; p.lastLine = ''; p.effGap = 0; p.effIdle = 0; p.cdAcc = 0; p.msgCd = 0; p.fidgetAt = ri(m, c.cosmetic.fidgetAfter[0], c.cosmetic.fidgetAfter[1]);
+        p.tpLock = 0; p.counterCd = 0; p.guard = null; p.drunk = false; p.ultOn = false; p.ultPct = 0; p.lastGroup = ''; p.lastGroupT = -999; p.vanityUsed = false; p.chargeLock = 0; p.shockCd = 0; p.barrageN = 0; p.finDone = false; p.shatterF = -1;
       }
-      for (const k of ['lineCd', 'combatT', 'counterCd', 'heinT', 'msgCd', 'tpLock', 'chargeLock', 'shockCd']) if (p[k] > 0) p[k]--;
-      for (const k in p.gcd) if (p.gcd[k] > 0) p.gcd[k]--;
+      for (const k of ['lineCd', 'counterCd', 'msgCd', 'tpLock', 'chargeLock', 'shockCd', 'effGap']) if (p[k] > 0) p[k]--;
       f.mod.speed = 0; f.mod.airAccel = 0; f.mod.res = 0; f.mod.dmg = 0; f.mod.atk = 0;
       /* a guard that ended without a perfect read: "#ERROR!" (the recovery that follows is his weakness) */
       if (p.guard && !(f.state === 'attack' && f.act && f.act.move.id === p.guard.kind)) { if (p.guard.kind === 'perfectly_calculated' && !p.guard.done) evAt(m, f, 'calc_error'); p.guard = null; }
       else if (p.guard) p.guard.t++;
-      if (p.drunk) {                                                                                  // ---- the drunk form: +25% attack (speed and knockback resistance come from the form's stats); the meter is frozen
-        f.mod.dmg = UL.drunk.atk; p.quiet = 0; p.lvl = c.levels.length - 1; propBreaking(m, f, UL);
+      if (p.drunk) {                                                                                  // ---- the rampage: +25% attack (speed and knockback resistance come from the form's stats); Efficiency is frozen
+        f.mod.dmg = ult(f).drunk.atk; p.lvl = c.levels.length - 1; propBreaking(m, f, ult(f));
         return;
       }
-      /* ---- normal: slow decay (waiting is never rewarded), levels, the buffs ---- */
-      const [near, nd] = sim.nearest(m, f);
-      if (near && nd < 9 && p.combatT > 0) p.quiet = 0; else p.quiet++;
-      if (p.quiet > O.decay.after && p.opt > 0 && !p.ultOn) p.opt = Math.max(0, p.opt - O.decay.perSecond / 60);
-      const lvl = levelOf(c, p.opt);
-      if (lvl !== p.lvl) {
-        sim.emit(m, { type: 'opt_level', id: f.id, level: lvl, name: c.levels[lvl].name, up: lvl > p.lvl, x: f.x, y: f.y, z: f.z }); p.lvl = lvl;
-        if (lvl > (p.lvlMax || 0) || lvl >= 1) if (m.rng() < .5) sim.emit(m, { type: 'blank_msg', id: f.id, text: lvl === 3 ? 'Maximum Efficiency!' : 'Attack Level Increased!', x: f.x, y: f.y + 2.3, z: f.z });
-      }
-      const L = c.levels[lvl];
-      f.mod.dmg = L.atk + (p.heinT > 0 ? defOf(f).special2.buff.atk : 0); f.mod.res = p.heinT > 0 ? defOf(f).special2.buff.res : 0;
-      /* faster cooldown recovery at Formulas Applied / Fully Optimized (a fractional accumulator, deterministic) */
-      if (L.cdr > 0 && !p.ultOn) { p.cdAcc += L.cdr; if (p.cdAcc >= 1) { p.cdAcc -= 1; for (const k of ['ranged', 'special', 'special2', 'splash']) if (f.cd[k] > 0) f.cd[k]--; } }
-      /* move bookkeeping: cosmetic cues for the renderer, the empowered sword */
+      /* ---- Efficiency drains when he stops alternating; faster cooldown recovery while it lasts (a fractional accumulator, deterministic) ---- */
+      if (p.eff > 0 && !p.ultOn && ++p.effIdle > E.decay.after && (p.effIdle - E.decay.after) % E.decay.every === 0) { p.eff = Math.max(0, p.eff - E.per); sim.emit(m, { type: 'eff_drop', id: f.id, eff: p.eff, x: f.x, y: f.y, z: f.z }); }
+      if (p.eff > 0 && !p.ultOn) { p.cdAcc += p.eff / 100; while (p.cdAcc >= 1) { p.cdAcc -= 1; for (const k of CDS) if (f.cd[k] > 0) f.cd[k]--; } }
+      const lvl = levelOf(c, p.eff);
+      if (lvl !== p.lvl) { sim.emit(m, { type: 'eff_level', id: f.id, level: lvl, name: c.levels[lvl].name, up: lvl > p.lvl, x: f.x, y: f.y, z: f.z }); p.lvl = lvl; }
+      /* move bookkeeping: cosmetic cues for the renderer */
       const a = f.state === 'attack' && f.act, mv = a && a.move;
       if (mv && a.t === 1) {
-        if (mv.id === 'critical_hit') { p.swordEmp = empowered(f); if (p.swordEmp) spend(m, f, 25); evAt(m, f, 'sword_pull', { frames: mv.windup, emp: p.swordEmp, lvl }); if (m.rng() < .25) say(m, f, 'hit'); }
-        else if (mv.id === 'spreadsheet_warfare') evAt(m, f, 'sheet_pull', { frames: mv.windup, lvl });
-        else if (mv.id === 'grand_exchange') evAt(m, f, 'ge_open', { item: p.geItem, frames: mv.windup });
-        else if (mv.id === 'heineken_break') evAt(m, f, 'drink_pull', { frames: mv.windup });
-        else if (mv.id === 'teleport_tablet') evAt(m, f, 'tablet_pull', { frames: mv.windup, air: !f.ground });
+        if (mv.id === 'shelf_smash') { evAt(m, f, 'shelf_pull', { frames: mv.windup, full: (a.frac || 0) >= base(f).shatter.full, frac: a.frac || 0 }); if (m.rng() < .2) say(m, f, 'hit'); }
+        else if (mv.id === 'spreadsheet_toss' && m.rng() < .3) say(m, f, 'sheet');
+        else if (mv.id === 'home_teleport') evAt(m, f, 'home_pull', { frames: mv.windup, air: !f.ground });
       }
-      if (!(mv && mv.id === 'critical_hit')) p.swordEmp = false;
-      /* cosmetic fidgets: straighten, adjust, reposition, reformat, align: they NEVER interrupt movement or combat (only an idle, grounded, calm fighter fidgets, and the renderer drops them on any input) */
+      /* cosmetic fidgets: they NEVER interrupt movement or combat (only an idle, grounded, calm fighter fidgets, and the renderer drops them on any input) */
       if (f.state === 'neutral' && f.ground && f.idleT >= p.fidgetAt && f.tauntT <= 0 && !p.ultOn) {
         evAt(m, f, 'blank_fidget', { kind: c.fidgets[ri(m, 0, c.fidgets.length - 1)] }); say(m, f, 'idle'); p.fidgetAt = f.idleT + ri(m, c.cosmetic.fidgetAfter[0], c.cosmetic.fidgetAfter[1]);
       }
     },
-    /* his own hits: the sword is stronger when the meter is spent on it */
+    /* Shelf Smash: a FULL charge shatters the shelf on impact (more knockback and damage, its own impact) */
     beforeHit(m, f, tgt, h) {
-      const p = f.p; if (p.opt == null || p.drunk) return h;
-      if (h.fx === 'blank_sword' && p.swordEmp) return Object.assign({}, h, { damage: h.damage * 1.2, knockback: { base: h.knockback.base * 1.15, scale: h.knockback.scale * 1.15 } });
-      return h;
+      const p = f.p, SH = base(f).shatter; if (!p || p.drunk || h.fx !== 'blank_shelf_smash' || (h.charge || 0) < SH.full) return h;
+      if (p.shatterF !== m.frame) { p.shatterF = m.frame; evAt(m, f, 'shelf_shatter', { tx: tgt.x, ty: tgt.y + 1, tz: tgt.z, dx: Math.sin(f.atkAng), dz: Math.cos(f.atkAng) }); }
+      return Object.assign({}, h, { fx: SH.fx, damage: h.damage * SH.dmg, knockback: { base: h.knockback.base * SH.kb, scale: h.knockback.scale * SH.kb }, hitstop: Math.max(h.hitstop || 0, 6) });
     },
     beforeTaken(m, f, att, h) {
-      const p = f.p; if (!p || p.opt == null || h.grab) return;
-      p.combatT = base(f).passive.opt.combatFrames; p.quiet = 0;
+      const p = f.p; if (!p || p.eff == null || h.grab) return;
       const g = p.guard;
       if (g && f.state === 'attack' && f.act && f.act.move.id === g.kind) {
         const C = defOf(f).shield.tapMove;
@@ -138,22 +116,15 @@
       if (!p.drunk && m.rng() < .06) say(m, f, 'hurt');
     },
     onDealt(m, f, tgt, h) {
-      const O = base(f).passive.opt, p = f.p; if (p.opt == null) return;
-      p.combatT = O.combatFrames;
+      const P = base(f).passive, p = f.p; if (p.eff == null) return;
       if (p.ultOn) { sim.rivalry.onHit(m, f, tgt, h); return; }
-      const grp = SRC[h.fx];
-      if (!grp) return;
-      /* landing different abilities inside one combination is worth extra */
-      if (p.lastGroup && p.lastGroup !== grp && m.frame - p.lastGroupT <= O.mixWindow) gain(m, f, 'mix');
-      p.lastGroup = grp; p.lastGroupT = m.frame;
-      if (PROJ[h.fx]) gain(m, f, 'proj'); else gain(m, f, 'hit');
-      if (h.fx === 'blank_2' || h.fx === 'blank_3') gain(m, f, 'chain');                           // Extremely Particular: a precise attack combination
-      if (h.fx === 'blank_sword' && p.msgCd <= 0 && m.rng() < base(f).passive.critMsg.chance) { const T = base(f).passive.critMsg.texts; p.msgCd = 90; sim.emit(m, { type: 'blank_msg', id: f.id, text: T[ri(m, 0, T.length - 1)], x: tgt.x, y: tgt.y + 2.4, z: tgt.z }); }
+      const grp = P.groups[h.fx]; if (!grp) return;
+      effGain(m, f, grp);
+      if (grp === 'shelf' && p.msgCd <= 0 && m.rng() < P.critMsg.chance) { const T = P.critMsg.texts; p.msgCd = 90; sim.emit(m, { type: 'blank_msg', id: f.id, text: T[ri(m, 0, T.length - 1)], x: tgt.x, y: tgt.y + 2.4, z: tgt.z }); }
     },
-    onEvent(m, f, ev, c) {
-      const p = f.p; if (p.opt == null) return;
-      if (ev.type === 'perfect_dodge' && ev.id === f.id && !p.drunk) gain(m, f, 'dodge');
-      else if (ev.type === 'ko' && ev.by === f.id && ev.id !== f.id) { say(m, f, 'ko', true); }
+    onEvent(m, f, ev) {
+      const p = f.p; if (p.eff == null) return;
+      if (ev.type === 'ko' && ev.by === f.id && ev.id !== f.id) { say(m, f, 'ko', true); }
       else if (ev.type === 'form_end' && ev.id === f.id) { p.drunk = false; p.guard = null; p.ultOn = false; cleanProps(m, f); sim.emit(m, { type: 'ult_music', on: false, owner: f.id, ko: true }); }
     }
   });
@@ -173,7 +144,7 @@
     if (att && att !== f) { f.ang = Math.atan2(att.x - f.x, att.z - f.z); f.faceWant = f.ang; f.atkAng = f.ang; }
     evAt(m, f, 'calc_done', { attacker: att ? att.id : null, radius: C.counter.radius });
     sim.areaHit(m, f, f.x, f.y + 1, f.z, C.counter, { x: Math.sin(f.ang), z: Math.cos(f.ang) });
-    gain(m, f, 'counter', { amount: C.opt.counter, gap: 0 }); say(m, f, 'counter', true);
+    say(m, f, 'counter', true);
   }
   function shelfBlock(m, f, att, h, C) {
     const g = f.p.guard, soak = h.damage * C.absorb; g.hp -= soak;
@@ -185,84 +156,7 @@
   LR.abilities.register('perfectly_calculated', { slots: [], onTap(m, f, C, n) { guardTap(m, f, C, n, 'perfectly_calculated', 'bcalc_guard', 3); } });
   LR.abilities.register('shelf_shield', { slots: [], onTap(m, f, C, n) { guardTap(m, f, C, n, 'shelf_shield', 'bshield', 3); } });
 
-  /* ---------------- Q: Spreadsheet Warfare ---------------- */
-  LR.abilities.register('spreadsheet_warfare', {
-    slots: ['ranged'],
-    canStart(m, f) { return f.state === 'neutral'; },
-    start(m, f, c, n) {
-      const p = f.p, K = c.cells, emp = empowered(f), lvl = p.lvl || 0;
-      const N = emp ? K.empowered : lvl >= 2 ? K.optimized : K.base;
-      p.sheet = { d: dirOf(f, n), N, emp, wrong: m.rng() < c.complainChance, k: p.sheetN++ };
-      if (emp) spend(m, f, c.emp.spend);
-      const at = []; for (let k = 0; k < N; k++) at.push(c.windup + k * c.gap);
-      const mv = { id: 'spreadsheet_warfare', animation: c.animation, windup: c.windup, active: N * c.gap, recovery: c.endLag, moveMult: c.moveMult, hit: null, fire: { ability: 'spreadsheet_warfare', at } };
-      sim.beginMove(m, f, n, 'sheet', mv, { assist: 1.5 });
-      f.atkAng = Math.atan2(p.sheet.d.x, p.sheet.d.z); f.faceWant = f.atkAng;
-      evAt(m, f, 'sheet_open', { dx: p.sheet.d.x, dz: p.sheet.d.z, lvl, emp, n: N });
-      if (lvl >= 2) evAt(m, f, 'sheet_aim', { dx: p.sheet.d.x, dz: p.sheet.d.z, range: c.cell.speed * c.cell.life });             // the accuracy indicator (Formulas Applied and up)
-      if (p.sheet.wrong) evAt(m, f, 'sheet_wrong', { wrong: '=DAMGE()', right: '=DAMAGE()', frames: 18 });                    // "that formula is incorrect" ... and immediately corrected
-      if (m.rng() < .3) say(m, f, 'sheet');
-    },
-    fire(m, f, a, mv, i) {
-      const c = defOf(f).ranged, p = f.p, S = p.sheet; if (!S) return;
-      const d = S.d, K = c.cell, side = { x: d.z, z: -d.x }, off = (i - (S.N - 1) / 2) * c.cells.spacing;
-      const mul = S.emp ? 1 + c.emp.damage : 1, kb = S.emp ? 1 + c.emp.knockback : 1;
-      const hit = sim.makeHit({ damage: K.damage * mul, knockback: { base: K.knockback.base * kb, scale: K.knockback.scale * kb }, lift: K.lift, stun: K.stun, shield: K.shield, shake: K.shake }, { fx: K.fx, melee: false });
-      const text = c.formulas[(S.k + i) % c.formulas.length];
-      sim.spawnEntity(m, { type: 'linear', owner: f.id, x: f.x + d.x * 1.0 + side.x * off, y: f.y + 1.25, z: f.z + d.z * 1.0 + side.z * off, vx: d.x * K.speed, vz: d.z * K.speed, yaw: Math.atan2(d.x, d.z), life: K.life,
-        shape: { type: 'cylinder', radius: K.radius, yMin: -.7, yMax: .9 }, bounds: { type: 'radial', margin: 8 }, despawnOnHit: true, hit, visual: { id: 'blank_cell', text, i, emp: S.emp } });
-      if (i === S.N - 1) { gain(m, f, 'cast'); evAt(m, f, 'sheet_done'); }                                                       // completing the calculation
-    }
-  });
-
-  /* ---------------- G: Grand Exchange ---------------- */
-  LR.abilities.register('grand_exchange', {
-    slots: ['special'],
-    canStart(m, f) { return f.state === 'neutral'; },
-    start(m, f, c, n) {
-      const p = f.p, id = c.order[p.geIdx % c.order.length]; p.geAim = dirOf(f, n); p.geItem = id; p.geEmp = empowered(f);
-      if (p.geEmp) spend(m, f, c.emp.spend);
-      p.geIdx++; evAt(m, f, 'ge_next', { item: c.order[p.geIdx % c.order.length], label: c.items[c.order[p.geIdx % c.order.length]].label });          // the NEXT item is announced before it can be used
-      const mv = { id: 'grand_exchange', animation: c.animation, windup: c.windup, active: 0, recovery: c.endLag, hit: null, fire: { ability: 'grand_exchange', at: [c.fireAt] } };
-      sim.beginMove(m, f, n, 'exchange', mv, { assist: 1.5 });
-      f.atkAng = Math.atan2(p.geAim.x, p.geAim.z); f.faceWant = f.atkAng;
-    },
-    fire(m, f, a, mv, i, n) {
-      const c = defOf(f).special, p = f.p, id = p.geItem, I = c.items[id], d = p.geAim || dirOf(f, n), emp = p.geEmp;
-      const mul = emp ? 1 + c.emp.damage : 1, kbm = emp ? 1 + c.emp.knockback : 1, x0 = f.x + d.x * .9, y0 = f.y + 1.3, z0 = f.z + d.z * .9;
-      const mk = (o) => sim.makeHit({ damage: (o.damage) * mul, knockback: { base: o.knockback.base * kbm, scale: o.knockback.scale * kbm }, lift: o.lift, stun: o.stun, shield: c.shield, shake: c.shake }, { fx: o.fx, melee: false });
-      const base0 = { type: 'linear', owner: f.id, x: x0, y: y0, z: z0, yaw: Math.atan2(d.x, d.z), bounds: { type: 'radial', margin: 8 }, despawnOnHit: true };
-      const shape = r => ({ type: 'cylinder', radius: r, yMin: -.6, yMax: 1.3 });
-      evAt(m, f, 'ge_launch', { item: id, dx: d.x, dz: d.z, emp });
-      if (I.kind === 'direct' || I.kind === 'knock') sim.spawnEntity(m, Object.assign(base0, { vx: d.x * I.speed, vz: d.z * I.speed, life: I.life, shape: shape(I.radius), hit: mk(I), visual: { id: 'blank_item', item: id, emp } }));
-      else if (I.kind === 'bounce' || I.kind === 'heavy') sim.spawnEntity(m, Object.assign(base0, { vx: d.x * I.speed, vz: d.z * I.speed, vy: I.vy, gravity: I.gravity, life: I.life, shape: shape(I.radius), hit: mk(I),
-        bounce: { max: I.bounces, e: .75, keep: .92, ev: 'ge_bounce', endEv: 'ge_end' }, visual: { id: 'blank_item', item: id, emp } }));
-      else if (I.kind === 'spread') for (let k = 0; k < I.n; k++) { const ang = Math.atan2(d.x, d.z) + (k - (I.n - 1) / 2) * I.spread; sim.spawnEntity(m, Object.assign({}, base0, { vx: Math.sin(ang) * I.speed, vz: Math.cos(ang) * I.speed, yaw: ang, life: I.life, shape: shape(I.radius), hit: mk(I), visual: { id: 'blank_item', item: id, k, emp } })); }
-      else if (I.kind === 'area') sim.spawnEntity(m, Object.assign(base0, { vx: d.x * I.speed, vz: d.z * I.speed, vy: I.vy, gravity: I.gravity, life: I.life, shape: shape(I.radius), hit: null, despawnOnHit: false,
-        explode: Object.assign({}, I.burst, { damage: I.burst.damage * mul, knockback: { base: I.burst.knockback.base * kbm, scale: I.burst.knockback.scale * kbm }, onExpire: false }), visual: { id: 'blank_item', item: id, emp } }));
-      if (m.rng() < .3) say(m, f, 'sheet');
-    }
-  });
-
-  /* ---------------- V: Heineken Break ---------------- */
-  LR.abilities.register('heineken_break', {
-    slots: ['special2'],
-    canStart(m, f) { return f.state === 'neutral' && f.ground; },
-    start(m, f, c, n) {
-      const mv = { id: 'heineken_break', animation: c.animation, windup: c.windup, active: 0, recovery: c.endLag, armorRank: c.armorRank, armorDmg: c.armorDmg, hit: null, fire: { ability: 'heineken_break', at: [c.fireAt] } };
-      f.p.hbAim = dirOf(f, n); sim.beginMove(m, f, n, 'drink', mv, { assist: 0 });
-    },
-    fire(m, f, a, mv, i, n) {
-      const c = defOf(f).special2, p = f.p, d = p.hbAim || dirOf(f, n), B = c.bottle;
-      const g = addOpt(m, f, c.optGain); p.heinT = c.buff.frames; p.combatT = base(f).passive.opt.combatFrames; evAt(m, f, 'drink_done', { opt: p.opt, gained: g });
-      const hit = sim.makeHit(B, { fx: B.fx, melee: false });
-      sim.spawnEntity(m, { type: 'linear', owner: f.id, x: f.x + d.x * .9, y: f.y + 1.5, z: f.z + d.z * .9, vx: d.x * B.speed, vz: d.z * B.speed, vy: B.vy, gravity: B.gravity, yaw: Math.atan2(d.x, d.z), life: B.life,
-        shape: { type: 'cylinder', radius: B.radius, yMin: -.5, yMax: 1.4 }, bounds: { type: 'radial', margin: 8 }, despawnOnHit: true, hit, bounce: { max: B.bounces, e: .6, keep: .85, ev: 'bottle_bounce', endEv: 'bottle_end' }, visual: { id: 'blank_bottle' } });
-      say(m, f, 'drink');
-    }
-  });
-
-  /* ---------------- E: Teleport Tablet / (drunk) Drunken Charge ---------------- */
+  /* ---------------- E: Home Teleport ---------------- */
   function launchDir(m, f, n) {
     const R = m.arena.radius, air = !f.ground, r = Math.hypot(f.x, f.z);
     let d, up = n && n.aim && n.aim.y != null ? clamp(n.aim.y, 0, 1) : 0;
@@ -271,22 +165,22 @@
     else d = { x: Math.sin(f.atkAng), z: Math.cos(f.atkAng) };
     const L = Math.hypot(d.x, d.z) || 1; return { x: d.x / L, z: d.z / L, up };
   }
-  LR.abilities.register('teleport_tablet', {
+  LR.abilities.register('home_teleport', {
     slots: ['splash'],
     canStart(m, f) { return f.state === 'neutral' && !(f.p.tpLock > 0) && (f.ground || !f.airAbil); },                     // once per airtime (the shared recovery rule)
     start(m, f, c, n) {
       if (!f.ground) f.airAbil = true;
       const d = launchDir(m, f, n); f.p.tp = d; f.p.tpLock = c.lock + c.windup + c.tail;
-      const mv = { id: 'teleport_tablet', animation: c.animation, windup: c.windup, active: 0, recovery: c.tail, landingLag: c.landingLag, float: { frames: c.windup, vy: 0 }, hit: null, fire: { ability: 'teleport_tablet', at: [c.windup] } };
-      sim.beginMove(m, f, n, 'tablet', mv, { assist: 0 }); f.atkAng = Math.atan2(d.x, d.z); f.faceWant = f.atkAng;
+      const mv = { id: 'home_teleport', animation: c.animation, windup: c.windup, active: 0, recovery: c.tail, landingLag: c.landingLag, float: { frames: c.windup, vy: 0 }, hit: null, fire: { ability: 'home_teleport', at: [c.windup] } };
+      sim.beginMove(m, f, n, 'home', mv, { assist: 0 }); f.atkAng = Math.atan2(d.x, d.z); f.faceWant = f.atkAng;
     },
     fire(m, f) {
       const c = defOf(f).splash, p = f.p, d = p.tp || { x: Math.sin(f.atkAng), z: Math.cos(f.atkAng), up: 0 }, ox = f.x, oy = f.y, oz = f.z;
       const dest = sim.safeSpot(m, f, d.x, d.z, c.dist, { up: d.up, upH: c.upH, gap: 1.1 });                              // never through the rim, never inside a fighter or a platform
       sim.spawnEntity(m, { type: 'linear', owner: f.id, x: ox, y: oy, z: oz, vx: 0, vz: 0, yaw: f.ang, life: 70, shape: null, bounds: { type: 'none' }, despawnOnHit: false, hit: null, visual: { id: 'blank_glyph', life: 70 } });
-      sim.teleport(m, f, dest, { kind: 'tablet', vy: dest.ground ? 0 : (d.up > .2 ? .13 : .04) });
+      sim.teleport(m, f, dest, { kind: 'home', vy: dest.ground ? 0 : (d.up > .2 ? .13 : .04) });
       f.inv = Math.max(f.inv, c.inv); f.ang = Math.atan2(d.x, d.z); f.faceWant = f.ang; f.atkAng = f.ang;
-      evAt(m, f, 'tablet_done', { ox, oy, oz, dx: d.x, dz: d.z, up: d.up });
+      evAt(m, f, 'home_done', { ox, oy, oz, dx: d.x, dz: d.z, up: d.up });
     }
   });
   LR.abilities.register('drunken_charge', {
@@ -357,7 +251,7 @@
   /* ---------------- the bathroom: non-solid props, destructible ---------------- */
   function propEnt(m, f, kind, i, x, z, yOff, hp, life, extra) {
     const y = floorTop(m, x, z) + yOff;
-    const e = sim.spawnEntity(m, { type: 'linear', owner: f.id, x, y, z, vx: 0, vz: 0, yaw: extra && extra.yaw || 0, life, shape: null, hit: null, bounds: { type: 'none' }, despawnOnHit: false, prop: { kind, i, hp }, visual: { id: 'bath_prop', kind, i, crooked: !!(extra && extra.crooked) } });
+    const e = sim.spawnEntity(m, { type: 'linear', owner: f.id, x, y, z, vx: 0, vz: 0, yaw: extra && extra.yaw || 0, life, shape: null, hit: null, bounds: { type: 'none' }, despawnOnHit: false, prop: { kind, i, hp }, visual: { id: 'bath_prop', kind, i, crooked: !!(extra && extra.crooked), scale: (extra && extra.scale) || 1, span: extra && extra.span } });
     e.ultOf = f.id; return e;
   }
   function bathAt(m, f, B, u) {
@@ -367,12 +261,16 @@
     const B = c.bath, p = f.p, fx = Math.sin(f.ang), fz = Math.cos(f.ang), R = m.arena.radius;
     let wx = f.x + fx * B.wallDist, wz = f.z + fz * B.wallDist; const r = Math.hypot(wx, wz), lim = R - B.margin - 1; if (r > lim) { wx *= lim / r; wz *= lim / r; }
     p.bath = { wx, wz, rx: fz, rz: -fx, fx, fz }; const life = c.cutscene.frames + c.drunk.frames + c.finale.total + 900;
-    B.shelves.forEach((u, i) => { const q = bathAt(m, f, B, u); propEnt(m, f, 'shelf', i, q.x, q.z, B.shelfY[i], 1, life, { yaw: Math.atan2(p.bath.fx, p.bath.fz) }); });
-    B.pieces.forEach((pc, i) => { const q = bathAt(m, f, B, pc.u); propEnt(m, f, pc.kind, i, q.x, q.z, pc.kind === 'mirror' ? 2.2 : 0, pc.hp, life, { yaw: Math.atan2(p.bath.fx, p.bath.fz) }); });
+    const yaw = Math.atan2(p.bath.fx, p.bath.fz), sc = B.scale || 1;
+    /* the large-scale set dressing first (never breakable by swings; it goes down in the final chain reaction): a tiled floor over most of the arena and the tiled wall */
+    const fl = propEnt(m, f, 'floor', 0, 0, 0, .04, 1, life, { yaw, span: R * B.floor.radius }); fl.prop.locked = true; fl.prop.decor = true;
+    const wl = propEnt(m, f, 'wall', 0, wx, wz, 0, 1, life, { yaw, span: B.halfSpan, scale: sc }); wl.prop.locked = true; wl.prop.decor = true;
+    B.shelves.forEach((u, i) => { const q = bathAt(m, f, B, u); propEnt(m, f, 'shelf', i, q.x, q.z, B.shelfY[i], 1, life, { yaw, scale: sc }); });
+    B.pieces.forEach((pc, i) => { const q = bathAt(m, f, B, pc.u); propEnt(m, f, pc.kind, i, q.x, q.z, pc.kind === 'mirror' ? 2.6 : 0, pc.hp, life, { yaw, scale: sc }); });
     sim.emit(m, { type: 'bath_build', id: f.id, owner: f.id, x: wx, y: floorTop(m, wx, wz), z: wz, fx: p.bath.fx, fz: p.bath.fz });
   }
   function breakProp(m, f, e, how, quiet) {
-    if (!e.prop || e.life <= 1) return false;
+    if (!e.prop || e.life <= 1 || e.prop.decor) return false;
     e.prop.hp = 0; e.life = 1;
     evAt(m, f, 'prop_break', { kind: e.prop.kind, i: e.prop.i, x: e.x, y: e.y, z: e.z, how });
     if (e.prop.kind === 'shelf') { const em = m.emitters.find(q => q.owner === f.id && q.ability === 'shelving_incident'); if (em && f.p.ph !== 2) em.queue.push({ at: em.t + ult(f).drunk.replaceEvery, i: e.prop.i }); }
@@ -400,8 +298,10 @@
 
   /* ======================= F: The Shelving Incident ======================= */
   function lastShelf(m, f, c) {                                                                                                  // phase 3: ONE remaining, crooked shelf in front of him; the others are gone
-    const p = f.p, F = c.finale, R = m.arena.radius;
-    for (const e of ultEnts(m, f)) if (e.prop && e.prop.kind === 'shelf') { if (e.life > 1) evAt(m, f, 'prop_break', { kind: 'shelf', i: e.prop.i, x: e.x, y: e.y, z: e.z, how: 'collapse' }); e.life = 1; }
+    const p = f.p, F = c.finale, B = c.bath, R = m.arena.radius;
+    /* every missing shelf goes back up (the whole wall, ready for the chain reaction) */
+    const have = {}; for (const e of ultEnts(m, f)) if (e.prop && e.prop.kind === 'shelf' && e.life > 1) have[e.prop.i] = 1;
+    if (p.bath) B.shelves.forEach((u, i) => { if (have[i]) return; const q = bathAt(m, f, B, u); const e = propEnt(m, f, 'shelf', i, q.x, q.z, B.shelfY[i], 1, F.total + c.drunk.frames + 400, { yaw: Math.atan2(p.bath.fx, p.bath.fz), scale: B.scale || 1 }); evAt(m, f, 'shelf_new', { i, x: e.x, y: e.y, z: e.z }); });
     let x = f.x + Math.sin(f.ang) * F.forward, z = f.z + Math.cos(f.ang) * F.forward; const r = Math.hypot(x, z), lim = R - 2.2; if (r > lim) { x *= lim / r; z *= lim / r; }
     const e = propEnt(m, f, 'shelf', 99, x, z, 2.6, 999, F.total + 900, { crooked: true, yaw: Math.atan2(x - f.x, z - f.z) }); e.prop.locked = true;
     p.finalShelf = { x, y: e.y, z }; evAt(m, f, 'last_shelf', { x, y: e.y, z, crooked: true });
@@ -462,6 +362,21 @@
           evAt(m, f, 'bath_target', { x: p.tx, y: p.ty, z: p.tz, radius: F.radius, frames: F.total - F.warnAt });
           evAt(m, f, 'ult_finale');                                                                                              // the dramatic buildup cue
         }
+        /* THE CHAIN REACTION: every remaining shelf and fixture collapses in turn, from the far ends towards the final shelf, then the set dressing */
+        const CH = F.chain;
+        if (u === CH.from) {
+          const s = p.finalShelf || f, list = ultEnts(m, f).filter(e => e.prop && e.life > 1 && e.prop.i !== 99 && !e.prop.decor).sort((a, b) => Math.hypot(b.x - s.x, b.z - s.z) - Math.hypot(a.x - s.x, a.z - s.z) || a.id - b.id);
+          p.chain = { ids: list.map(e => e.id), k: 0 }; evAt(m, f, 'chain_start', { n: list.length, x: s.x, y: s.y || f.y, z: s.z });
+        }
+        if (p.chain && u > CH.from && (u - CH.from) % CH.every === 0) {
+          const ch = p.chain; let e = null; while (ch.k < ch.ids.length && !e) { const id = ch.ids[ch.k++]; e = m.entities.find(q => q.id === id && q.life > 1) || null; }
+          if (e) {
+            e.prop.hp = 0; e.life = 1; const n = ch.k;
+            evAt(m, f, 'prop_break', { kind: e.prop.kind, i: e.prop.i, x: e.x, y: e.y, z: e.z, how: 'chain' });
+            evAt(m, f, 'chain_break', { kind: e.prop.kind, x: e.x, y: e.y, z: e.z, n, of: ch.ids.length });
+            if (n % CH.hitEvery === 0) sim.areaHit(m, f, e.x, floorTop(m, e.x, e.z) + .6, e.z, CH.hit, { x: Math.sin(f.ang), z: Math.cos(f.ang) });
+          } else if (!ch.decor) { ch.decor = true; for (const q of ultEnts(m, f)) if (q.prop && q.prop.decor && q.life > 1) evAt(m, f, 'prop_break', { kind: q.prop.kind, i: q.prop.i, x: q.x, y: q.y, z: q.z, how: 'chain' }); }
+        }
         if (u === F.total - 16) evAt(m, f, 'shelf_final_rip');
       },
       finish(m, f, c) {
@@ -474,7 +389,7 @@
         sim.areaHit(m, f, p.tx, p.ty + .5, p.tz, H2, { x: 0, z: 1 });                                                           // the spectacular, WARNED collapse
         cleanProps(m, f, 'collapse');
         leaveForm(m, f);
-        p.opt = c.passive ? 0 : base(f).passive.opt.after; p.quiet = 0; p.finDone = true; p.tx = null; p.finalShelf = null; p.combatT = 0;
+        p.eff = base(f).passive.eff.after; p.effIdle = 0; p.lastGroup = ''; p.finDone = true; p.tx = null; p.finalShelf = null; p.chain = null;
         sim.emit(m, { type: 'ult_restore', id: f.id });
       },
       onOwnerKO(m, f) { cleanProps(m, f); f.p.ultOn = false; f.p.drunk = false; sim.emit(m, { type: 'ult_music', on: false, owner: f.id, ko: true }); sim.emit(m, { type: 'ult_restore', id: f.id, ko: true }); }
@@ -505,7 +420,7 @@
         /* replacement shelves appear throughout (never in the last phase) */
         for (let k = em.queue.length - 1; k >= 0; k--) if (em.queue[k].at <= t && ph < 2) {
           const it = em.queue.splice(k, 1)[0], n = ultEnts(m, f).filter(e => e.prop && e.prop.kind === 'shelf' && e.life > 1).length;
-          if (n < D.maxShelves) { const q = bathAt(m, f, B, B.shelves[it.i]); const e = propEnt(m, f, 'shelf', it.i, q.x, q.z, B.shelfY[it.i], 1, F.total + D.frames + 400, { yaw: Math.atan2(p.bath.fx, p.bath.fz) }); evAt(m, f, 'shelf_new', { i: it.i, x: e.x, y: e.y, z: e.z }); }
+          if (n < D.maxShelves) { const q = bathAt(m, f, B, B.shelves[it.i]); const e = propEnt(m, f, 'shelf', it.i, q.x, q.z, B.shelfY[it.i], 1, F.total + D.frames + 400, { yaw: Math.atan2(p.bath.fx, p.bath.fz), scale: B.scale || 1 }); evAt(m, f, 'shelf_new', { i: it.i, x: e.x, y: e.y, z: e.z }); }
         }
         /* phase 2: accessories fly across the arena (cosmetic only), the plumbing sprays (cosmetic only) */
         if (ph >= 1 && t % 30 === 0 && ultEnts(m, f).filter(e => e.visual && e.visual.id === 'bath_acc' && !e.hit).length < B.ambient.count) {
@@ -528,14 +443,14 @@
   }
   module_ult();
 
-  /* ---------------- AI profile: a calculating mid-range fighter ---------------- */
+  /* ---------------- AI profile: a calculating mid-range fighter that mixes its attacks (Efficiency rewards it) ---------------- */
   LR.aiProfiles.register('blank', Object.freeze(Object.assign({}, LR.aiProfiles.get('default'), {
-    meleeRange: 2.5, closeSlow: 1.2, heavyW: .14, comboW: .6, grabW: .05, backoffW: .1, dodgeAwayW: .12, heavyHold: [2, 5],
+    meleeRange: 2.6, closeSlow: 1.2, heavyW: .22, comboW: .55, grabW: .05, backoffW: .1, dodgeAwayW: .12, heavyHold: [18, 100],
     keep: 0, shoot: [3, 9], shootProb: .0, tapChance: .3, decideCd: [10, 24],
     airAttackProb: .12, jumpProb: .015, hopUpProb: .06, hopUpHeight: 1.3,
-    splashRange: 0, splashProb: 0, rangedMin: 3, rangedMax: 10, rangedProb: .05,
-    specialProb: .02, specialWhen: (f, d) => (f.p && f.p.drunk) ? (!f.p.vanityUsed && d > 4 && d < 10) : (d > 3 && d < 9),
-    special2Prob: .015, special2When: (f, d) => !(f.p && f.p.drunk) && d > 4,
+    splashRange: 0, splashProb: 0, rangedMin: 3.5, rangedMax: 11, rangedProb: .06,                         /* Spreadsheet Toss: mid range */
+    specialProb: .03, specialWhen: (f, d) => (f.p && f.p.drunk) ? (!f.p.vanityUsed && d > 4 && d < 10) : d < 12,                 /* the golem: whenever a foe is around */
+    special2Prob: .03, special2When: (f, d) => !(f.p && f.p.drunk) && d > 2 && d < 6.5,                                         /* the grid: where they are about to stand */
     ultRange: 12, ultProb: .08, decoyFool: 0
   })));
 })();

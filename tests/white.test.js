@@ -14,6 +14,8 @@ const step = (m, i0, i1) => sim.step(m, { 0: i0 || {}, 1: i1 || {} });
 const run = (m, n, i0, i1) => { for (let i = 0; i < n; i++) step(m, i0, i1); };
 const until = (m, pred, max, i0, i1) => { for (let i = 0; i < max; i++) { if (pred()) return i; step(m, i0, i1); } return -1; };
 const pin = (a, r) => { a.p.rage = r; a.p.quiet = 0; };
+const HOLD = Math.ceil(LR.balance.charge.threshold) + 2;          /* hold past the charge threshold: a heavy, not a combo tap */
+const heavy = (m, hold) => { step(m, TAP); run(m, hold, { attackDown: true }); step(m, {}); };
 
 /* White (human, id 0) at the origin facing +x; the foe (id 1) `d` units in front of him */
 function duel(foe, seed, d, real) {
@@ -26,19 +28,19 @@ function duel(foe, seed, d, real) {
 const hitOn = (m, att, tgt, o) => sim.resolveHit(m, att, tgt, Object.assign({ damage: 10, dir: { x: -1, z: 0 }, knockback: { base: .2, scale: .003 }, lift: { base: .1, scale: 0 }, stun: 20, strength: 'heavy', melee: true }, o || {}));
 
 console.log('White Llama — definition and rules');
-t('registered, valid, named "White Llama", every ability in its slot, exact suggested description', () => {
-  ok(W, 'registered'); eq(W.name, 'White Llama'); eq(W.archetype, 'Destructive heavyweight bruiser'); eq(W.ranged.ability, 'finger_flick'); eq(W.special.ability, 'triple_ipa'); eq(W.special2.ability, 'furniture_throw'); eq(W.splash.ability, 'table_tackle');
-  eq(W.shield.tapMove.ability, 'dont_touch_me'); eq(W.passive.ability, 'questionable_hygiene'); eq(W.ultimate.ability, 'ipa_meltdown'); eq(W.ultimate.name, 'The Triple IPA Meltdown'); eq(W.ai, 'white'); eq(W.hudMeter.key, 'rage'); eq(W.hudMeter.icon, 'table');
-  eq(W.description, 'A filthy, technology-rejecting triple IPA enthusiast with a personal vendetta against glass tables. His infamous Poopy Fingers are disgusting enough, but when the tables start breaking, nobody is safe.');
-  eq(W.moves.combo.length, 3); eq(W.moves.combo.map(m => m.id).join(), 'poopy_poke,open_slap,two_hand_shove'); eq(W.moves.heavy.id, 'table_smasher');
+t('registered, valid, named "White Llama", every ability in its slot (owner revision: Poopy Finger Attack, Shotgun Temper Tantrum, Stink Cloud, Barrage, Stinky, Poopocalypse)', () => {
+  ok(W, 'registered'); eq(W.name, 'White Llama'); eq(W.archetype, 'Destructive heavyweight bruiser'); eq(W.ranged.ability, 'volley'); eq(W.ranged.id, 'shotgun_tantrum'); eq(W.special.ability, 'aura_zone'); eq(W.special.id, 'stink_cloud');
+  eq(W.special2.ability, 'melee_move'); eq(W.special2.move.id, 'finger_barrage'); eq(W.splash.ability, 'table_tackle'); eq(W.shield.tapMove.ability, 'dont_touch_me'); eq(W.passive.ability, 'questionable_hygiene');
+  eq(W.ultimate.ability, 'poopocalypse'); eq(W.ultimate.name, 'The Poopocalypse'); eq(W.ai, 'white'); eq(W.hudMeter.key, 'rage'); ok(/Poopy Fingers/.test(W.description), 'description');
+  eq(W.moves.combo.length, 3); eq(W.moves.combo.map(m => m.id).join(), 'poopy_poke,open_slap,two_hand_shove'); eq(W.moves.heavy.id, 'poopy_jab'); ok(W.moves.heavy.charge && W.moves.heavy.charge.rangeBonus > 0, 'a charged jab');
+  for (const id of ['table_smasher', 'triple_ipa', 'finger_flick', 'furniture_throw', 'ipa_meltdown']) { let has = true; try { has = !!LR.abilities.get(id); } catch (e) { has = false; } ok(!has, 'obsolete ability removed: ' + id); }
 });
 t('ratings follow the brief (7/9/6/9/6/7/9, unpredictability 8, difficulty 5)', () => {
   const r = W.ratings; eq(r.speed, 7); eq(r.power, 9); eq(r.attackSpeed, 6); eq(r.defense, 9); eq(r.range, 6); eq(r.recovery, 7); eq(r.crowdControl, 9); eq(r.unpredictability, 8); eq(r.difficulty, 5);
 });
-t('Table Rage levels match the brief: 0 / 25 / 50 / 75; +0/5/10/15% power; +5% / +10% knockback resistance; empowered from 75', () => {
+t('Table Rage levels: 0 / 25 / 50 / 75; +0/5/10/15% power; +5% / +10% knockback resistance; empowered from 75; no drinking gain', () => {
   const L = P.levels; eq(L.map(l => l.at).join(), '0,25,50,75'); eq(L.map(l => l.name).join(), 'Relatively Calm,Getting Pissed,Table Threat,Furniture Apocalypse');
-  eq(L.map(l => l.dmg).join(), '0,0.05,0.1,0.15'); eq(L.map(l => l.res).join(), '0,0,0.05,0.1'); eq(P.rage.empowerAt, 75); eq(W.hudMeter.empowerAt, 75);
-  ok(P.rage.gain.drink === 25 && W.special.rage === 25, 'a triple IPA is about +25%');
+  eq(L.map(l => l.dmg).join(), '0,0.05,0.1,0.15'); eq(L.map(l => l.res).join(), '0,0,0.05,0.1'); eq(P.rage.empowerAt, 75); eq(W.hudMeter.empowerAt, 75); ok(P.rage.gain.drink == null, 'no drinking');
 });
 t('mobility: 88-97% of the roster average (roster overhaul: slow and reckless), heavy, resistant; Rage never changes movement', () => {
   const top = (id, rage) => { const m = fresh(LR, [{ character: id, controller: 'human' }, { character: 'training_dummy', controller: 'bot' }], 5); m.fighters[1].x = 60; m.fighters[0].x = -12; m.fighters[0].inv = 0; run(m, 3); let v = 0; for (let i = 0; i < 80; i++) { if (rage != null && m.fighters[0].p.rage != null) pin(m.fighters[0], rage); step(m, { mx: 1, mz: 0 }); v = Math.max(v, Math.hypot(m.fighters[0].vx, m.fighters[0].vz)); } return v * 60; };
@@ -46,19 +48,19 @@ t('mobility: 88-97% of the roster average (roster overhaul: slow and reckless), 
   ok(ws >= avg * .88 && ws <= avg * .97, 'about 88-97% of the average: ' + (ws / avg).toFixed(3) + ' (' + ws.toFixed(2) + ' vs ' + avg.toFixed(2) + ')'); ok(Math.abs(w100 - ws) < .01, 'Rage does not change top speed');
   ok(W.stats.weight > N.stats.weight * 1.15 && W.stats.knockbackResistance > 0, 'heavy and resistant'); ok(W.stats.accel.ground >= .07 && W.stats.accel.air >= .025, 'responsive acceleration + air control');
 });
-t('no modern technology and no other character’s signature gimmicks: no phone / computer / farts / corn anywhere in his data, abilities or voice', () => {
+t('no modern technology, NO DRINKING, and no other character’s signature gimmicks anywhere in what he shows or says', () => {
   const src = f => fs.readFileSync(path.join(__dirname, '..', 'src', 'characters', 'white_llama', f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
-  const all = src('character.js') + src('abilities.js'); ok(!/smartphone|phone|computer|laptop|console|gaming|futuristic|laser|\bfart|flatul|gas_|\bcorn\b|yarn/i.test(all.replace(/Stats and the like/g, '')), 'no tech / fart / corn: ' + (all.match(/smartphone|phone|computer|laptop|console|gaming|futuristic|laser|\bfart|flatul|gas_|\bcorn\b|yarn/i) || [])[0]);
-  const w = JSON.stringify(W); ok(!/fart|flatul|corn|smartphone/i.test(w.replace(/Don.t touch/g, '')), 'definition is clean');
-  for (const c of ['black_llama', 'blue_llama', 'orange_llama', 'gold_llama', 'red_llama']) ok(!/disgust|poopy|furniture/i.test(JSON.stringify(LR.characters.get(c))), c + ' has none of White’s content');
-  ok(Object.keys(W.special2.pieces).join() === 'chair,coffee_table,dining_table,bar_stool,bench,nightstand', 'the six pieces of furniture');
+  const all = src('character.js') + src('abilities.js'); ok(!/smartphone|phone|computer|laptop|console|gaming|futuristic|laser|\bfart|flatul|gas_|\bcorn\b|yarn/i.test(all), 'no tech / fart / corn: ' + (all.match(/smartphone|phone|computer|laptop|console|gaming|futuristic|laser|\bfart|flatul|gas_|\bcorn\b|yarn/i) || [])[0]);
+  const visible = JSON.stringify([W.title, W.description, W.tips, W.abilityText, W.profile, W.ultimateText, W.ultimate.line, P.voice.lines]);
+  ok(!/beer|\bipa\b|drink|chug|booze|alcohol/i.test(visible), 'no drinking: ' + (visible.match(/beer|\bipa\b|drink|chug|booze|alcohol/i) || [])[0]);
+  ok(!/ipa_|triple_ipa|chug|beer/i.test(all), 'no drinking code: ' + (all.match(/ipa_|triple_ipa|chug|beer/i) || [])[0]);
+  for (const c of ['black_llama', 'blue_llama', 'orange_llama', 'gold_llama', 'red_llama']) ok(!/poopy|stink_cloud/i.test(JSON.stringify(LR.characters.get(c))), c + ' has none of White’s content');
 });
-
 console.log('White Llama — Table Rage');
-t('Rage builds from damage, heavy hits, smashing, IPAs and blocking; and it is NOT built by waiting (it slowly cools off)', () => {
-  const g = duel('training_dummy', 7, 30); const r0 = g.a.p.rage; eq(r0, 0, 'starts calm');
+t('Rage builds from damage, heavy hits and blocking; it is NOT built by waiting (it slowly cools off)', () => {
+  const g = duel('training_dummy', 7, 30); eq(g.a.p.rage, 0, 'starts calm');
   hitOn(g.m, g.b, g.a, { damage: 8, strength: 'medium' }); run(g.m, 3); ok(g.a.p.rage > 2.5, 'damage builds rage: ' + g.a.p.rage);
-  const h = duel('training_dummy', 7, 1.8); h.b.hitstop = 0; step(h.m, TAP); run(h.m, 38, { attackDown: true }); step(h.m, {}); run(h.m, 40); ok(h.a.p.rage > 8, 'landing the Table Smasher builds rage: ' + h.a.p.rage);
+  const h = duel('training_dummy', 7, 2); heavy(h.m, 30); run(h.m, 40); ok(h.a.p.rage >= P.rage.gain.heavy, 'landing the Poopy Finger Attack builds rage: ' + h.a.p.rage);
   const k = duel('training_dummy', 7, 30); pin(k.a, 40); run(k.m, 60 * 4); ok(k.a.p.rage <= 40, 'standing around never builds rage'); pin(k.a, 40); k.a.p.quiet = 99999; run(k.m, 600); ok(k.a.p.rage < 40, 'cools off slowly: ' + k.a.p.rage);
   const s = duel('training_dummy', 7, 2); step(s.m, { shield: true }); run(s.m, 12, { shield: true }); const sr = s.a.p.rage; hitOn(s.m, s.b, s.a, { damage: 12, strength: 'heavy' }); run(s.m, 2, { shield: true }); ok(s.a.p.rage > sr + 4, 'blocking a powerful attack builds rage: ' + sr + ' -> ' + s.a.p.rage);
 });
@@ -82,42 +84,36 @@ t('the three-hit combo lands in order (poke, slap, shove); the shove launches; l
   for (let i = 0; i < 160 && hits.length < 3; i++) { step(g.m, i % 9 === 0 ? TAP : {}); for (const e of g.m.events) if (e.type === 'hit' && e.attacker === 0) hits.push(e); g.m.events.length = 0; g.b.x = g.a.x + 1.7; g.b.z = 0; }
   ok(hits.length >= 3, 'hits ' + hits.length); eq(hits.map(h => h.fx).slice(0, 3).join(), 'white_1,white_2,white_3'); ok(hits[2].launched || hits[2].strength === 'finisher', 'the shove launches'); ok(hits[0].damage < hits[2].damage, 'moderate pokes, a big shove');
 });
-t('Table Smasher: readable windup (>=30 frames), big shockwave hit, stronger at high Rage and EMPOWERED at 75+ (consumes Rage); a whiff leaves him open', () => {
-  const H = W.moves.heavy; ok(H.windup >= 30 && H.missRecovery >= 18 && H.recovery >= 22, 'readable windup + recovery');
-  const smash = (r, d) => { const g = duel('training_dummy', 7, d == null ? 1.8 : d); g.m.critAt = 1e9; pin(g.a, r); step(g.m, TAP); for (let i = 0; i < 40; i++) { pin(g.a, r); if (g.a.state !== 'attack' || g.a.act.t < 33) step(g.m, { attackDown: true }); else break; } const before = g.a.p.rage; step(g.m, {}); const end = until(g.m, () => g.a.state === 'neutral', 200, {}); return { g, dmg: g.b.dmg, before, after: g.a.p.rage, end }; };
-  const lo = smash(0), mid = smash(55), hi = smash(100); ok(lo.dmg > 10, 'significant damage ' + lo.dmg); ok(hi.dmg > lo.dmg * 1.35, 'stronger at high rage: ' + lo.dmg.toFixed(1) + ' -> ' + hi.dmg.toFixed(1));
-  ok(types(hi.g.m, 'table_break').length === 1 && types(hi.g.m, 'table_break')[0].emp === true && types(lo.g.m, 'table_break')[0].emp === false, 'empowered only at 75+'); ok(hi.g.a.p.rage < 100 - P.rage.cost.smash + P.rage.gain.smash + 6, 'the empowered smash consumed rage: ' + hi.g.a.p.rage);
-  ok(types(lo.g.m, 'table_summon').length === 1, 'a table is summoned in front of him'); const miss = smash(0, 14), hit = smash(0, 1.8); ok(miss.end > hit.end + 10, 'a whiff is punishable: ' + miss.end + ' vs ' + hit.end);
-  ok(lo.g.a.p.rage > 5 && lo.g.a.p.rage < 25, 'smashing generates rage');
+t('Poopy Finger Attack: a charged jab; charging adds damage, REACH and knockback; a FULL charge is the exaggerated jab (event, extra stink); a whiff costs recovery', () => {
+  const dmgAt = (d, hold) => { const g = duel('training_dummy', 7, d); heavy(g.m, hold); let dealt = 0; for (let i = 0; i < 60; i++) { step(g.m, {}); for (const e of g.m.events) if (e.type === 'hit' && e.target === 1) dealt += e.damage; g.m.events.length = 0; } return { dealt, g }; };
+  const MAXH = Math.ceil(W.combat.charge.max) + 4, q = dmgAt(2, HOLD), f = dmgAt(2, MAXH); ok(q.dealt > 6, 'a quick jab hits: ' + q.dealt); ok(f.dealt > q.dealt * 1.3, 'a full charge hits much harder: ' + q.dealt + ' vs ' + f.dealt);
+  eq(dmgAt(4.2, HOLD).dealt, 0, 'a quick jab does not reach 4.2'); ok(dmgAt(4.2, MAXH).dealt > 0, 'a full charge reaches further');
+  const full = duel('training_dummy', 7, 2); heavy(full.m, Math.ceil(W.combat.charge.max) + 4); run(full.m, 30); ok(types(full.m, 'jab_full').length === 1, 'the exaggerated full-charge jab'); ok((full.b.stinkN || 0) >= 2, 'a full jab stacks extra stink: ' + full.b.stinkN);
+  const total = d => { const g = duel('training_dummy', 7, d); heavy(g.m, HOLD); let n = 0; while (g.a.state !== 'neutral' && n < 200) { step(g.m, {}); n++; } return n; }; ok(total(40) > total(2), 'a miss costs extra recovery');
 });
-
 console.log('White Llama — abilities');
-t('Triple IPA: about +25 Rage, extra knockback resistance, the empty can is thrown, a balanced cooldown; a strong hit interrupts the chug, a light one does not', () => {
-  const g = duel('training_dummy', 7, 6); pin(g.a, 10); step(g.m, { special: true }); const wr = until(g.m, () => types(g.m, 'ipa_drunk').length > 0, 80, {}); ok(wr > 15 && wr < 50, 'a short drink: ' + wr + ' frames');
-  const e = types(g.m, 'ipa_drunk')[0]; ok(e.gained >= 24.9 && e.gained <= 25.1, 'gained ' + e.gained); ok(g.a.p.drinkT > 100, 'buff on'); run(g.m, 2); ok(g.a.mod.res >= P.levels[1].res + W.special.res - .001, 'resistance up'); ok(g.m.entities.some(en => en.visual && en.visual.id === 'white_can'), 'empty can thrown');
-  ok(g.a.cd.special > 300, 'balanced cooldown'); run(g.m, 400); eq(g.a.p.drinkT, 0, 'buff expires');
-  const hitAt = (str) => { const h = duel('training_dummy', 7, 6); step(h.m, { special: true }); run(h.m, 8); hitOn(h.m, h.b, h.a, { damage: 9, strength: str, stun: 20 }); run(h.m, 45); return types(h.m, 'ipa_drunk').length; };
-  eq(hitAt('finisher'), 0, 'a strong hit interrupts'); eq(hitAt('light'), 1, 'light hits do not');
+t('Shotgun Temper Tantrum (Q): he THROWS the shotgun first, then the blast: a spread of pellets that is brutal up close and fades with range; a cooldown', () => {
+  const at = d => { const g = duel('training_dummy', 7, d); step(g.m, { ranged: true }); let dealt = 0, pel = 0; for (let i = 0; i < 70; i++) { step(g.m, {}); pel = Math.max(pel, g.m.entities.filter(e => e.visual && e.visual.id === 'white_pellet').length); for (const e of g.m.events) if (e.type === 'hit' && e.target === 1) dealt += e.damage; } return { dealt, pel, g }; };
+  const near = at(3), far = at(14); ok(near.dealt > 8, 'point blank: ' + near.dealt.toFixed(1)); eq(far.dealt, 0, 'out of range at 14'); ok(near.pel >= 5, 'a spread of pellets: ' + near.pel);
+  const ev = near.g.m.events, it = ev.findIndex(e => e.type === 'shotgun_throw'), ib = ev.findIndex(e => e.type === 'shotgun_blast'); ok(it >= 0 && ib > it, 'thrown, THEN the blast');
+  eq(near.g.a.cd.ranged > 0 || W.ranged.cooldown >= 150, true, 'a real cooldown');
 });
-t('Poopy Finger Flick: a dodgeable short-to-medium range glob; a hit applies Disgusted (a small power cut); it can be dodged', () => {
-  const g = duel('training_dummy', 7, 8); step(g.m, { ranged: true }); run(g.m, 30); ok(g.b.dmg > 3 && g.b.dmg < 9, 'moderate damage ' + g.b.dmg); ok(g.b.disgustT > 0 && g.b.disgustF > 0 && g.b.disgustF <= .15, 'Disgusted: ' + g.b.disgustT + ' / ' + g.b.disgustF); ok(types(g.m, 'disgusted').length === 1, 'event');
-  const far = duel('training_dummy', 7, 22); step(far.m, { ranged: true }); run(far.m, 60); eq(far.b.dmg, 0, 'out of range: short-to-medium only');
-  const dg = duel('training_dummy', 7, 6); step(dg.m, { ranged: true }); dg.b.y = 4; dg.b.noGrav = true; dg.b.vy = 0; run(dg.m, 12); dg.b.noGrav = false; eq(dg.b.dmg, 0, 'a projectile can be jumped');
+t('Stink Cloud (G): a lingering cloud that damages (capped), slows and stacks stink on foes inside; one cloud at a time; it fades', () => {
+  const g = duel('training_dummy', 7, 2.5); step(g.m, { special: true }); run(g.m, 20); const zones = () => g.m.emitters.filter(e => e.ability === 'aura_zone' && e.owner === 0);
+  eq(zones().length, 1, 'a cloud'); let slowed = false; for (let i = 0; i < 300; i++) { g.b.x = zones()[0] ? zones()[0].x : g.b.x; g.b.z = zones()[0] ? zones()[0].z : 0; step(g.m, {}); if (g.b.slowT > 0) slowed = true; }
+  ok(g.b.dmg > 3 && g.b.dmg <= W.special.budget + 1, 'capped damage: ' + g.b.dmg.toFixed(1)); ok(slowed, 'slowed'); ok((g.b.stinkN || 0) >= 1, 'stink stacks');
+  run(g.m, 60); eq(zones().length, 0, 'it fades');
+  const h = duel('training_dummy', 7, 10); step(h.m, { special: true }); run(h.m, 20); h.a.cd.special = 0; step(h.m, { special: true }); run(h.m, 20); eq(h.m.emitters.filter(e => e.ability === 'aura_zone' && e.owner === 0).length, 1, 'one cloud at a time');
 });
-t('Disgusted is NON-STACKING and cannot be kept on someone: it refreshes (never longer than one application), then a short immunity follows; White Llamas are immune', () => {
-  const g = duel('training_dummy', 7, 8); const D = W.ranged.disgust;
-  ok(sim.applyDisgust(g.m, g.b, D), 'first application'); const t0 = g.b.disgustT, f0 = g.b.disgustF; ok(!sim.applyDisgust(g.m, g.b, D), 'no second application while active'); ok(g.b.disgustT <= D.frames && g.b.disgustF === f0, 'no stacking: ' + g.b.disgustT + ' / ' + g.b.disgustF); sim.applyDisgust(g.m, g.b, Object.assign({}, D, { atk: .9 })); ok(g.b.disgustF <= .9 && g.b.disgustT <= D.frames, 'bounded');
-  g.b.disgustF = D.atk; g.b.disgustT = 5; run(g.m, 8); eq(g.b.disgustT, 0); ok(g.b.disgustImm > 0, 'immune after it ends: ' + g.b.disgustImm); ok(!sim.applyDisgust(g.m, g.b, D), 'cannot be re-applied immediately'); g.b.disgustImm = 0; ok(sim.applyDisgust(g.m, g.b, D), 'available again after the immunity');
-  const w = duel('white_llama', 7, 3); ok(!sim.applyDisgust(w.m, w.b, D), 'another White Llama is immune'); ok(!sim.applyDisgust(w.m, w.a, D), 'White is immune to his own hygiene');
-  const h = duel('neon_llama', 7, 1.6); const d0 = (() => { const q = duel('neon_llama', 7, 1.6); hitOn(q.m, q.b, q.a, { damage: 10, strength: 'light' }); return q.a.dmg; })(); h.b.disgustT = 100; h.b.disgustF = .1; hitOn(h.m, h.b, h.a, { damage: 10, strength: 'light' }); ok(h.a.dmg < d0 * .97 && h.a.dmg > d0 * .8, 'a Disgusted attacker deals less damage: ' + d0.toFixed(2) + ' -> ' + h.a.dmg.toFixed(2));
+t('Stinky: melee hits stack stink up to 3 (bounded), each stack is a small attack cut, it fades after a few seconds, a new life starts clean; White is immune', () => {
+  const S = P.stink; eq(S.max, 3); ok(S.frames >= 120 && S.frames <= 360, 'a few seconds');
+  const g = duel('training_dummy', 7, 2); for (let k = 0; k < 6; k++) { g.b.x = g.a.x + 1.8; g.b.z = g.a.z; g.b.y = g.a.y; g.b.vx = g.b.vz = 0; step(g.m, TAP); run(g.m, 30); } ok(g.b.stinkN === S.max, 'capped at ' + S.max + ': ' + g.b.stinkN); ok(Math.abs(g.b.disgustF - S.atkPer * S.max) < 1e-9, 'attack cut = ' + S.atkPer + ' per stack: ' + g.b.disgustF);
+  run(g.m, S.frames + 5); eq(g.b.stinkN, 0, 'fades'); ok(g.m.events.some(e => e.type === 'stink_clear'), 'announced');
+  const w = duel('white_llama', 7, 2); for (let k = 0; k < 3; k++) { w.b.x = w.a.x + 1.8; w.b.z = w.a.z; step(w.m, TAP); run(w.m, 30); } ok(!(w.b.stinkN > 0), 'White is immune');
 });
-t('Furniture Throw: six different pieces with different trajectories and comparable strength, never the same piece twice in a row; they break apart on impact; empowered at 75+', () => {
-  const C = W.special2, ds = Object.values(C.pieces).map(p => p.damage), mn = Math.min(...ds), mx = Math.max(...ds); ok(mx / mn < 1.4, 'comparable power: ' + mn + '..' + mx); ok(new Set(Object.values(C.pieces).map(p => p.speed + ':' + p.vy)).size === 6, 'six distinct trajectories');
-  const seen = []; let prev = ''; { const g = duel('training_dummy', 3, 40); for (let k = 0; k < 24; k++) { g.a.cd.special2 = 0; g.m.events.length = 0; step(g.m, { special2: true }); run(g.m, 30); const e = types(g.m, 'furn_summon')[0]; ok(e && e.kind !== prev, 'never twice in a row (throw ' + k + ')'); prev = e.kind; seen.push(e.kind); until(g.m, () => g.a.state === 'neutral', 90, {}); } }
-  ok(new Set(seen).size >= 5, 'variety: ' + [...new Set(seen)].join());
-  const g = duel('training_dummy', 7, 6); step(g.m, { special2: true }); until(g.m, () => types(g.m, 'furn_break').length > 0, 120, {}); ok(types(g.m, 'furn_break').length === 1, 'the piece breaks on impact'); ok(g.b.dmg > 4, 'damage ' + g.b.dmg); eq(g.m.entities.filter(e => e.visual && e.visual.id === 'white_furn').length, 0, 'nothing left behind');
-  const r = pin => { const h = duel('training_dummy', 7, 6); h.a.p.lastPiece = ''; pin(h.a); step(h.m, { special2: true }); until(h.m, () => types(h.m, 'furn_break').length > 0, 120, {}); return { d: h.b.dmg, rg: h.a.p.rage, e: types(h.m, 'furn_throw')[0].emp }; };
-  const lo = r(a => pin(a, 0)), hi = r(a => pin(a, 100)); ok(hi.e && !lo.e, 'empowered at 75+'); ok(hi.rg < 100 - 20, 'empowered throw spent rage: ' + hi.rg); ok(hi.d > lo.d, 'stronger when empowered');
+t('Poopy Finger Barrage (V): a rapid flurry of pokes (several hits), then a powerful final jab that launches; every hit stacks stink', () => {
+  const g = duel('training_dummy', 7, 1.8); step(g.m, { special2: true }); run(g.m, 70); const pokes = types(g.m, 'hit').filter(e => e.target === 1 && e.fx === 'white_1');
+  ok(pokes.length >= 4, 'pokes: ' + pokes.length); eq(types(g.m, 'barrage_jab').length, 1, 'the final jab'); ok(types(g.m, 'hit').some(e => e.target === 1 && e.fx === 'poopy_jab'), 'the jab hits'); ok(g.b.dmg > 12, 'total ' + g.b.dmg.toFixed(1)); ok((g.b.stinkN || 0) >= 2, 'stink');
 });
 t('Table Tackle: rapid movement, hits and shoves opponents in his path, armour against light hits, the table breaks; a miss leaves him open; recovery reach is competitive', () => {
   const g = duel('training_dummy', 7, 3.5); step(g.m, { splash: true, mx: 1, mz: 0 }); run(g.m, 36, { mx: 1, mz: 0 }); ok(g.b.dmg > 5, 'damaged ' + g.b.dmg); ok(types(g.m, 'tackle_break').length === 1 && types(g.m, 'tackle_break')[0].hit, 'the table breaks (hit)');
@@ -144,39 +140,38 @@ t('Questionable Hygiene: dirt and flies as events; opponents who stay very close
   const far = duel('training_dummy', 7, 6); run(far.m, H.frames * 3); eq(far.b.disgustT, 0, 'no effect from range'); const dodge = duel('training_dummy', 7, 1.8); for (let i = 0; i < H.frames - 40; i++) { dodge.b.x = 1.8; step(dodge.m); } dodge.b.x = 9; run(dodge.m, 60); for (let i = 0; i < 60; i++) { dodge.b.x = 1.8; step(dodge.m); } eq(dodge.b.disgustT, 0, 'repositioning resets the build-up');
   const w = duel('white_llama', 7, 1.8); for (let i = 0; i < H.frames * 2; i++) { w.b.x = 1.8; step(w.m); } eq(w.b.disgustT, 0, 'immune'); eq(w.a.disgustT, 0);
 });
-t('voice: every suggested line exists verbatim; waiting lines have cooldowns; no rage shouting while calm', () => {
-  const V = P.voice.lines; const want = ["That's a triple IPA.", 'Get me another beer.', "I'm gonna smash this fucking table!", 'POOPY FINGERS!', "I don't need technology.", 'What the hell is that?', "I don't know how to use that shit.", 'That table had it coming.', "Don't touch my beer.", 'My hands are fine.', "That's disgusting.", "WHERE'S THE TABLE?!", "That's not strong enough.", "I'll break another one!"];
-  const have = Object.values(V); want.forEach(l => ok(have.indexOf(l) >= 0, 'line: ' + l)); const g = duel('training_dummy', 7, 30); const lines = []; for (let i = 0; i < 60 * 150; i++) step(g.m); types(g.m, 'white_line').forEach(e => lines.push(e)); ok(lines.length >= 2 && lines.length <= 14, 'waiting lines respect cooldowns: ' + lines.length); ok(lines.every(e => P.voice.groups.rage.indexOf(e.line) < 0 || e.group !== 'rage'), 'calm = no rage lines');
+t('voice: the lines exist verbatim, none about drinking; waiting lines have cooldowns; no rage shouting while calm', () => {
+  const V = P.voice.lines; const want = ["I'm gonna smash this fucking table!", 'POOPY FINGERS!', "I don't need technology.", 'What the hell is that?', "I don't know how to use that shit.", 'That table had it coming.', 'My hands are fine.', "That's disgusting.", "WHERE'S THE TABLE?!", "That's not strong enough.", "I'll break another one!"];
+  const have = Object.values(V); want.forEach(l => ok(have.indexOf(l) >= 0, 'line: ' + l)); ok(!have.some(l => /beer|ipa/i.test(l)), 'no drinking lines');
+  const g = duel('training_dummy', 7, 30); const lines = []; for (let i = 0; i < 60 * 150; i++) step(g.m); types(g.m, 'white_line').forEach(e => lines.push(e)); ok(lines.length >= 2 && lines.length <= 14, 'waiting lines respect cooldowns: ' + lines.length); ok(lines.every(e => P.voice.groups.rage.indexOf(e.line) < 0), 'calm lines while calm');
   const hi = duel('training_dummy', 7, 30); for (let i = 0; i < 60 * 100; i++) { pin(hi.a, 90); step(hi.m); } ok(types(hi.m, 'white_line').some(e => e.group === 'rage'), 'rage lines at high Rage');
 });
-
-console.log('White Llama — The Triple IPA Meltdown');
+console.log('White Llama — The Poopocalypse');
 function ult(seed, d, opts) {
   const g = duel('training_dummy', seed || 7, d == null ? 6 : d); g.a.meter = 100; sim.step(g.m, { 0: { ultimate: true }, 1: {} }); let n = 0, inputs = (opts && opts.inputs) || (() => ({}));
   while ((g.m.cutscene || g.a.ultActive || g.m.emitters.length) && n < 4000) { step(g.m, inputs(n, g)); n++; } run(g.m, 3); g.n = n; return g;
 }
-t('the timeline: chug, crush, Rage max, the table, the smash, THEN full control for ~7.5 s with furniture appearing, the warned Hand of Filth, relief; the line plays on every activation; total 8-10 s of play', () => {
-  const U = W.ultimate, M_ = U.meltdown; ok((M_.control + M_.finale.warn + M_.finale.recovery) / 60 >= 8 && (M_.control + M_.finale.warn + M_.finale.recovery) / 60 <= 11, 'duration ' + (M_.control + M_.finale.warn + M_.finale.recovery) / 60); eq(U.line, "I'M GONNA SMASH THIS FUCKING TABLE!"); ok(M_.finale.warn >= 55, 'warning ' + M_.finale.warn);
+t('the timeline: sniff, grin, GROW, the fingers swell, THEN ~7 s of control as a giant in a spreading stink cloud, the warned slam, back to normal; the line plays on every activation', () => {
+  const U = W.ultimate, P_ = U.poop, C = U.cutscene; ok((P_.control + P_.finale.warn + P_.finale.recovery) / 60 >= 8 && (P_.control + P_.finale.warn + P_.finale.recovery) / 60 <= 11, 'duration'); eq(U.line, 'POOPY FINGERS!'); ok(P_.finale.warn >= 55, 'warning ' + P_.finale.warn);
+  ok(C.sniffAt < C.grinAt && C.grinAt < C.growAt && C.growAt < C.fingersAt && C.fingersAt < C.frames, 'beats in order'); ok(P_.giant >= 2 && P_.cloud.radius[1] >= 9, 'enormous, a huge cloud');
   for (const seed of [1, 2, 3]) { const g = ult(seed); const ev = n => g.m.events.filter(e => e.type === n); const idx = n => g.m.events.findIndex(e => e.type === n);
     eq(ev('ult_line').length, 1); eq(ev('ult_line')[0].text, U.line);
-    ['ipa_pull', 'ipa_chug_end', 'ipa_crush', 'rage_max', 'ult_table', 'ult_raise', 'ult_smash', 'ult_shock', 'hof_table', 'hof_warn', 'hof_explosion', 'white_relief', 'ipa_end', 'ipa_celebrate', 'ultimate_end'].forEach(n => ok(ev(n).length === 1, n + ' x' + ev(n).length));
-    const order = ['ipa_pull', 'ipa_chug_end', 'ipa_crush', 'rage_max', 'ult_table', 'ult_raise', 'ult_smash', 'ult_shock', 'hof_warn', 'hof_explosion', 'white_relief', 'ipa_end'].map(idx); ok(order.every((x, i) => i === 0 || x > order[i - 1]), 'in order ' + order);
-    ok(ev('furn_appear').length >= 8, 'furniture keeps appearing: ' + ev('furn_appear').length); eq(new Set(ev('ult_phase').map(e => e.ph)).size, 3, 'three phases'); const w = ev('hof_warn')[0]; ok(w.frames >= 55 && w.radius > 6, 'visible warning');
-    ok(g.a.p.rage <= M_.finale.endRage + 3, 'rage low afterwards: ' + g.a.p.rage); eq(g.a.ultActive, false); eq(g.m.emitters.length, 0); eq(g.m.entities.filter(e => e.visual && e.visual.id === 'white_furn').length, 0, 'all furniture removed'); eq(g.a.p.ultOn, false); eq(g.a.mod.res + g.a.mod.dmg > 0.3, false, 'no leftover buffs'); }
+    ['poop_sniff', 'poop_grin', 'poop_grow', 'poop_fingers', 'poop_shock', 'poop_warn', 'poop_slam', 'poop_end', 'poop_celebrate', 'ultimate_end'].forEach(n => ok(ev(n).length === 1, n + ' x' + ev(n).length));
+    const order = ['poop_sniff', 'poop_grin', 'poop_grow', 'poop_fingers', 'poop_shock', 'poop_warn', 'poop_slam', 'poop_end'].map(idx); ok(order.every((x, i) => i === 0 || x > order[i - 1]), 'in order ' + order);
+    ok(ev('poop_cloud').length > 30, 'the cloud keeps spreading'); eq(new Set(ev('ult_phase').map(e => e.ph)).size, 3, 'three phases'); const w = ev('poop_warn')[0]; ok(w.frames >= 55 && w.radius > 6, 'visible warning');
+    ok(g.a.p.rage <= P_.finale.endRage + 3, 'rage low afterwards'); eq(g.a.ultActive, false); eq(g.m.emitters.length, 0); eq(g.a.p.ultOn, false); eq(g.a.form, null, 'back to normal form'); eq(g.a.bodyR, 0, 'normal body'); eq(g.a.p.giant, 1, 'normal size'); }
 });
-t('the player RETAINS FULL CONTROL during the meltdown: he moves, jumps, attacks, dodges and uses abilities (no automatic cinematic)', () => {
+t('the player RETAINS FULL CONTROL as the giant: he moves, jumps, attacks and uses abilities; bigger body, longer reach, tougher', () => {
   const g = duel('training_dummy', 7, 11); g.a.meter = 100; sim.step(g.m, { 0: { ultimate: true }, 1: {} }); until(g.m, () => !g.m.cutscene && g.a.ultActive, 600, {}); run(g.m, 3);
-  ok(g.a.state === 'neutral', 'free right after the cutscene: ' + g.a.state); const x0 = g.a.x; run(g.m, 30, { mx: 0, mz: 1 }); ok(Math.abs(g.a.z) > 3, 'moves freely: ' + g.a.z.toFixed(2)); step(g.m, { jump: true }); run(g.m, 6); ok(g.a.y > .5 || !g.a.ground, 'jumps');
-  g.a.y = 0; g.a.ground = true; step(g.m, TAP); ok(g.a.state === 'attack', 'attacks'); until(g.m, () => g.a.state === 'neutral', 60); g.a.cd.special2 = 0; step(g.m, { special2: true }); ok(g.a.state === 'attack' && g.a.act.move.id === 'furniture_throw', 'uses abilities'); until(g.m, () => g.a.state === 'neutral', 80);
-  ok(g.a.mod.res > P.levels[3].res + .2, 'knockback resistance during it: ' + g.a.mod.res); ok(g.a.mod.dmg > P.levels[3].dmg, 'empowered melee: ' + g.a.mod.dmg);
+  ok(g.a.state === 'neutral', 'free right after the cutscene: ' + g.a.state); run(g.m, 30, { mx: 0, mz: 1 }); ok(Math.abs(g.a.z) > 3, 'moves freely: ' + g.a.z.toFixed(2)); step(g.m, { jump: true }); run(g.m, 6); ok(g.a.y > .5 || !g.a.ground, 'jumps'); ok([g.a.y, g.a.vy].every(Number.isFinite), 'finite (the giant form keeps every stat)');
+  until(g.m, () => g.a.ground, 120); step(g.m, TAP); step(g.m, {}); ok(g.a.state === 'attack', 'attacks (a tap: press, release)'); until(g.m, () => g.a.state === 'neutral', 60); g.a.cd.special2 = 0; step(g.m, { special2: true }); ok(g.a.state === 'attack' && g.a.act.move.id === 'finger_barrage', 'uses abilities');
+  eq(g.a.form, 'giant'); ok(g.a.bodyR >= 1, 'a bigger collision body'); ok(sim.defOf(g.a).stats.reach >= 1.6, 'longer reach'); ok(g.a.mod.res > P.levels[3].res + .2, 'tougher: ' + g.a.mod.res);
 });
-t('heavy attacks smash nearby summoned furniture into expanding shockwaves that damage and launch (and only the ones near him); furniture never traps anyone', () => {
-  const g = duel('training_dummy', 7, 11); g.a.meter = 100; sim.step(g.m, { 0: { ultimate: true }, 1: {} }); until(g.m, () => !g.m.cutscene && g.a.ultActive, 600, {}); run(g.m, 100);
-  const furn = () => g.m.entities.filter(e => e.visual && e.visual.id === 'white_furn' && e.life > 2); ok(furn().length >= 2, 'furniture is out: ' + furn().length);
-  const f0 = furn()[0]; g.a.x = f0.x - 1.5; g.a.z = f0.z; g.a.ang = Math.PI / 2; g.a.faceWant = g.a.ang; g.b.x = f0.x + 1.5; g.b.z = f0.z; g.b.hitstop = 0; g.b.inv = 0; g.b.dmg = 0; g.b.stun = 0; if (g.b.state !== 'neutral') sim.enter(g.m, g.b, 'neutral', null, true); until(g.m, () => g.a.state === 'neutral', 60);
-  const n0 = furn().length; step(g.m, TAP); run(g.m, 45, { attackDown: true }); step(g.m, {}); run(g.m, 50); ok(types(g.m, 'furn_smash').length >= 1, 'a piece was smashed '+JSON.stringify([g.a.state,g.a.act&&g.a.act.move.id,types(g.m,'table_break').length,n0,g.a.p.ultOn,g.a.ultActive])); ok(furn().length < n0 + 1 && types(g.m, 'furn_smash').every(e => e.radius >= 2.8), 'expanding shockwave radius'); ok(g.b.dmg > 8, 'the shockwaves hurt: ' + g.b.dmg.toFixed(1));
-  ok(furn().every(e => e.shape == null && !e.hit && !e.explode), 'furniture is non-solid and harmless on its own: it cannot trap or block anyone');
-  const q = duel('training_dummy', 7, 3); const nf = () => q.m.entities.filter(e => e.visual && e.visual.id === 'white_furn').length; q.a.meter = 100; sim.step(q.m, { 0: { ultimate: true }, 1: {} }); until(q.m, () => !q.m.cutscene && q.a.ultActive, 600, {}); eq(nf() >= 3, true);
+t('the stink cloud covers a big part of the arena: foes inside are damaged (capped), slowed and stunk; a foe far away is untouched', () => {
+  const g = duel('training_dummy', 7, 5); g.a.meter = 100; sim.step(g.m, { 0: { ultimate: true }, 1: {} }); until(g.m, () => !g.m.cutscene && g.a.ultActive, 600, {}); const d0 = g.b.dmg; let slowed = false;
+  for (let i = 0; i < 200; i++) { g.b.x = g.a.x + 5; g.b.z = g.a.z; step(g.m, {}); if (g.b.slowT > 0) slowed = true; }
+  ok(g.b.dmg > d0 + 2, 'cloud damage: ' + (g.b.dmg - d0).toFixed(1)); ok(g.b.dmg - d0 <= W.ultimate.poop.cloud.budget + 2, 'capped'); ok(slowed, 'movement penalty'); ok((g.b.stinkN || 0) >= 1, 'stunk');
+  const h = duel('training_dummy', 7, 13); h.a.meter = 100; sim.step(h.m, { 0: { ultimate: true }, 1: {} }); until(h.m, () => !h.m.cutscene && h.a.ultActive, 600, {}); const e0 = h.b.dmg; for (let i = 0; i < 200; i++) { const r = Math.hypot(h.b.x - h.a.x, h.b.z - h.a.z); if (r < 12) { h.b.x = h.a.x + 12; h.b.z = h.a.z; } step(h.m, {}); } eq(h.b.dmg, e0, 'far away: untouched');
 });
 t('no stun-lock and no guaranteed elimination: a victim standing in the middle of the whole meltdown takes bounded damage and stays actionable', () => {
   const g = duel('training_dummy', 7, 3); g.a.meter = 100; g.b.stocks = 3; sim.step(g.m, { 0: { ultimate: true }, 1: {} }); let act = 0, tot = 0, ko = false, maxDmg = 0, n = 0;
@@ -184,18 +179,16 @@ t('no stun-lock and no guaranteed elimination: a victim standing in the middle o
   while ((g.m.cutscene || g.a.ultActive || g.m.emitters.length) && n++ < 3000) { if (ctrl()) { const a = g.m.entities.filter(e => e.visual && e.visual.id === 'white_furn')[0]; if (a && n % 30 === 0) { g.b.x = a.x + 1.5; g.b.z = a.z; } const inp = n % 5 === 0 ? TAP : {}; if (n % 90 === 0) Object.assign(inp, { attackDown: true }); g.a.x = g.b.x - 1.6; g.a.z = g.b.z; g.a.ang = Math.PI / 2; step(g.m, inp); tot++; if (g.b.state === 'neutral') act++; } else step(g.m, {}); if (types(g.m, 'ko').length) ko = true; maxDmg = Math.max(maxDmg, g.b.dmg); }
    ok(act / tot > .12, 'actionable ' + (100 * act / tot).toFixed(0) + '% of frames'); ok(maxDmg < 220, 'bounded: ' + maxDmg.toFixed(1) + '%');
 });
-t('the Hand of Filth is clearly WARNED and can be escaped; staying in it launches', () => {
-  const run1 = far => { const g = duel('training_dummy', 7, 3); g.a.meter = 100; sim.step(g.m, { 0: { ultimate: true }, 1: {} }); until(g.m, () => types(g.m, 'hof_warn').length > 0, 4000, {}); const w = types(g.m, 'hof_warn')[0]; ok(w.radius > 6 && w.frames >= 55, 'warning'); g.b.hitstop = 0; g.b.inv = 0; g.b.dmg = 0; g.b.stun = 0; if (g.b.state !== 'neutral') sim.enter(g.m, g.b, 'neutral', null, true); g.b.x = far ? w.x + w.radius + 4 : w.x + 2; g.b.z = w.z; g.b.y = w.y; const lim = g.m.arena.radius - .5, r = Math.hypot(g.b.x, g.b.z); if (r > lim) { g.b.x *= lim / r; g.b.z *= lim / r; } run(g.m, 140); return { dmg: g.b.dmg, far: Math.hypot(g.b.x - w.x, g.b.z - w.z) > w.radius }; };
-  ok(run1(false).dmg > 10, 'launched if it stays'); const e = run1(true); ok(e.far ? e.dmg === 0 : true, 'escaped');
+t('the Poopocalypse slam is clearly WARNED and can be escaped; staying in it launches', () => {
+  const run1 = far => { const g = duel('training_dummy', 7, 3); g.a.meter = 100; sim.step(g.m, { 0: { ultimate: true }, 1: {} }); until(g.m, () => types(g.m, 'poop_warn').length > 0, 4000, {}); const w = types(g.m, 'poop_warn')[0]; ok(w.radius > 6 && w.frames >= 55, 'warning'); g.b.hitstop = 0; g.b.inv = 0; g.b.dmg = 0; g.b.stun = 0; if (g.b.state !== 'neutral') sim.enter(g.m, g.b, 'neutral', null, true); g.b.x = far ? w.x + w.radius + 4 : w.x + 2; g.b.z = w.z; g.b.y = w.y; const lim = g.m.arena.radius - .5, r = Math.hypot(g.b.x, g.b.z); if (r > lim) { g.b.x *= lim / r; g.b.z *= lim / r; } let dealt = 0; for (let i = 0; i < 140; i++) { step(g.m, {}); for (const e of g.m.events) if (e.type === 'hit' && e.target === 1 && e.fx === 'poop_slam') dealt += e.damage; g.m.events.length = 0; } return { dealt, far: Math.hypot(g.b.x - w.x, g.b.z - w.z) > w.radius }; };
+  ok(run1(false).dealt > 10, 'launched if it stays'); const e = run1(true); ok(e.far ? e.dealt === 0 : true, 'escaped');
 });
-t('every effect is removed when he is eliminated mid-meltdown or the match ends; the ultimate is deterministic', () => {
-  const g = duel('training_dummy', 7, 6, true); g.a.meter = 100; sim.step(g.m, { 0: { ultimate: true }, 1: {} }); until(g.m, () => !g.m.cutscene && g.a.ultActive, 600, {}); run(g.m, 120);
-  ok(g.m.entities.some(e => e.visual && e.visual.id === 'white_furn'), 'furniture out'); g.m.fighters.forEach(f => f.stocks = 3); g.a.y = -60; g.a.vy = -1; run(g.m, 260);
-  ok(g.m.events.some(e => e.type === 'ko' && e.id === 0), 'he fell'); ok(g.m.events.some(e => e.type === 'ipa_end' && e.ko), 'ended cleanly'); eq(g.m.entities.filter(e => e.visual && e.visual.id === 'white_furn').length, 0, 'all furniture gone'); eq(g.m.emitters.length, 0); eq(g.a.ultActive, false);
+t('every effect is removed when he is eliminated mid-Poopocalypse (form, size, cloud); the ultimate is deterministic', () => {
+  const g = duel('training_dummy', 7, 6, true); g.a.meter = 100; sim.step(g.m, { 0: { ultimate: true }, 1: {} }); until(g.m, () => !g.m.cutscene && g.a.ultActive, 600, {}); run(g.m, 60);
+  eq(g.a.form, 'giant'); g.m.fighters.forEach(f => f.stocks = 3); g.a.y = -60; g.a.vy = -1; run(g.m, 260);
+  ok(g.m.events.some(e => e.type === 'ko' && e.id === 0), 'he fell'); ok(g.m.events.some(e => e.type === 'poop_end' && e.ko), 'ended cleanly'); eq(g.m.emitters.length, 0); eq(g.a.ultActive, false); eq(g.a.form, null); eq(g.a.p.giant, 1); eq(g.a.bodyR, 0);
   const sig = s => { const x = ult(s); return x.n + ':' + x.b.dmg.toFixed(2) + ':' + x.m.events.length; }; eq(sig(5), sig(5), 'same seed, same result');
-  const h = duel('training_dummy', 7, 4); h.a.meter = 100; h.b.stocks = 1; sim.step(h.m, { 0: { ultimate: true }, 1: {} }); until(h.m, () => !h.m.cutscene && h.a.ultActive, 600, {}); h.b.y = -60; run(h.m, 400); ok(h.m.over, 'match over (the sim stops; the renderer clears furniture on match_over)');
 });
-
 console.log('White Llama — integration and regression');
 t('character select: White is playable (8 mains), a roster for him has 3 bots, and every main appears as a bot somewhere', () => {
   ok(LR.matchSetup.playable.indexOf('white_llama') >= 0 && LR.matchSetup.playable.length >= 8); const r = LR.matchSetup.rosterFor('white_llama'); eq(r.length, 4); eq(r[0].character, 'white_llama'); eq(r.filter(x => x.controller === 'bot').length, 3);
@@ -204,8 +197,8 @@ t('character select: White is playable (8 mains), a roster for him has 3 bots, a
 t('a 4-way free-for-all with White and bots using the whole kit runs without errors (strict mode)', () => {
   const used = new Set();
   for (const seed of [9, 10, 11, 12]) { const roster = ['white_llama', 'neon_llama', 'green_llama', 'red_llama'].map(c => ({ character: c, controller: 'bot' })); const m = sim.createMatch({ arena: 'default', ruleset: 'ffa', seed, roster, match: { preset: 'competitive' } }); const brains = m.fighters.map(f => LR.ai.createBrain(LR.characters.get(f.character).ai, seed + f.id));
-    for (let i = 0; i < 60 * 220 && !m.over; i++) { const it = {}; m.fighters.forEach(f => { if (sim.alive(f)) it[f.id] = brains[f.id].think(m, f); }); sim.step(m, it); for (const e of m.events) { if (e.type === 'flick_throw') used.add('flick'); if (e.type === 'furn_throw') used.add('throw'); if (e.type === 'ipa_drunk') used.add('ipa'); if (e.type === 'tackle_start') used.add('tackle'); if (e.type === 'dtm_start') used.add('dtm'); if (e.type === 'table_break') used.add('smash'); if (e.type === 'hof_explosion') used.add('ult'); } m.fighters.forEach(f => ok(isFinite(f.x) && isFinite(f.y) && isFinite(f.z) && isFinite(f.dmg), 'finite positions')); m.events.length = Math.min(m.events.length, 4000); } }
-  ok(used.has('flick') && used.has('smash') && used.has('throw') && used.has('tackle'), 'bots used: ' + [...used]);
+    for (let i = 0; i < 60 * 220 && !m.over; i++) { const it = {}; m.fighters.forEach(f => { if (sim.alive(f)) it[f.id] = brains[f.id].think(m, f); }); sim.step(m, it); for (const e of m.events) { if (e.type === 'shotgun_blast' && e.id === 0) used.add('shotgun'); if (e.type === 'finger_barrage') used.add('barrage'); if (e.type === 'stink_cloud') used.add('stink'); if (e.type === 'tackle_start') used.add('tackle'); if (e.type === 'dtm_start') used.add('dtm'); if (e.type === 'jab_windup') used.add('jab'); if (e.type === 'poop_slam') used.add('ult'); } m.fighters.forEach(f => ok(isFinite(f.x) && isFinite(f.y) && isFinite(f.z) && isFinite(f.dmg), 'finite positions')); m.events.length = Math.min(m.events.length, 4000); } }
+  ok(['shotgun', 'barrage', 'stink', 'jab'].every(k => used.has(k)), 'bots use the revised kit: ' + [...used]);
 });
 t('bots play White sensibly: a fair share of 1v1 wins against each other main', () => {
   let wins = 0, n = 0; for (const foe of ['neon_llama', 'black_llama', 'blue_llama', 'orange_llama', 'gold_llama', 'red_llama', 'green_llama']) for (let s = 1; s <= 3; s++) { const rc = s % 2 ? ['white_llama', foe] : [foe, 'white_llama']; const m = sim.createMatch({ arena: 'default', ruleset: 'ffa', seed: s, roster: rc.map(c => ({ character: c, controller: 'bot' })), match: { preset: 'competitive' } });

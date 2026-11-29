@@ -1,15 +1,14 @@
 /* ==== characters/blank_llama/character.js — Clear Llama, the 12th main (PURE data) ====
-   A precision-based tactical fighter who has calculated every outcome... until the Heineken and a crooked floating shelf.  Provisional numbers (the first real playtest is after the Unreal migration).
-     * OPTIMIZATION METER (f.p.opt, 0-100, separate from the ultimate meter): gained by consecutive hits, defensive counters, projectiles that land, mixing abilities in a combination, dodging
-       and finishing spreadsheet casts.  Levels: Unorganized / Spreadsheet Created (+5% attack) / Formulas Applied (+10%, 5% faster cooldowns, aim indicators) / Fully Optimized (+15%, 10% faster
-       cooldowns, EMPOWERED special attacks which SPEND some Optimization, floating formulas).  Waiting does nothing for him: it only slowly decays.
-     * LMB Calculated Assault (punch / calculator strike / laptop swing that launches); HOLD = Critical Hit (an original oversized fantasy sword sweep that can hit several foes);
-       Q Spreadsheet Warfare (a row of spreadsheet-cell projectiles); G Grand Exchange (fictional RPG items, always in the same order, the NEXT one is shown before use);
-       V Heineken Break (+20% Optimization, a short attack and knockback-resistance bonus, the empty bottle is thrown; the beverage is a configurable asset);
-       E Teleport Tablet (a short validated teleport, aimable, once per airtime = his recovery); tap shield = Perfectly Calculated (a counter window; #ERROR! when it fails).
-     * F The Shelving Incident: a cutscene (he sits at a desk, a perfect spreadsheet, four bottles, errors, the laptop slams shut) -> ~11 s of FULL control as the DRUNK FORM with a bathroom-destruction
-       moveset (+25% attack, +15% speed, +20% knockback resistance; the drunkenness is cosmetic: no reversed controls) in three phases -> The Final Shelf (a measuring tape, a WARNED collapse)
-       -> "Bathroom Damage Assessment".  The bathroom is all non-solid props: it can never trap anyone or block a recovery route.  A reusable rivalry hook gives Red Llama his cosmetic lines.
+   A precision-based tactical fighter who has calculated every outcome... until the Heineken and a crooked floating shelf.  Provisional numbers.
+     * EFFICIENCY (f.p.eff, 0-30 = % faster cooldown recovery): landing a DIFFERENT kind of attack than the last one you landed (scimitar combo, Shelf Smash,
+       Spreadsheet Toss, the golem, the grid, the counter) adds +6%; repeating the same attack adds nothing. Capped at 30%; it drains if you stop alternating.
+     * LMB Rune Scimitar combo (Tick Manipulation / Calculated Risk); HOLD = Shelf Smash (a floating shelf swung like a club; a FULL charge shatters it on impact for big knockback);
+       Q Spreadsheet Toss (three spinning spreadsheets, aim-tracked); G RuneScape Summon (a crystalline golem that walks to the nearest foe and punches with a readable windup);
+       V Tactical Planning (a spreadsheet grid on the floor: slows, and chips anyone inside); E Home Teleport (a RuneScape-style teleport in the held direction, recovery once per airtime);
+       tap shield = Perfectly Calculated (a counter window; #ERROR! when it fails).
+     * F The Shelving Incident: a cutscene (desk, a perfect spreadsheet, ONE Heineken chugged, errors, the laptop slams shut) -> a large recreation of Red Llama's parents' bathroom across
+       the arena and ~11 s of FULL control tearing it apart -> The Final Shelf: a chain-reaction collapse of every shelf and fixture -> a WARNED, devastating impact.
+       The chug in this cutscene is the only drinking in his kit. The bathroom is all non-solid props: it can never trap anyone or block a recovery route.
    No flatulence (Green's) and no corn vomiting (Red's) here.  Every number below is provisional. */
 (function () {
   const LR = globalThis.LR;
@@ -20,7 +19,6 @@
   const sph = { shape: 'sphere', facingDot: -1, close: 0 };
   const sh = (damage, push, breakStun) => ({ damage, push, breakStun: breakStun || 75, meterGain: 0 });
   const SP = +(NEON.stats.speed * .98).toFixed(4);
-  const BEER = '{beer}';                                                                  // the beverage name is substituted at presentation time (configurable brand, see `beverage`)
 
   /* ---- the drunk form's kit (FORM `drunk`) ---- */
   const drunkMoves = LR.moveset.standard({
@@ -49,7 +47,7 @@
     id: 'blank_llama',
     name: 'Clear Llama',
     title: 'The Shelving Incident',
-    description: 'A meticulous spreadsheet enthusiast and RuneScape fanatic who calculates every possible outcome. Give him enough Heineken and a poorly installed floating shelf, however, and all calculations go out the bathroom window.',
+    description: 'A meticulous spreadsheet enthusiast and RuneScape fanatic who calculates every possible outcome. He swings floating shelves, throws spreadsheets, summons a crystal golem and plans the battlefield on a grid. Give him one Heineken and a poorly installed floating shelf, however, and all calculations go out the bathroom window.',
     archetype: 'Precision-based tactical fighter',
     color: 0xc7ccd1,                                                                      // neutral placeholder until the colour is finalised
     accent: 0xe8ecef,
@@ -58,41 +56,43 @@
        or 2.5 s without a perfect tick drops the stacks. */
     combat: { sound: 'rune', tick: { window: 5, skip: 3, max: 3, dmg: .07, kb: .08, keep: 150 } },
     profile: {
-      weapon: 'Rune scimitar, fantasy greatsword, laptop + calculator',
-      strengths: ['Fastest blade combo in the roster', 'Perfect timing makes every hit faster and stronger', 'Huge sweet spot on Critical Calculation', 'Versatile ranged kit'],
-      weaknesses: ['Rewards precision: mashing gets nothing extra', 'Average weight and power without stacks', 'Failed counters leave him wide open'],
-      stats: { melee: 7, ranged: 7, speed: 7, knockback: 6, durability: 6 },
+      weapon: 'Rune scimitar, a floating shelf, spreadsheets, a crystal golem',
+      strengths: ['Fastest blade combo in the roster', 'Shelf Smash shatters for huge knockback at full charge', 'Zoning tools: golem, grid and spreadsheets', 'Mixing attacks speeds every cooldown up'],
+      weaknesses: ['Rewards precision: mashing gets nothing extra', 'Average weight and power', 'Failed counters leave him wide open', 'Shelf Smash is slow to charge'],
+      stats: { melee: 7, ranged: 7, speed: 7, knockback: 7, durability: 6 },
       moves: [
         { cat: 'melee', name: 'Rune Scimitar', input: 'attack', text: 'Two lightning-fast slashes, a calculator strike, then a laptop launcher.' },
-        { cat: 'charged', name: 'Critical Calculation', input: 'heavy', text: 'Charged fantasy greatsword: the blade TIP is a precise, much stronger sweet spot.' },
-        { cat: 'ranged', name: 'Spreadsheet Error', input: 'ranged', text: 'A row of spreadsheet cells; more cells when optimized.' },
-        { cat: 'ranged', name: 'Grand Exchange', input: 'special', text: 'Launches a fictional RPG item; the next one is always shown.' },
+        { cat: 'charged', name: 'Shelf Smash', input: 'heavy', text: 'Swings a floating shelf. Full charge: the shelf shatters on impact for huge knockback.' },
+        { cat: 'ranged', name: 'Spreadsheet Toss', input: 'ranged', text: 'Three spinning spreadsheets that follow your aim.' },
+        { cat: 'special', name: 'RuneScape Summon', input: 'special', text: 'A crystalline golem that hunts the nearest foe for a few seconds.' },
+        { cat: 'special', name: 'Tactical Planning', input: 'special2', text: 'A spreadsheet grid on the floor: slows and chips anyone in it.' },
+        { cat: 'special', name: 'Efficiency', input: 'passive', text: 'Land different attacks in turn: cooldowns recover up to 30% faster.' },
         { cat: 'special', name: 'Tick Manipulation', input: 'passive', text: 'Time the next combo hit right as it opens: a PERFECT TICK skips windup.' },
-        { cat: 'special', name: 'Calculated Risk', input: 'passive', text: 'Perfect ticks stack up to +21% damage / +24% knockback; a whiff or a hit resets it.' },
-        { cat: 'special', name: 'Heineken Break', input: 'special2', text: '+Optimization and a brief power bonus, then the bottle is thrown.' },
-        { cat: 'special', name: 'Teleport Tablet', input: 'splash', text: 'Short aimable teleport; air recovery once per airtime.' },
+        { cat: 'special', name: 'Home Teleport', input: 'splash', text: 'A rune-circle teleport in the held direction; air recovery once per airtime.' },
         { cat: 'special', name: 'Perfectly Calculated', input: 'shield', text: 'Tap shield: a counter. A wrong read shows #ERROR!' }
       ]
     },
-    tips: ['Rune Scimitar: press the next hit right as the previous one can chain (not before). A PERFECT TICK is faster and stacks Calculated Risk.', 'Critical Calculation: hit with the TIP of the greatsword for a much stronger sweet spot.', 'Landing different abilities in one combination, countering and dodging build Optimization quickly; waiting does not.', 'At Fully Optimized (75%+) his specials are empowered and spend some Optimization.',
+    tips: ['Rune Scimitar: press the next hit right as the previous one can chain (not before). A PERFECT TICK is faster and stacks Calculated Risk.', 'Shelf Smash: hold to full charge (the shelf glows) and it SHATTERS on impact for massive knockback.',
+      'Efficiency only grows when the attack that lands is DIFFERENT from the last one: scimitar, shelf, spreadsheets, golem, grid, counter. Mix them up.', 'Drop the Tactical Planning grid where they want to stand, then send the golem in.',
       'A failed Perfectly Calculated shows #ERROR! and leaves him open: use it as a read, not a habit.', 'During The Shelving Incident the final collapse is always WARNED: get out of the marked circle.'],
-    ratings: { speed: 7, power: 7, attackSpeed: 8, defense: 7, range: 8, recovery: 8, crowdControl: 8, unpredictability: 9, difficulty: 7 },
+    ratings: { speed: 7, power: 7, attackSpeed: 8, defense: 7, range: 8, recovery: 8, crowdControl: 8, unpredictability: 8, difficulty: 7 },
     abilityText: [
       { name: 'Rune Scimitar (click)', text: 'Two fast scimitar slashes, a calculator strike, then a laptop swing that launches. Time each press for a PERFECT TICK.' },
-      { name: 'Critical Calculation (hold)', text: 'A charged fantasy greatsword sweep. The blade TIP is a precise sweet spot. Stronger with Optimization.' },
-      { name: 'Spreadsheet Error (Q)', text: 'Opens the laptop and launches a row of spreadsheet cells. More cells and knockback when optimized.' },
-      { name: 'Grand Exchange (G)', text: 'Launches a fictional RPG item. The next item is always shown: rune, sword, rod, coins, potion, lobster.' },
-      { name: 'Heineken Break (V)', text: '+20% Optimization, a brief attack and knockback-resistance bonus, then the empty bottle is thrown.' },
-      { name: 'Teleport Tablet (E)', text: 'A short aimable teleport (recovery, once per airtime) that leaves glowing symbols behind.' },
+      { name: 'Shelf Smash (hold)', text: 'Swings a floating shelf like a club. Charging adds damage, reach and knockback; a FULL charge shatters the shelf on impact for massive knockback.' },
+      { name: 'Spreadsheet Toss (Q)', text: 'Flicks three spinning spreadsheets in quick succession. They follow your aim a little.' },
+      { name: 'RuneScape Summon (G)', text: 'A crystalline golem rises from a rune circle, walks to the nearest opponent and punches with a readable windup for about 7 seconds.' },
+      { name: 'Tactical Planning (V)', text: 'Lays a glowing spreadsheet grid on the floor ahead. Opponents inside are slowed and take steady chip damage.' },
+      { name: 'Efficiency (passive)', text: 'Landing a different kind of attack than the last one adds +6% cooldown recovery, up to 30%. It drains if you stop alternating.' },
+      { name: 'Home Teleport (E)', text: 'A short RuneScape-style teleport in the held direction (recovery, once per airtime) that leaves a rune circle behind.' },
       { name: 'Perfectly Calculated (tap shield)', text: 'A counter window: a perfect read deflects the hit and counters; otherwise #ERROR!' }
     ],
-    ultimateText: 'The Shelving Incident: he sits at a desk with a perfect spreadsheet… and a few Heineken. The formulas break, the laptop slams shut, and a section of Red Llama’s parents’ bathroom appears. Shelves are torn off the wall, accessories fly, a vanity is thrown, and one last crooked shelf ends it all in a warned, spectacular collapse. Then he starts a new spreadsheet.',
+    ultimateText: 'The Shelving Incident: he sits at a desk with a perfect spreadsheet… and chugs a Heineken. The formulas break, the laptop slams shut, and Red Llama’s parents’ bathroom appears across the arena. He rips the floating shelves off the wall, smashes the fixtures, and when the last crooked shelf is one millimetre off, the whole bathroom goes down in a chain reaction that ends in a warned, devastating impact. Then he starts a new spreadsheet.',
     appearance: {
       model: 'humanoid', scale: 1.0, widthMul: 1.02,
-      hair: 0x5b4a3a, beard: false, tattoo: false, faceTexture: null, glow: null, props: ['blank_laptop', 'blank_sword', 'blank_scim', 'blank_bottle_held', 'blank_calc', 'blank_tablet', 'blank_shelfhold'],
+      hair: 0x5b4a3a, beard: false, tattoo: false, faceTexture: null, glow: null, props: ['blank_laptop', 'blank_scim', 'blank_bottle_held', 'blank_calc', 'blank_tablet', 'blank_shelfhold', 'blank_sheethold'],
       held: null, shieldColor: GREY
     },
-    beverage: { id: 'heineken', name: 'Heineken', fictional: { id: 'green_lager', name: 'Green Lager' }, useFictional: false },    // swap in a fictional green-bottle beer for a commercial release
+    beverage: { id: 'heineken', name: 'Heineken', fictional: { id: 'green_lager', name: 'Green Lager' }, useFictional: false },    // the ultimate's one chug (cosmetic; a fictional green-bottle beer for a commercial release)
 
     stats: {
       speed: SP,
@@ -103,16 +103,16 @@
 
     /* tap shield = Perfectly Calculated (the generic `tapMove` hook); hold shield is a normal shield */
     shield: Object.assign({}, NEON.shield, {
-      tapMove: { tap: 10, ability: 'perfectly_calculated', cooldown: 270, window: 36, perfect: 14, fizzleRecovery: 22, armorDmg: .45, opt: { counter: 18, calc: 3 }, counterLock: 180,
+      tapMove: { tap: 10, ability: 'perfectly_calculated', cooldown: 270, window: 36, perfect: 14, fizzleRecovery: 22, armorDmg: .45, counterLock: 180,
         counter: { radius: 2.9, vertical: 2.3, damage: 8.6, knockback: { base: .28, scale: .0048 }, lift: { base: .16, scale: .0018 }, stun: 24, strength: 'heavy', fx: 'blank_counter', hitstop: 4, shield: sh(9, .06), shake: { amount: .35, scope: 'involved', onShield: true } } }
     }),
 
-    /* LEFT CLICK x3: Calculated Assault. HOLD: Critical Hit (an original fantasy sword). */
+    /* LEFT CLICK x4: Rune Scimitar. HOLD: Shelf Smash. */
     moves: LR.moveset.standard({
       damage: 5.2,
       override: {
         combo: [
-          /* Rune Scimitar: two fast slashes (the quickest blade in the roster), then the original calculator strike and laptop launcher */
+          /* Rune Scimitar: two fast slashes (the quickest blade in the roster), then the calculator strike and laptop launcher */
           { id: 'rune_slash', animation: 'bslash1', windup: 4, active: 3, recovery: 8, chainFrom: 6, advance: { speed: .07, frames: 3 },
             hit: Object.assign({ damage: 3.2, range: 2.7, knockback: { base: .05, scale: .0014 }, lift: { base: .04, scale: 0 }, stun: 12, strength: 'light', shake: .1, fx: 'blank_slash' }, arc) },
           { id: 'rune_slash_2', animation: 'bslash2', windup: 4, active: 3, recovery: 9, chainFrom: 7, advance: { speed: .07, frames: 3 },
@@ -122,10 +122,10 @@
           { id: 'laptop_swing', animation: 'blaptop', windup: 11, active: 4, recovery: 23, advance: { speed: .08, frames: 5 },
             hit: Object.assign({ damage: 8.4, range: 2.8, knockback: { base: .24, scale: .0042 }, lift: { base: .3, scale: .003 }, stun: 25, strength: 'finisher', shake: .55, fx: 'blank_3' }, arc) }
         ],
+        /* Shelf Smash: a floating shelf swung in a wide arc. Charge adds reach; a FULL charge shatters the shelf on impact (abilities.js: +45% knockback, +15% damage, 'shelf_shatter') */
         heavy: {
-          id: 'critical_hit', animation: 'bsword', windup: 26, active: 6, recovery: 26, advance: null, armorRank: 0, missRecovery: 24,
-          /* Critical Calculation: the blade TIP is a precise sweet spot (much stronger); too close is a sour hit */
-          hit: Object.assign({ damage: 11.4, range: 3.9, knockback: { base: .27, scale: .0048 }, lift: { base: .14, scale: .0016 }, stun: 26, strength: 'heavy', shake: .6, fx: 'blank_sword', sweet: { tip: true, within: .22, dmg: 1.3, kb: 1.45 } }, wide)
+          id: 'shelf_smash', animation: 'bshelfsmash', windup: 18, active: 5, recovery: 24, advance: { speed: .06, frames: 4 }, armorRank: 0, missRecovery: 22, charge: { rangeBonus: .35 },
+          hit: Object.assign({ damage: 10.2, range: 3.4, knockback: { base: .25, scale: .0046 }, lift: { base: .14, scale: .0016 }, stun: 24, strength: 'heavy', shake: .55, fx: 'blank_shelf_smash' }, wide)
         },
         run: { id: 'quick_calc', animation: 'run_attack', windup: 5, active: 6, recovery: 18, cooldown: 52, advance: { speed: .26, frames: 10 },
           hit: Object.assign({ damage: 5.4, range: 2.6, knockback: { base: .16, scale: .0034 }, lift: { base: .14, scale: .0016 }, stun: 17, strength: 'medium', shake: .28, fx: 'blank_2' }, arc) },
@@ -135,64 +135,51 @@
         airDodge: { duration: 13, recovery: 6, hover: 5, speed: .27 }
       }
     }),
+    shatter: { full: .99, kb: 1.45, dmg: 1.15, fx: 'blank_shelf_shatter' },
 
-    /* Q: Spreadsheet Warfare. The laptop opens (a readable windup), a floating sheet appears, and a ROW of cells (side by side) is launched one after another. */
+    /* Q: Spreadsheet Toss. Three spinning spreadsheets, one after another; each follows the aim a little. */
     ranged: {
-      ability: 'spreadsheet_warfare', label: 'sheet', cooldown: 170, animation: 'bsheet', windup: 20, gap: 3, endLag: 16, moveMult: .3,
-      cells: { base: 3, optimized: 4, empowered: 5, spacing: .85 },
-      cell: { speed: .5, life: 44, radius: .6, damage: 2.7, knockback: { base: .07, scale: .0018 }, lift: { base: .03, scale: 0 }, stun: 9, fx: 'blank_cell', shield: sh(3, .04, 60), shake: { amount: .05, scope: 'involved', onShield: false } },
-      emp: { knockback: .6, damage: .2, spend: 25 },
-      formulas: ['=DAMAGE()', '=KNOCKBACK()', '=SUM(PAIN)', '=IF(HIT,VICTORY,RETRY)'], complainChance: .22,
-      audio: { cast: 'blank_type', hit: null }
+      ability: 'volley', id: 'spreadsheet_toss', label: 'spreadsheets', cooldown: 110, animation: 'btoss', windup: 10, recovery: 14, moveMult: .35, kind: 'ranged', track: .1, jitter: .06,
+      startEvent: 'sheet_open', fireEvent: 'sheet_toss', fireAt: [10, 16, 22], perShot: 1, origin: { forward: 1.0, height: 1.2 },
+      shot: { visual: 'blank_sheet', spin: .5, speed: .52, life: 44, radius: .62, yMin: -.8, yMax: 1.7, gravity: 0, vy: 0,
+        hit: { damage: 3.3, knockback: { base: .08, scale: .0019 }, lift: { base: .04, scale: 0 }, stun: 10, strength: 'projectile', fx: 'blank_cell', shield: sh(3, .04, 60), shake: { amount: .05, scope: 'involved', onShield: false } } },
+      audio: { cast: null, hit: null }
     },
 
-    /* G: Grand Exchange. A fictional trading window; the item order is fixed and the NEXT item is shown before use (no randomness). */
+    /* G: RuneScape Summon. A crystalline golem (one at a time) that walks to the nearest foe and punches with a readable windup. */
     special: {
-      ability: 'grand_exchange', label: 'exchange', cooldown: 300, animation: 'bexchange', windup: 18, fireAt: 18, endLag: 14,
-      order: ['rune', 'sword', 'rod', 'coins', 'potion', 'lobster'],
-      items: {
-        rune: { label: 'Magic Rune', kind: 'direct', speed: .6, life: 60, radius: .7, damage: 7.2, knockback: { base: .14, scale: .0030 }, lift: { base: .05, scale: 0 }, stun: 16, fx: 'blank_rune' },
-        sword: { label: 'Steel Sword', kind: 'knock', speed: .5, life: 60, radius: .8, damage: 6, knockback: { base: .24, scale: .0052 }, lift: { base: .12, scale: .0014 }, stun: 20, fx: 'blank_item' },
-        rod: { label: 'Fishing Rod', kind: 'bounce', speed: .36, vy: .1, gravity: .012, life: 140, radius: .7, bounces: 3, damage: 4.2, knockback: { base: .1, scale: .0024 }, lift: { base: .08, scale: .0006 }, stun: 14, fx: 'blank_item' },
-        coins: { label: 'Gold Coins', kind: 'spread', n: 3, spread: .2, speed: .46, life: 50, radius: .55, damage: 3.2, knockback: { base: .08, scale: .0020 }, lift: { base: .03, scale: 0 }, stun: 10, fx: 'blank_coin' },
-        potion: { label: 'Fantasy Potion', kind: 'area', speed: .34, vy: .16, gravity: .014, life: 90, radius: .7, burst: { radius: 2.8, vertical: 2.4, damage: 7.4, knockback: { base: .2, scale: .0040 }, lift: { base: .14, scale: .0014 }, stun: 20, strength: 'heavy', fx: 'blank_potion', hitstop: 3, shield: sh(9, .05), shake: { amount: .25, scope: 'involved', onShield: true } } },
-        lobster: { label: 'Giant Lobster', kind: 'heavy', speed: .3, vy: .1, gravity: .01, life: 110, radius: 1.1, bounces: 1, damage: 9, knockback: { base: .24, scale: .0048 }, lift: { base: .2, scale: .0022 }, stun: 24, fx: 'blank_lobster' }
-      },
-      shield: sh(8, .06, 60), shake: { amount: .15, scope: 'involved', onShield: false },
-      emp: { damage: .25, knockback: .25, spend: 25 },
-      audio: { cast: 'blank_type', hit: null }
+      ability: 'summon', id: 'rune_golem', label: 'golem', cooldown: 540, animation: 'bsummon', windup: 20, fireAt: [20], recovery: 14, kind: 'special',
+      place: 2.4, life: 420, visual: 'blank_golem', seek: 16, firstAttack: 24, reach: 2.6, speed: .09, turn: .14, every: 72,
+      spawnEvent: 'golem_spawn', windupEvent: 'golem_windup', strikeEvent: 'golem_strike', endEvent: 'golem_end',
+      hit: { radius: 1.9, vertical: 2.4, damage: 6.4, knockback: { base: .22, scale: .0040 }, lift: { base: .16, scale: .0016 }, stun: 20, strength: 'heavy', fx: 'blank_golem', hitstop: 3, shield: sh(6, .06), shake: { amount: .25, scope: 'involved', onShield: true } },
+      audio: { cast: null, hit: null }
     },
 
-    /* V: Heineken Break. A relaxed, deliberate drink: +20% Optimization, a short bonus, then the empty bottle is thrown. */
+    /* V: Tactical Planning. A spreadsheet grid on the ground ahead: a strong slow and capped chip damage while inside. */
     special2: {
-      ability: 'heineken_break', label: 'drink', cooldown: 600, animation: 'bdrink', windup: 38, fireAt: 38, endLag: 16, armorRank: 1, armorDmg: 1, optGain: 20,
-      buff: { frames: 280, atk: .1, res: .06 },
-      bottle: { speed: .34, vy: .05, gravity: .006, life: 80, radius: .7, bounces: 2, damage: 3.4, knockback: { base: .1, scale: .0024 }, lift: { base: .05, scale: .0006 }, stun: 12, fx: 'blank_bottle', shield: sh(4, .03, 60) },
-      audio: { cast: 'blank_drink', hit: null }
+      ability: 'aura_zone', id: 'tactical_planning', label: 'grid', cooldown: 420, animation: 'bplan', windup: 14, fireAt: [14], recovery: 12, kind: 'special',
+      place: 3.2, radius: 3.6, life: 330, max: 1, every: 34, budget: 10, vertical: 2.4, visual: 'blank_grid', placeEvent: 'grid_place', chip: true, armFrames: 8,
+      slow: { factor: .7, frames: 24 },
+      hit: { damage: 2.0, knockback: { base: .02, scale: 0 }, lift: { base: 0, scale: 0 }, stun: 5, strength: 'splash', fx: 'blank_grid' },
+      audio: { cast: null, hit: null }
     },
 
-    /* E: Teleport Tablet. A short validated teleport (never through the rim, never inside a fighter); once per airtime; a lock so it can never chain. */
+    /* E: Home Teleport. A short validated teleport (never through the rim, never inside a fighter); once per airtime; a lock so it can never chain. */
     splash: {
-      ability: 'teleport_tablet', label: 'tablet', recovery: true, cooldown: 280, animation: 'btablet', animFrames: 0, windup: 7, tail: 10, landingLag: 6, dist: 7.2, up: .55, upH: 4.2, inv: 8, lock: 24,
-      audio: { cast: 'blank_tablet', hit: null }
+      ability: 'home_teleport', label: 'home tele', recovery: true, cooldown: 280, animation: 'bhome', animFrames: 0, windup: 9, tail: 10, landingLag: 6, dist: 7.4, up: .55, upH: 4.2, inv: 8, lock: 24,
+      audio: { cast: null, hit: null }
     },
 
-    /* PASSIVE: Extremely Particular (the Optimization meter, cosmetic fidgets, voice, the rivalry hook) */
+    /* PASSIVE: Efficiency (alternating attacks -> faster cooldowns), cosmetic fidgets, voice, the rivalry hook */
     passive: {
-      ability: 'extremely_particular',
-      opt: {
-        max: 100, start: 0, empowerAt: 75, combatFrames: 300,
-        gain: { hit: 1.6, chain: 3.2, mix: 4.0, proj: 3.0, calc: 4.0, counter: 18, dodge: 8, heineken: 20, cast: 3.0 },
-        gap: { hit: 8, chain: 20, mix: 45, proj: 14, calc: 40, counter: 60, dodge: 120, cast: 30 },
-        mixWindow: 150,                                                                   // two different abilities landing within this many frames count as a combination
-        decay: { after: 420, perSecond: 3.0 },
-        after: 40                                                                         // the Optimization he returns to after the ultimate ("a moderate level")
-      },
+      ability: 'efficiency',
+      eff: { per: 6, max: 30, gap: 10, window: 240, decay: { after: 300, every: 40 }, after: 12 },
+      groups: { blank_slash: 'scimitar', blank_1: 'scimitar', blank_2: 'scimitar', blank_3: 'scimitar', blank_shelf_smash: 'shelf', blank_shelf_shatter: 'shelf', blank_cell: 'sheet', blank_golem: 'golem', blank_grid: 'grid', blank_counter: 'counter' },
       levels: [
-        { at: 0,  name: 'Unorganized',        atk: 0,   cdr: 0 },
-        { at: 25, name: 'Spreadsheet Created', atk: .05, cdr: 0 },
-        { at: 50, name: 'Formulas Applied',    atk: .10, cdr: .05 },
-        { at: 75, name: 'Fully Optimized',     atk: .15, cdr: .10 }
+        { at: 0,  name: 'Unorganized' },
+        { at: 12, name: 'Spreadsheet Created' },
+        { at: 24, name: 'Formulas Applied' },
+        { at: 30, name: 'Fully Optimized' }
       ],
       critMsg: { chance: .3, texts: ['Critical Hit!', 'Maximum Efficiency!', 'Attack Level Increased!'] },
       cosmetic: { fidgetAfter: [420, 900] },
@@ -201,23 +188,23 @@
         cd: [900, 1500],
         lines: {
           notright: 'That’s not right.', calc: 'Hold on, let me calculate that.', already: 'I already made a spreadsheet.', inthe: 'It’s in the spreadsheet.', addup: 'That doesn’t add up.',
-          ineff: 'That’s inefficient.', symm: 'It’s not symmetrical.', mm: 'That’s one millimeter off.', optim: 'I can optimize that.', anybody: 'Anybody got a ' + BEER + '?', xp: 'I’m gaining XP.',
+          ineff: 'That’s inefficient.', symm: 'It’s not symmetrical.', mm: 'That’s one millimeter off.', optim: 'I can optimize that.', xp: 'I’m gaining XP.',
           waste: 'That’s a waste of resources.', another: 'Let me make another spreadsheet.',
           u1: 'WHO PUT THESE FUCKING SHELVES HERE?', u2: 'THESE AREN’T EVEN LEVEL!', u3: 'I’M TAKING THESE DOWN!', u4: 'WHO INSTALLED THIS SHIT?', u5: 'THIS DOESN’T MAKE ANY SENSE!', u6: 'FUCK THESE SHELVES!', u7: 'THAT’S NOT EVEN CENTERED!',
-          p1: 'I’ll put it in the spreadsheet.', p2: 'How much were those shelves?', p3: 'I can calculate the damages.', p4: 'That was inefficient.', p5: 'Anybody got another ' + BEER + '?'
+          p1: 'I’ll put it in the spreadsheet.', p2: 'How much were those shelves?', p3: 'I can calculate the damages.', p4: 'That was inefficient.'
         },
         groups: {
-          idle: ['notright', 'calc', 'already', 'inthe', 'addup', 'ineff', 'symm', 'mm', 'optim', 'anybody', 'xp', 'waste', 'another'],
-          sheet: ['calc', 'inthe', 'optim'], hit: ['xp', 'optim'], counter: ['inthe', 'already'], hurt: ['notright', 'addup', 'ineff'], ko: ['waste', 'another', 'ineff'], drink: ['anybody'],
-          rage: ['u2', 'u3', 'u4', 'u5', 'u6', 'u7'], rageFirst: ['u1'], post: ['p1', 'p2', 'p3', 'p4', 'p5']
+          idle: ['notright', 'calc', 'already', 'inthe', 'addup', 'ineff', 'symm', 'mm', 'optim', 'xp', 'waste', 'another'],
+          sheet: ['calc', 'inthe', 'optim'], hit: ['xp', 'optim'], counter: ['inthe', 'already'], hurt: ['notright', 'addup', 'ineff'], ko: ['waste', 'another', 'ineff'],
+          rage: ['u2', 'u3', 'u4', 'u5', 'u6', 'u7'], rageFirst: ['u1'], post: ['p1', 'p2', 'p3', 'p4']
         }
       }
     },
 
     hudMeter: {
-      label: 'OPTIMIZATION', key: 'opt', max: 100, icon: 'sheet', color: '#3fd16a', empowerAt: 75,
-      levels: [{ at: 0, name: 'Unorganized' }, { at: 25, name: 'Spreadsheet Created' }, { at: 50, name: 'Formulas Applied' }, { at: 75, name: 'Fully Optimized' }],
-      alt: { when: 'drunk', key: 'ultPct', label: 'SHELVING INCIDENT', color: '#e0313a' }                  // a separate ultimate duration indicator while the drunk form is on
+      label: 'EFFICIENCY', key: 'eff', max: 30, icon: 'sheet', color: '#3fd16a',
+      levels: [{ at: 0, name: 'Unorganized' }, { at: 12, name: 'Spreadsheet Created' }, { at: 24, name: 'Formulas Applied' }, { at: 30, name: 'Fully Optimized' }],
+      alt: { when: 'drunk', key: 'ultPct', label: 'SHELVING INCIDENT', color: '#e0313a' }                  // a separate ultimate duration indicator during the rampage
     },
 
     /* a reusable character rivalry (see sim/rivalry.js): cosmetic only, never a damage bonus */
@@ -227,9 +214,9 @@
         hit: { fx: ['blank_shelf', 'blank_shelf_slam', 'blank_shelf_heavy', 'blank_vanity'], text: 'Property Damage +1', cooldown: 30 } }
     ],
 
-    /* THE DRUNK FORM (applied by the ultimate through f.form = 'drunk'): a bathroom-destruction moveset. The drunkenness is COSMETIC. Full, reliable control. */
+    /* THE RAMPAGE FORM (applied by the ultimate through f.form = 'rampage'; internally the p.drunk flag): a bathroom-destruction moveset. The drunkenness is COSMETIC. Full, reliable control. */
     forms: {
-      drunk: {
+      rampage: {
         ratings: { speed: 8, power: 9, attackSpeed: 7, defense: 8, range: 8, recovery: 8, crowdControl: 9 },
         stats: Object.assign({}, NEON.stats, {
           speed: +(SP * 1.15).toFixed(4), accel: { ground: .08, decel: .095, sprint: .04, air: .042, airDecel: .01 },
@@ -265,33 +252,38 @@
       }
     },
 
-    /* F: The Shelving Incident. Cutscene (desk, spreadsheet, drinks, errors, slam, the bathroom, the first shelf) -> ~11 s as the drunk form -> The Final Shelf -> the assessment. */
+    /* F: The Shelving Incident. Cutscene (desk, spreadsheet, ONE Heineken chug, errors, slam, the bathroom, the first shelf) -> ~11 s rampage -> The Final Shelf (a chain-reaction collapse) -> the assessment. */
     ultimate: {
       ability: 'shelving_incident', name: 'The Shelving Incident', meterMax: 100, chargeMult: 1.15, knockbackBoost: false, armor: .5,
       line: 'WHO PUT THESE FUCKING SHELVES HERE?',
       music: { beat: 24, bpm: 150 },
       cutscene: {
-        frames: 330, title: 'CLEAR LLAMA', accent: '#cfd8dc', lights: true, lightsFrom: 200, lightsTheme: 'blank',
-        dialogue: 'WHO PUT THESE FUCKING SHELVES HERE?', typeStart: 264, typeFrames: 40,
-        animation: 'blank_ult', deskAt: 4, sheetAt: 22, satisfiedAt: 62, bottlesAt: 84, drinks: [110, 138, 166, 194], errorsAt: 214, slamAt: 250, rageAt: 258, bathAt: 268, stareAt: 292, ripAt: 320,
-        camera: { startDist: 6.2, endDist: 4.2, lateral: .35, height: 1.6, zoomFrames: 320, fovFrom: 54, fovTo: 44 }
+        frames: 300, title: 'CLEAR LLAMA', accent: '#cfd8dc', lights: true, lightsFrom: 170, lightsTheme: 'blank',
+        dialogue: 'WHO PUT THESE FUCKING SHELVES HERE?', typeStart: 236, typeFrames: 40,
+        /* drinks: the ONE Heineken, chugged in a single long pull (chug frames) */
+        animation: 'blank_ult', deskAt: 4, sheetAt: 22, satisfiedAt: 62, bottlesAt: 84, drinks: [104], chug: 54, errorsAt: 176, slamAt: 214, rageAt: 222, bathAt: 232, stareAt: 262, ripAt: 290,
+        camera: { startDist: 6.2, endDist: 4.2, lateral: .35, height: 1.6, zoomFrames: 290, fovFrom: 54, fovTo: 44 }
       },
       drunk: {
-        frames: 660, phases: [0, 200, 440], atk: .25, vocal: { every: [170, 300] }, replaceEvery: 140, maxShelves: 6, debrisCap: 40,
+        frames: 660, phases: [0, 200, 440], atk: .25, vocal: { every: [170, 300] }, replaceEvery: 120, maxShelves: 10, debrisCap: 40,
         shock: { radius: 6.0, vertical: 3.0, damage: 6.0, knockback: { base: .3, scale: .0046 }, lift: { base: .12, scale: .0012 }, stun: 22, strength: 'heavy', fx: 'blank_transform', hitstop: 4, shield: sh(8, .08), shake: { amount: .7, scope: 'global', onShield: true } },
         breakShock: { radius: 2.8, vertical: 2.6, damage: 3.6, knockback: { base: .16, scale: .0030 }, lift: { base: .1, scale: .0010 }, stun: 14, strength: 'medium', fx: 'blank_break', hitstop: 2, shield: sh(4, .06, 60), shake: { amount: .2, scope: 'involved', onShield: false }, gap: 24 },
         reach: 3.6
       },
+      /* a LARGE recreation: a tiled floor over most of the arena, a tiled wall line with ten floating shelves, and the fixtures (all non-solid) */
       bath: {
-        wallDist: 6.5, halfSpan: 7.5, margin: 1.2,
-        shelves: [-6.5, -4, -1.6, 1.6, 4, 6.5], shelfY: [2.3, 3.4, 2.6, 3.0, 2.2, 3.5],
-        pieces: [{ kind: 'vanity', u: -.2, hp: 1 }, { kind: 'mirror', u: -.2, hp: 1 }, { kind: 'toilet', u: 3.6, hp: 1 }, { kind: 'towels', u: -3.4, hp: 1 }, { kind: 'accessories', u: 5.4, hp: 1 }],
+        wallDist: 6.5, halfSpan: 11, margin: 1.2, scale: 1.35, floor: { radius: .82 },
+        shelves: [-10.5, -8.2, -5.9, -3.6, -1.2, 1.2, 3.6, 5.9, 8.2, 10.5], shelfY: [2.4, 3.6, 2.7, 3.9, 2.5, 3.4, 2.6, 3.8, 2.4, 3.3],
+        pieces: [{ kind: 'vanity', u: -.6, hp: 1 }, { kind: 'mirror', u: -.6, hp: 1 }, { kind: 'toilet', u: 4.6, hp: 1 }, { kind: 'tub', u: -6.4, hp: 1 }, { kind: 'towels', u: -3.2, hp: 1 },
+          { kind: 'towels', u: 7.4, hp: 1 }, { kind: 'accessories', u: 2.4, hp: 1 }, { kind: 'accessories', u: 9.6, hp: 1 }, { kind: 'mirror', u: 4.6, hp: 1 }],
         acc: ['toilet_paper', 'shampoo', 'soap', 'basket', 'towel', 'brush_holder'], ambient: { count: 10, from: 200 },
         plumbing: { from: 200, every: 36 }
       },
       finale: {
-        total: 260, tapeAt: 0, measureAt: 36, look1: 78, look2: 104, look3: 130, loseAt: 150, warnAt: 70, radius: 9.0, vertical: 4.6, damage: 16.5,
-        knockback: { base: .48, scale: .006 }, lift: { base: .34, scale: .003 }, stun: 40, shake: 1.2, forward: 3.2,
+        total: 260, tapeAt: 0, measureAt: 36, look1: 78, look2: 104, look3: 130, loseAt: 150, warnAt: 70, radius: 10.0, vertical: 5.0, damage: 17.5,
+        knockback: { base: .52, scale: .0064 }, lift: { base: .36, scale: .0032 }, stun: 40, shake: 1.3, forward: 3.2,
+        /* the CHAIN REACTION: from loseAt, every remaining shelf and fixture collapses in turn (outermost first, towards the final shelf); a small debris hit every few links */
+        chain: { from: 150, every: 5, hitEvery: 3, hit: { radius: 2.6, vertical: 2.6, damage: 2.2, knockback: { base: .12, scale: .0022 }, lift: { base: .1, scale: .001 }, stun: 12, strength: 'medium', fx: 'blank_break', hitstop: 1, shield: sh(3, .04, 60), shake: { amount: .2, scope: 'involved', onShield: false } } },
         after: { sheetAt: 22, lineAt: 56, musicOutAt: 30, done: 120 }
       },
       audio: { cast: null, dialogue: 'blank_ult', music: 'blank_ult' }

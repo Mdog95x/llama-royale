@@ -1,5 +1,5 @@
 /* ==== characters/blank_llama/audio.js — Clear's sound cues, voice lines and ultimate sounds (BROWSER) ====
-   SFX are synthesised (typing, spreadsheet notifications, formula errors, bottle opening, drinking, shelves cracking, screws falling, accessories breaking, water spray, cartoon impacts, angry vocalisations).
+   SFX are synthesised (typing, spreadsheet notifications, formula errors, paper whooshes, crystal golem, the ultimate's one bottle + chug, shelves cracking, screws falling, accessories breaking, water spray, cartoon impacts, angry vocalisations).
    NO RuneScape audio. The beverage name in spoken / captioned lines honours the `fictionalBeer` setting ({beer} token).
    ULTIMATE "The Shelving Incident": `ult_duck` fades the battlefield music; `ult_line` speaks the mandatory line LOUDLY (regardless of the Voice toggle; only master Volume 0 silences it);
    `ult_music on:true` starts the "blank_ult" slot (a licensed recording if supplied, else the original synth track in music.js) and `ult_stage` cues move it through its moods
@@ -11,7 +11,7 @@
   const now = () => (globalThis.performance ? globalThis.performance.now() : Date.now());
   const S = () => LR.settings || {};
   const volume = () => (S().volume != null ? S().volume : .6);
-  ['bslash1', 'bslash2', 'bpunch', 'bcalc', 'blaptop', 'bsword', 'bsheet', 'bexchange', 'bdrink', 'btablet', 'bswing', 'bupper', 'bslam', 'brip', 'bthrow', 'bvanity', 'bcharge'].forEach(id => { A.tables.QUIET[id] = true; });
+  ['bslash1', 'bslash2', 'bpunch', 'bcalc', 'blaptop', 'bshelfsmash', 'btoss', 'bsummon', 'bplan', 'bhome', 'bswing', 'bupper', 'bslam', 'brip', 'bthrow', 'bvanity', 'bcharge'].forEach(id => { A.tables.QUIET[id] = true; });
   const thud = (s, g, d) => { s.tone({ f0: 110, f1: 38, dur: d || .3, gain: g }); s.noise({ dur: (d || .3) * .6, gain: g * .4, f0: 1800, f1: 180, q: .6, type: 'lowpass' }); };
   const click = (s, g, delay) => s.noise({ dur: .02, gain: g, f0: 4800, f1: 3200, q: 3, type: 'bandpass', delay: delay || 0 });
   const ding = (s, g) => { s.tone({ f0: 1175, f1: 1175, dur: .25, gain: g, type: 'sine' }); s.tone({ f0: 1568, f1: 1568, dur: .3, gain: g * .7, type: 'sine', delay: .09 }); };
@@ -29,14 +29,11 @@
       case 'blank_1': s.noise({ dur: .05, gain: .08, f0: 1500, f1: 700, q: .7 }); s.tone({ f0: 250, f1: 140, dur: .06, gain: .08 }); break;
       case 'blank_2': click(s, .1); s.tone({ f0: 300, f1: 180, dur: .08, gain: .12, type: 'triangle' }); break;
       case 'blank_3': thud(s, .26, .25); s.noise({ dur: .08, gain: .08, f0: 2800, f1: 900, q: .7 }); break;
-      case 'blank_sword': s.noise({ dur: .12, gain: .14, f0: 3600, f1: 1400, q: 1.5, type: 'bandpass' }); thud(s, .24, .22); s.tone({ f0: 1200, f1: 800, dur: .2, gain: .05, type: 'triangle' }); break;
+      case 'blank_shelf_smash': crack(s, .18); thud(s, .32, .26); s.noise({ dur: .1, gain: .08, f0: 2400, f1: 600, q: .7 }); break;
+      case 'blank_shelf_shatter': crack(s, .3); thud(s, .55, .5); s.noise({ dur: .35, gain: .2, f0: 5200, f1: 900, q: .5, type: 'highpass' }); for (let i = 0; i < 5; i++) s.tone({ f0: 3200 + i * 260, f1: 2000, dur: .04, gain: .035, type: 'triangle', delay: .08 + i * .05 }); break;
+      case 'blank_golem': thud(s, .34, .3); s.tone({ f0: 1300, f1: 900, dur: .2, gain: .05, type: 'sine' }); s.tone({ f0: 1950, f1: 1400, dur: .25, gain: .03, type: 'sine', delay: .03 }); break;
+      case 'blank_grid': { const t = now(); if (t - lastClick < 120) break; lastClick = t; click(s, .05); s.tone({ f0: 620, f1: 520, dur: .05, gain: .03, type: 'square', lp: 1600 }); break; }
       case 'blank_cell': click(s, .1); s.tone({ f0: 700, f1: 500, dur: .06, gain: .06, type: 'square', lp: 1800 }); break;
-      case 'blank_rune': s.tone({ f0: 900, f1: 400, dur: .15, gain: .09, type: 'sine' }); s.noise({ dur: .08, gain: .06, f0: 3000, f1: 1000 }); break;
-      case 'blank_item': crack(s, .08); break;
-      case 'blank_coin': [1500, 1900, 1700].forEach((f, i) => s.tone({ f0: f, f1: f, dur: .06, gain: .06, type: 'square', lp: 3200, delay: i * .035 })); break;
-      case 'blank_potion': s.tone({ f0: 300, f1: 90, dur: .3, gain: .16 }); s.noise({ dur: .2, gain: .1, f0: 2400, f1: 500, q: .7 }); break;
-      case 'blank_lobster': s.tone({ f0: 330, f1: 150, dur: .1, gain: .1, type: 'square', lp: 1500 }); thud(s, .14, .16); break;
-      case 'blank_bottle': s.tone({ f0: 2400, f1: 1500, dur: .09, gain: .08, type: 'triangle' }); s.noise({ dur: .1, gain: .08, f0: 5000, f1: 2000, q: .7, type: 'highpass' }); break;
       case 'blank_counter': thud(s, .3, .3); ding(s, .08); break;
       case 'blank_acc': s.noise({ dur: .07, gain: .08, f0: 1800, f1: 700, q: .8 }); s.tone({ f0: 400, f1: 220, dur: .06, gain: .06, type: 'triangle' }); break;
       case 'blank_shelf': case 'blank_shelf_slam': case 'blank_shelf_heavy': crack(s, .16); thud(s, ev.fx === 'blank_shelf' ? .2 : .34, .26); break;
@@ -46,23 +43,25 @@
     }
   });
   A.onEvent('sheet_open', (ev, s) => { for (let i = 0; i < 4; i++) click(s, .05, i * .045); ding(s, .04); });
-  A.onEvent('sheet_wrong', (ev, s) => { buzzer(s, .05); });
-  A.onEvent('sheet_done', (ev, s) => { ding(s, .05); });
-  A.onEvent('ge_open', (ev, s) => { [660, 880, 1100].forEach((f, i) => s.tone({ f0: f, f1: f, dur: .07, gain: .04, type: 'square', lp: 2200, delay: i * .07 })); });
-  A.onEvent('ge_launch', (ev, s) => { s.noise({ dur: .12, gain: .08, f0: 2400, f1: 700, q: .7 }); });
-  A.onEvent('ge_bounce', (ev, s) => { s.tone({ f0: 500, f1: 220, dur: .08, gain: .06, type: 'square', lp: 1400 }); });
-  A.onEvent('sword_pull', (ev, s) => { s.tone({ f0: 300, f1: 900, dur: (ev.frames || 26) / 60, gain: .045, type: 'sawtooth', lp: 1500 }); });
-  A.onEvent('drink_pull', (ev, s) => { s.noise({ dur: .05, gain: .1, f0: 6000, f1: 3000, q: 2, type: 'highpass' }); s.tone({ f0: 800, f1: 300, dur: .12, gain: .05, type: 'triangle', delay: .05 }); });     // the bottle opens
-  A.onEvent('drink_done', (ev, s) => { for (let i = 0; i < 3; i++) s.tone({ f0: 180 - i * 18, f1: 130 - i * 15, dur: .1, gain: .07, type: 'sine', delay: .04 + i * .12 }); s.noise({ dur: .25, gain: .04, f0: 900, f1: 500, q: .8, delay: .06 }); });
-  A.onEvent('bottle_bounce', (ev, s) => { s.tone({ f0: 2200, f1: 1600, dur: .07, gain: .05, type: 'triangle' }); });
-  A.onEvent('bottle_end', (ev, s) => { s.noise({ dur: .22, gain: .12, f0: 6000, f1: 2000, q: .7, type: 'highpass' }); });
+  A.onEvent('sheet_toss', (ev, s) => { s.noise({ dur: .12, gain: .05, f0: 2600, f1: 1200, q: .9 }); });
+  A.onEvent('shelf_pull', (ev, s) => { s.noise({ dur: (ev.frames || 18) / 60, gain: .05, f0: 500, f1: 1600, q: .8 }); if (ev.full) s.tone({ f0: 500, f1: 1000, dur: (ev.frames || 18) / 60, gain: .04, type: 'triangle' }); });
+  A.onEvent('shelf_shatter', (ev, s) => { s.noise({ dur: .5, gain: .1, f0: 1800, f1: 300, q: .6, delay: .05 }); });
+  A.onEvent('golem_spawn', (ev, s) => { s.tone({ f0: 80, f1: 220, dur: .6, gain: .14, type: 'sawtooth', lp: 700 }); [988, 1319, 1568].forEach((f, i) => s.tone({ f0: f, f1: f, dur: .3, gain: .035, type: 'sine', delay: .2 + i * .08 })); });
+  A.onEvent('golem_windup', (ev, s) => { s.tone({ f0: 120, f1: 260, dur: (ev.frames || 20) / 60, gain: .05, type: 'sawtooth', lp: 600 }); });
+  A.onEvent('golem_strike', (ev, s) => { thud(s, .2, .3); });
+  A.onEvent('golem_end', (ev, s) => { for (let i = 0; i < 4; i++) s.tone({ f0: 2000 - i * 260, f1: 1500 - i * 200, dur: .12, gain: .03, type: 'sine', delay: i * .06 }); });
+  A.onEvent('grid_place', (ev, s) => { for (let i = 0; i < 6; i++) click(s, .05, i * .035); ding(s, .05); });
+  A.onEvent('home_pull', (ev, s) => { [523, 659, 784, 1047].forEach((f, i) => s.tone({ f0: f, f1: f, dur: .12, gain: .04, type: 'sine', delay: i * .035 })); });
+  A.onEvent('home_done', (ev, s) => { s.tone({ f0: 1600, f1: 400, dur: .25, gain: .06, type: 'sine' }); s.noise({ dur: .2, gain: .04, f0: 5000, f1: 2000, q: .6, type: 'highpass' }); });
+  A.onEvent('eff_gain', (ev, s) => { s.tone({ f0: 880 + ev.eff * 12, f1: 880 + ev.eff * 12, dur: .07, gain: .035, type: 'square', lp: 2600 }); });
+  A.onEvent('eff_level', (ev, s) => { if (ev.up) { ding(s, .06); if (ev.level >= 3) [659, 784, 988].forEach((f, i) => s.tone({ f0: f, f1: f, dur: .12, gain: .05, type: 'triangle', delay: .12 + i * .08 })); } });
+  A.onEvent('chain_start', (ev, s) => { growl(s, .1, .5); });
+  A.onEvent('chain_break', (ev, s) => { const t = now(); if (t - lastBreak < 60) return; lastBreak = t; crack(s, .12 + .1 * (ev.n / (ev.of || 1))); thud(s, .12 + .14 * (ev.n / (ev.of || 1)), .25); });
   A.onEvent('tp_out', (ev, s) => { s.tone({ f0: 1400, f1: 300, dur: .15, gain: .07, type: 'sine' }); });
   A.onEvent('tp_in', (ev, s) => { s.tone({ f0: 300, f1: 1500, dur: .18, gain: .07, type: 'sine' }); });
   A.onEvent('calc_start', (ev, s) => { click(s, .05); click(s, .05, .05); });
   A.onEvent('calc_done', (ev, s) => { ding(s, .12); thud(s, .24, .22); });
   A.onEvent('calc_error', (ev, s) => { buzzer(s, .1); });
-  A.onEvent('opt_level', (ev, s) => { if (ev.up) { ding(s, .06); if (ev.level >= 3) [659, 784, 988].forEach((f, i) => s.tone({ f0: f, f1: f, dur: .12, gain: .05, type: 'triangle', delay: .12 + i * .08 })); } });   // the completion sound
-  A.onEvent('opt_spend', (ev, s) => { s.tone({ f0: 500, f1: 120, dur: .25, gain: .06, type: 'sawtooth', lp: 1200 }); });
   A.onEvent('shelf_start', (ev, s) => { crack(s, .06); });
   A.onEvent('shelf_block', (ev, s) => { crack(s, .12); });
   A.onEvent('shelf_break', (ev, s) => { crack(s, .2); s.noise({ dur: .3, gain: .12, f0: 2200, f1: 400, q: .6 }); });
@@ -74,8 +73,8 @@
   /* ---- the ultimate sounds ---- */
   A.onEvent('blank_desk', (ev, s) => { for (let i = 0; i < 40; i++) click(s, .025 + (i % 5) * .004, i * .07 + (i % 7) * .012); });               // typing
   A.onEvent('sheet_perfect', (ev, s) => { ding(s, .08); [880, 1109, 1319].forEach((f, i) => s.tone({ f0: f, f1: f, dur: .1, gain: .04, type: 'triangle', delay: .2 + i * .08 })); });
-  A.onEvent('bottles_appear', (ev, s) => { for (let i = 0; i < 4; i++) { s.tone({ f0: 900, f1: 400, dur: .05, gain: .05, type: 'triangle', delay: i * .12 }); s.noise({ dur: .04, gain: .08, f0: 6000, f1: 3000, q: 2, type: 'highpass', delay: i * .12 }); } });
-  A.onEvent('blank_drink', (ev, s) => { s.noise({ dur: .05, gain: .1, f0: 6000, f1: 3000, q: 2, type: 'highpass' }); for (let i = 0; i < 4; i++) s.tone({ f0: 170 - i * 14, f1: 120, dur: .1, gain: .08, type: 'sine', delay: .06 + i * .11 }); buzzer(s, .03 + ev.n * .015); click(s, .08, .5); });
+  A.onEvent('bottles_appear', (ev, s) => { for (let i = 0; i < (ev.n || 1); i++) { s.tone({ f0: 900, f1: 400, dur: .05, gain: .05, type: 'triangle', delay: i * .12 }); s.noise({ dur: .04, gain: .08, f0: 6000, f1: 3000, q: 2, type: 'highpass', delay: i * .12 }); } });
+  A.onEvent('blank_drink', (ev, s) => { s.noise({ dur: .05, gain: .1, f0: 6000, f1: 3000, q: 2, type: 'highpass' }); for (let i = 0; i < 8; i++) s.tone({ f0: 170 - i * 7, f1: 120, dur: .1, gain: .08, type: 'sine', delay: .06 + i * .11 }); buzzer(s, .03 + ev.n * .015); click(s, .08, .5); });
   A.onEvent('sheet_decay', (ev, s) => { ding(s, .03); buzzer(s, .04 + ev.level * .01); });
   A.onEvent('sheet_errors', (ev, s) => { for (let i = 0; i < 4; i++) buzzer(s, .06); [0, .12, .24, .36].forEach(d => s.tone({ f0: 880, f1: 880, dur: .08, gain: .05, type: 'square', lp: 2600, delay: d })); });
   A.onEvent('laptop_slam', (ev, s) => { thud(s, .5, .35); s.noise({ dur: .1, gain: .2, f0: 3000, f1: 800, q: .7 }); });

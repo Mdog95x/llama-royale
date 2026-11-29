@@ -67,12 +67,6 @@
     for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) g.add(K.part(['box', (r === 0 && c === 2) ? C.ORANGE : C.GREY, .1, .08, .02, -.13 + c * .13, -.02 - r * .11, .09]));
     g.scale.setScalar(s || 1); return g;
   };
-  K.sword = function (s) {                                                                           // an oversized ORIGINAL fantasy sword: broad blade, crescent guard, blue gem
-    const g = new THREE.Group();
-    K.parts([['box', C.STEEL, .14, 1.7, .03, 0, .95, 0, 0, 0, 0, { metalness: .8, roughness: .25 }], ['box', C.STEEL, .08, .3, .03, 0, 1.9, 0, 0, 0, .0, { metalness: .8, roughness: .25 }], ['box', C.WHITE, .018, 1.6, .035, 0, .95, 0, 0, 0, 0, EM(C.RUNE, .5)],
-      ['box', C.GOLD, .5, .07, .08, 0, .08, 0, 0, 0, 0, { metalness: .6 }], ['cyl', C.WOOD2, .045, .34, .045, 0, -.12, 0], ['sph', C.GOLD, .07, .07, .07, 0, -.32, 0], ['sph', C.RUNE, .06, .06, .05, 0, .08, .05, 0, 0, 0, EM(C.RUNE, .9)]], g);
-    g.scale.setScalar(s || 1); return g;
-  };
   K.scimitar = function (s) {                                                                        // a light curved one-handed blade (original design): three angled segments, a rune-blue edge, a simple guard
     const g = new THREE.Group(), M = { metalness: .8, roughness: .25 };
     K.parts([['box', C.STEEL, .1, .5, .025, 0, .35, 0, 0, 0, 0, M], ['box', C.STEEL, .1, .42, .025, .05, .78, 0, 0, 0, -.22, M], ['box', C.STEEL, .085, .32, .025, .14, 1.12, 0, 0, 0, -.5, M],
@@ -88,17 +82,28 @@
     const g = new THREE.Group(); K.parts([['box', 0x59606a, .34, .46, .05, 0, 0, 0, 0, 0, 0, { roughness: .8 }], ['box', C.RUNE, .26, .38, .02, 0, 0, .03, 0, 0, 0, EM(C.RUNE, .9)]], g);
     for (let i = 0; i < 4; i++) g.add(K.part(['box', C.WHITE, .1 + (i % 2) * .06, .02, .02, (i % 2 ? .03 : -.03), .12 - i * .08, .045, 0, 0, 0, EM(C.WHITE, .9)])); return g;
   };
-  K.item = function (id, s) {                                                                       // the Grand Exchange items (generic fantasy-RPG shapes)
-    const g = new THREE.Group();
-    switch (id) {
-      case 'rune': K.parts([['box', C.RUNE, .16, .22, .06, 0, 0, 0, 0, 0, .5, EM(C.RUNE, .9)], ['box', C.WHITE, .04, .14, .07, 0, 0, 0, 0, 0, .5, EM(C.WHITE, 1)]], g); break;
-      case 'sword': K.parts([['box', C.STEEL, .06, .6, .02, 0, .2, 0, 0, 0, 0, { metalness: .8 }], ['box', C.GOLD, .22, .04, .04, 0, -.1, 0], ['cyl', C.WOOD2, .03, .16, .03, 0, -.22, 0]], g); break;
-      case 'rod': K.parts([['cyl', C.WOOD, .025, .9, .025, 0, 0, 0, 0, 0, .4], ['sph', C.STEEL, .06, .06, .03, .2, -.35, 0], ['box', C.GRID, .008, .5, .008, .22, -.62, 0]], g); break;
-      case 'coins': for (let i = 0; i < 4; i++) g.add(K.part(['cyl', C.GOLD, .14, .03, .14, 0, i * .035, 0, 0, 0, 0, { metalness: .7, roughness: .3 }])); break;
-      case 'potion': K.parts([['sph', C.POTION, .17, .17, .17, 0, 0, 0, 0, 0, 0, EM(C.POTION, .5)], ['cyl', C.GLASS, .06, .16, .06, 0, .18, 0, 0, 0, 0, { transparent: true, opacity: .8 }], ['cyl', C.WOOD2, .07, .05, .07, 0, .28, 0]], g); break;
-      default: K.parts([['sph', C.RED, .28, .17, .17, 0, 0, 0], ['sph', C.RED, .12, .1, .1, .33, 0, 0], ['box', C.RED, .1, .04, .22, -.34, 0, .0, 0, .4, 0], ['sph', C.WHITE, .035, .035, .035, .3, .08, .09], ['box', C.RED, .3, .02, .03, .38, .05, .22, 0, .3, 0]], g); break;   // lobster
-    }
-    g.scale.setScalar(s || 1); return g;
+  /* ---------- the spreadsheet (Spreadsheet Toss), the crystalline golem (RuneScape Summon) ---------- */
+  K.sheet = function () {                                                                           // a sheet of paper printed with a little green grid
+    const g = new THREE.Group(); K.parts([['box', C.PAPER, .62, .02, .8, 0, 0, 0, 0, 0, 0, { roughness: .9 }], ['box', C.GREEN, .62, .025, .1, 0, 0, -.35, 0, 0, 0, EM(C.GREEN, .3)]], g);
+    for (let i = 0; i < 3; i++) g.add(K.part(['box', C.GRID, .012, .026, .66, -.2 + i * .2, 0, .05]));
+    for (let i = 0; i < 5; i++) g.add(K.part(['box', C.GRID, .58, .026, .012, 0, 0, -.22 + i * .13]));
+    return g;
+  };
+  K.golem = function () {                                                                           // an original crystalline golem: chunky faceted crystal limbs around a glowing rune core
+    const g = new THREE.Group(), CR = { metalness: .2, roughness: .15, transparent: true, opacity: .92, emissive: C.RUNE, emissiveIntensity: .35 }, oct = () => geo('oct', () => new THREE.OctahedronGeometry(1, 0));
+    const P = (s, x, y, z, rx, ry, rz, col) => { const m = new THREE.Mesh(oct(), K.std(col || 0x9fe6ff, CR)); m.scale.set(s[0], s[1], s[2]); m.position.set(x, y, z); m.rotation.set(rx || 0, ry || 0, rz || 0); return m; };
+    const body = new THREE.Group(); g.add(body);
+    body.add(P([.75, 1.0, .55], 0, 1.7, 0)); body.add(P([.42, .42, .42], 0, 2.85, .05, 0, .6, 0, 0xc8f4ff));                  // torso, head
+    body.add(new THREE.Mesh(K.SPH(), K.add(C.RUNE, .85))); body.children[2].scale.setScalar(.22); body.children[2].position.set(0, 1.85, .45);
+    [-1, 1].forEach(s => body.add(P([.18, .1, .05], s * .16, 2.9, .38, 0, 0, 0, 0xffffff)));                                   // glowing eyes
+    const armL = new THREE.Group(), armR = new THREE.Group(); armL.position.set(-.95, 2.3, 0); armR.position.set(.95, 2.3, 0);
+    [armL, armR].forEach(a => { a.add(P([.3, .62, .3], 0, -.55, 0)); a.add(P([.42, .42, .42], 0, -1.25, .05, .4, .4, 0, 0xc8f4ff)); body.add(a); });
+    [-1, 1].forEach(s => { body.add(P([.3, .55, .3], s * .38, .55, 0)); body.add(P([.28, .2, .2], s * .52, 2.35, -.25, 0, 0, s * .6, 0x7ad6ff)); });  // legs, shoulder shards
+    g.userData.armL = armL; g.userData.armR = armR; g.userData.body = body; return g;
+  };
+  K.tub = function () {                                                                             // a big claw-foot bathtub
+    const g = new THREE.Group(); K.parts([['box', C.PORC, 2.4, .7, 1.1, 0, .55, 0], ['box', 0xbfe6f5, 2.1, .05, .85, 0, .88, 0, 0, 0, 0, { metalness: .3, roughness: .1 }], ['cyl', C.STEEL, .05, .5, .05, -1.0, 1.1, -.4, 0, 0, 0, { metalness: .8 }]], g);
+    [[-1.05, -.45], [-1.05, .45], [1.05, -.45], [1.05, .45]].forEach(q => g.add(K.part(['sph', C.GOLD, .1, .14, .1, q[0], .12, q[1]]))); return g;
   };
 
   /* ---------- the temporary bathroom (all original, cartoon) ---------- */

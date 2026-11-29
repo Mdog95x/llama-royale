@@ -19,8 +19,7 @@
   const foesOf = (m, f) => sim.foesOf(m, f);
   const levelOf = (P, r) => { let l = 0; for (let i = 0; i < P.levels.length; i++) if (r >= P.levels[i].at) l = i; return l; };
   const phaseOf = (ph, t) => { let i = 0; for (let k = 0; k < ph.length; k++) if (t >= ph[k]) i = k; return i; };
-  const ult = f => defOf(f).ultimate.meltdown;
-  const furnOf = (m, f) => m.entities.filter(e => e.owner === f.id && e.visual && e.visual.id === 'white_furn');
+  const ult = f => defOf(f).ultimate.poop;
 
   /* ---------------- voice lines (never the same twice in a row, shared cooldown) ---------------- */
   function say(m, f, group, force) {
@@ -39,19 +38,31 @@
     p.rage = clamp(before + amount, 0, R.max); if (amount > 0) p.quiet = 0; return p.rage - before;
   }
   const empowered = (f) => { const R = defOf(f).passive.rage; return (f.p.rage || 0) >= R.empowerAt; };
+  /* STINKY: a stink stack on a foe (max stacks, refreshed duration); each stack is a small attack-power cut. Bounded: it never stacks past the cap,
+     it fades on its own, and a foe who lost a life starts clean. */
+  function addStink(m, f, o, n) {
+    const S = LR.characters.get('white_llama').passive.stink; if (!o || o.stocks <= 0 || o.character === 'white_llama') return 0;
+    const before = o.stinkN || 0; o.stinkN = Math.min(S.max, before + (n || 1)); o.stinkT = S.frames;
+    o.disgustF = Math.max(o.disgustT > 0 ? o.disgustF : 0, S.atkPer * o.stinkN); o.disgustT = Math.max(o.disgustT || 0, S.frames); o.disgustImm = 0;
+    sim.emit(m, { type: 'stink_stack', id: f.id, target: o.id, n: o.stinkN, max: S.max, x: o.x, y: o.y + 1.2, z: o.z });
+    return o.stinkN - before;
+  }
+  sim.zoneHitHooks = sim.zoneHitHooks || {};
+  sim.zoneHitHooks.white_stink = (m, f, o) => addStink(m, f, o, 1);
 
   /* ---------------- passive: Questionable Hygiene (+ Table Rage) ---------------- */
   LR.abilities.register('questionable_hygiene', {
     slots: ['passive'],
     addRage, say, levelOf,
     tick(m, f, c) {
-      const p = f.p, R = c.rage, B = defOf(f).special, H = c.hygiene;
+      const p = f.p, R = c.rage, H = c.hygiene;
       if (p.near == null) {
-        p.rage = p.rage == null ? R.start : p.rage; p.lvl = 0; p.lineCd = 180; p.rageCd = 300; p.lastLine = ''; p.drinkT = 0; p.counterT = 0; p.counterCd = 0; p.quiet = 0;
+        p.rage = p.rage == null ? R.start : p.rage; p.lvl = 0; p.lineCd = 180; p.rageCd = 300; p.lastLine = ''; p.counterT = 0; p.counterCd = 0; p.quiet = 0;
         p.gest = null; p.gestT = 0; p.gestAt = ri(m, c.celebrate.idleAfter[0], c.celebrate.idleAfter[1]); p.celT = 0; p.near = {}; p.hygCd = {}; p.ultOn = false; p.ultPh = 0;
         p.smashEmp = false; p.tackEmp = false; p.lastPiece = ''; p.inspectT = 0; p.maxShake = 0;
       }
-      for (const k of ['lineCd', 'rageCd', 'drinkT', 'counterCd', 'celT', 'inspectT']) if (p[k] > 0) p[k]--;
+      for (const k of ['lineCd', 'rageCd', 'counterCd', 'celT', 'inspectT']) if (p[k] > 0) p[k]--;
+      for (const o of m.fighters) if (o.stinkT > 0 && --o.stinkT <= 0) { o.stinkN = 0; sim.emit(m, { type: 'stink_clear', id: f.id, target: o.id }); }   /* stink fades */
       p.quiet++;
       if (p.quiet > R.decay.after && !p.ultOn && p.rage > 0) p.rage = Math.max(0, p.rage - R.decay.perSecond / 60);       // a slow cool-off when nothing is happening
       const lvl = levelOf(c, p.rage);
@@ -62,14 +73,11 @@
       }
       const L = c.levels[lvl], UB = p.ultOn ? ult(f).buff : null;
       f.mod.dmg = L.dmg + (UB ? UB.dmg : 0); f.mod.atk = 0; f.mod.speed = 0;                                                          // Rage never touches movement or attack speed
-      f.mod.res = L.res + (p.drinkT > 0 ? B.res : 0) + (UB ? UB.res : 0);
+      f.mod.res = L.res + (UB ? UB.res : 0);
       /* Don't Touch Me: a window that expires unused is a shrug */
       if (p.counterT > 0) { p.counterT--; if (p.counterT === 0 && f.state === 'attack' && f.act && f.act.move.id === 'dont_touch_me') sim.emit(m, { type: 'dtm_fizzle', id: f.id, x: f.x, y: f.y, z: f.z }); }
       const a = f.state === 'attack' && f.act, mv = a && a.move;
-      if (mv && mv.id === 'table_smasher' && a.t === 1) {
-        p.smashEmp = empowered(f); sim.emit(m, { type: 'table_summon', id: f.id, frames: mv.windup, emp: p.smashEmp, rage: p.rage, x: f.x + Math.sin(f.atkAng) * 1.7, y: f.y, z: f.z + Math.cos(f.atkAng) * 1.7, dx: Math.sin(f.atkAng), dz: Math.cos(f.atkAng) });
-        if (p.rage >= 60) say(m, f, 'rage', true); else say(m, f, 'heavy');
-      }
+      if (mv && mv.id === 'poopy_jab' && a.t === 1) { sim.emit(m, { type: 'jab_windup', id: f.id, frames: mv.windup, x: f.x, y: f.y, z: f.z, dx: Math.sin(f.atkAng), dz: Math.cos(f.atkAng) }); say(m, f, 'heavy'); }
       if (mv && mv.id === 'table_tackle' && a.t === 1) { sim.emit(m, { type: 'tackle_start', id: f.id, air: !f.ground, emp: p.tackEmp, x: f.x, y: f.y, z: f.z, dx: Math.sin(f.atkAng), dz: Math.cos(f.atkAng) }); }
       if (mv && mv.id === 'table_tackle' && a.t > mv.windup && a.t <= mv.windup + mv.active && a.t % 3 === 0) sim.emit(m, { type: 'tackle_dust', id: f.id, x: f.x, y: f.y, z: f.z, dx: Math.sin(f.atkAng), dz: Math.cos(f.atkAng) });
       /* Questionable Hygiene: cartoon dirt and flies, and a slow Disgust build-up on opponents who stay very close (never immobilising, never damaging) */
@@ -89,10 +97,9 @@
       tickGesture(m, f, c);
       if (p.rage >= c.voice.rageFrom && !p.ultOn && p.rageCd <= 0 && (f.state === 'attack' || f.idleT > 40)) say(m, f, 'rage');
     },
-    /* Table Smasher / Table Tackle: empowered versions hit harder */
+    /* Table Tackle: the empowered version hits harder */
     beforeHit(m, f, tgt, h) {
-      const P = defOf(f).passive, p = f.p;
-      if (h.fx === 'table_smash' && p.smashEmp) return Object.assign({}, h, { damage: h.damage * (1 + P.smash.empowerDmg), knockback: { base: h.knockback.base * (1 + P.smash.empowerKb), scale: h.knockback.scale * (1 + P.smash.empowerKb) } });
+      const p = f.p;
       if (h.fx === 'tackle' && p.tackEmp) return Object.assign({}, h, { damage: h.damage * (1 + defOf(f).splash.empowerDmg) });
       return h;
     },
@@ -103,21 +110,18 @@
       if (p.counterT > 0 && f.state === 'attack' && f.act && f.act.move.id === 'dont_touch_me' && att && att !== f && h.melee !== false && Math.hypot(att.x - f.x, att.z - f.z) <= C.range) { dontTouch(m, f, att); return false; }
     },
     onDealt(m, f, tgt, h) {
-      const P = defOf(f).passive, R = P.rage, p = f.p, fx = h.fx || '', U_ = defOf(f).ultimate.meltdown;
-      if (h.strength === 'heavy' && fx !== 'furn_wave') { addRage(m, f, R.gain.heavy); }
+      const P = defOf(f).passive, R = P.rage, fx = h.fx || '';
+      if (h.strength === 'heavy' || h.strength === 'devastating') addRage(m, f, R.gain.heavy);
       if (fx === 'white_3') { addRage(m, f, R.gain.finisher); say(m, f, 'combo'); sim.emit(m, { type: 'combo_end', id: f.id, x: f.x, y: f.y, z: f.z }); }
-      if (fx === 'flick') { const dg = defOf(f).ranged.disgust; if (sim.applyDisgust(m, tgt, dg)) sim.emit(m, { type: 'flick_hit', id: f.id, target: tgt.id, x: tgt.x, y: tgt.y + 1, z: tgt.z }); else sim.emit(m, { type: 'flick_hit', id: f.id, target: tgt.id, x: tgt.x, y: tgt.y + 1, z: tgt.z, nodebuff: true }); }
-      if (p.ultPh === 3 && (fx === 'white_2' || fx === 'white_3' || fx === 'table_smash' || fx === 'tackle')) {          // Poopy Finger Overload: melee hits ripple outward (capped, so it never stun-locks)
-        sim.emit(m, { type: 'overload_wave', id: f.id, x: tgt.x, y: tgt.y, z: tgt.z, radius: U_.overload.radius });
-        const dx = tgt.x - f.x, dz = tgt.z - f.z, d = Math.hypot(dx, dz) || 1;
-        sim.areaHit(m, f, tgt.x, tgt.y + 1, tgt.z, U_.overload, { x: dx / d, z: dz / d });
-      }
+      if (h.melee !== false && P.stink.fx.indexOf(fx) >= 0) addStink(m, f, tgt, fx === 'poopy_jab' && (h.charge || 0) >= .99 ? 2 : 1);     /* STINKY: melee hits stack stink */
+      if (fx === 'poopy_jab' && (h.charge || 0) >= .99) sim.emit(m, { type: 'jab_full', id: f.id, target: tgt.id, x: tgt.x, y: tgt.y + 1, z: tgt.z, dx: Math.sin(f.atkAng), dz: Math.cos(f.atkAng) });   /* the exaggerated full-charge jab */
     },
     onEvent(m, f, ev, c) {
       const p = f.p; if (p.rage == null) return;
       if (ev.type === 'hit' && ev.target === f.id && ev.attacker !== f.id) { addRage(m, f, c.rage.gain.hurtBase + (ev.damage || 0) * c.rage.gain.hurtDmg); if (!p.ultOn && m.rng() < .18) say(m, f, 'hurt'); }
       else if (ev.type === 'shield_hit' && ev.target === f.id && !ev.broke && (ev.strength === 'heavy' || ev.strength === 'finisher' || ev.strength === 'slam' || ev.strength === 'throw' || ev.strength === 'ultimate' || ev.strength === 'splash')) addRage(m, f, c.rage.gain.block);
       else if (ev.type === 'ko' && ev.by === f.id && ev.id !== f.id) { say(m, f, 'ko', true); p.celT = 60; }
+      if ((ev.type === 'ko' || ev.type === 'respawn') && m.fighters[ev.id]) { const o = m.fighters[ev.id]; o.stinkN = 0; o.stinkT = 0; }   /* a fresh life starts clean */
     }
   });
 
@@ -126,104 +130,12 @@
     const p = f.p, G = c.celebrate;
     if (p.gestT > 0) { p.gestT--; if (f.state !== 'neutral' || !f.ground || f.idleT < 2) { p.gestT = 0; p.gest = null; } else if (p.gestT === 0) p.gest = null; }
     else if (f.state === 'neutral' && f.ground && f.idleT >= p.gestAt && f.tauntT <= 0 && !p.ultOn) {
-      const K = [['drink', 'fingers', 'wipe'], ['fingers', 'wipe', 'drink'], ['fists', 'fingers', 'look'], ['fists', 'look']][p.lvl || 0], kind = K[ri(m, 0, K.length - 1)];
+      const K = [['fingers', 'wipe', 'fingers'], ['fingers', 'wipe', 'look'], ['fists', 'fingers', 'look'], ['fists', 'look']][p.lvl || 0], kind = K[ri(m, 0, K.length - 1)];   /* no drinking */
       p.gest = kind; p.gestT = ri(m, G.idleFrames[0], G.idleFrames[1]); p.gestAt = ri(m, G.idleAfter[0], G.idleAfter[1]); f.idleT = 0;
       sim.emit(m, { type: 'white_gesture', id: f.id, kind, x: f.x, y: f.y, z: f.z });
-      if (kind === 'drink') say(m, f, 'ipa'); else if (kind === 'fingers' || kind === 'wipe') say(m, f, 'idle'); else say(m, f, 'rage');
+      if (kind === 'fingers' || kind === 'wipe') say(m, f, 'idle'); else say(m, f, 'rage');
     }
   }
-
-  /* ---------------- hold LMB: Table Smasher (the move's own sphere hit is the shockwave; this is the table breaking) ---------------- */
-  function smashFurniture(m, f, em) {
-    const U_ = ult(f), S = U_.smash, ph = Math.max(0, (f.p.ultPh || 1) - 1); let n = 0;
-    for (const e of furnOf(m, f)) {
-      if (e.life <= 2 || Math.hypot(e.x - f.x, e.z - f.z) > S.reach) continue;
-      e.life = 1; n++;
-      const dx = e.x - f.x, dz = e.z - f.z, d = Math.hypot(dx, dz) || 1;
-      sim.emit(m, { type: 'furn_smash', id: f.id, kind: e.visual.kind, x: e.x, y: e.y, z: e.z, radius: S.radius[ph], ph });
-      sim.areaHit(m, f, e.x, e.y + 1, e.z, Object.assign({}, S, { radius: S.radius[ph] }), { x: dx / d, z: dz / d });
-    }
-    return n;
-  }
-  LR.abilities.register('table_smasher', {
-    slots: [],
-    fire(m, f, a) {
-      const p = f.p, P = defOf(f).passive, emp = p.smashEmp;
-      if (emp && !p.ultOn) addRage(m, f, -P.rage.cost.smash);
-      addRage(m, f, P.rage.gain.smash);
-      sim.emit(m, { type: 'table_break', id: f.id, emp, rage: p.rage, x: f.x + Math.sin(f.atkAng) * 1.7, y: f.y, z: f.z + Math.cos(f.atkAng) * 1.7, dx: Math.sin(f.atkAng), dz: Math.cos(f.atkAng) });
-      if (emp) sim.emit(m, { type: 'rage_spend', id: f.id, cost: p.ultOn ? 0 : P.rage.cost.smash });
-      let n = 0; if (p.ultOn) n = smashFurniture(m, f);
-      if (n > 0 || m.rng() < .4) say(m, f, 'after');
-    }
-  });
-
-  /* ---------------- G: Triple IPA ---------------- */
-  LR.abilities.register('triple_ipa', {
-    slots: ['special'],
-    canStart(m, f) { return f.state === 'neutral' && f.ground; },
-    start(m, f, c, n) {
-      const mv = { id: 'triple_ipa', animation: c.animation, windup: c.windup, active: 0, recovery: c.recovery, hit: null, armorRank: c.armorRank, armorDmg: c.armorDmg, fire: { ability: 'triple_ipa', at: [c.fireAt] } };
-      sim.beginMove(m, f, n, 'ipa', mv, { assist: 0 });
-      sim.emit(m, { type: 'ipa_open', id: f.id, frames: c.windup, x: f.x, y: f.y, z: f.z });
-    },
-    fire(m, f) {
-      const c = defOf(f).special, p = f.p, before = p.rage || 0;
-      const gained = addRage(m, f, c.rage);
-      p.drinkT = c.buffFrames;
-      sim.emit(m, { type: 'ipa_drunk', id: f.id, from: before, to: p.rage, gained, x: f.x, y: f.y, z: f.z });
-      const sx = Math.sin(f.atkAng), sz = Math.cos(f.atkAng), C = c.can;
-      sim.spawnEntity(m, { type: 'linear', owner: f.id, x: f.x + sx * .8, y: f.y + 1.4, z: f.z + sz * .8, vx: sx * C.speed, vz: sz * C.speed, vy: C.vy, gravity: C.gravity, yaw: f.atkAng, life: C.life,
-        shape: { type: 'cylinder', radius: C.radius, yMin: -.5, yMax: 2 }, bounds: { type: 'radial', margin: 6 }, despawnOnHit: true, visual: { id: 'white_can' }, hit: sim.makeHit(C.hit, { fx: 'can', melee: false }) });
-      if (m.rng() < c.inspectChance) { p.inspectT = 70; sim.emit(m, { type: 'can_inspect', id: f.id, x: f.x, y: f.y, z: f.z }); }
-      say(m, f, 'ipa', true);
-    }
-  });
-
-  /* ---------------- Q: Poopy Finger Flick ---------------- */
-  LR.abilities.register('finger_flick', {
-    slots: ['ranged'],
-    canStart(m, f) { return f.state === 'neutral'; },
-    start(m, f, c, n) {
-      const mv = { id: 'finger_flick', animation: c.animation, windup: c.windup, active: 0, recovery: c.recovery, landingLag: 4, hit: null, fire: { ability: 'finger_flick', at: [c.fireAt] } };
-      sim.beginMove(m, f, n, 'flick', mv, { assist: 0 });
-      sim.emit(m, { type: 'flick_start', id: f.id, frames: c.windup, x: f.x, y: f.y, z: f.z });
-    },
-    fire(m, f) {
-      const c = defOf(f).ranged, C = c.glob, sx = Math.sin(f.atkAng), sz = Math.cos(f.atkAng);
-      sim.spawnEntity(m, { type: 'linear', owner: f.id, x: f.x + sx * .9, y: f.y + 1.25, z: f.z + sz * .9, vx: sx * C.speed, vz: sz * C.speed, vy: C.vy, gravity: C.gravity, yaw: f.atkAng, life: C.life,
-        shape: { type: 'cylinder', radius: C.radius, yMin: -.7, yMax: 1.6 }, bounds: { type: 'radial', margin: 6 }, despawnOnHit: true, visual: { id: 'white_glob', size: C.radius }, hit: sim.makeHit(C.hit, { fx: 'flick', melee: false }) });
-      sim.emit(m, { type: 'flick_throw', id: f.id, x: f.x + sx * .9, y: f.y + 1.25, z: f.z + sz * .9, dx: sx, dz: sz });
-      say(m, f, 'flick');
-    }
-  });
-
-  /* ---------------- V: Furniture Throw ---------------- */
-  LR.abilities.register('furniture_throw', {
-    slots: ['special2'],
-    canStart(m, f) { return f.state === 'neutral' && f.ground; },
-    detonated(m, e) { sim.emit(m, { type: 'furn_break', owner: e.owner, kind: e.visual.kind, emp: !!e.visual.big, x: e.x, y: e.y, z: e.z, vx: e.vx, vz: e.vz }); },
-    start(m, f, c, n) {
-      const kinds = Object.keys(c.pieces); let kind = kinds[ri(m, 0, kinds.length - 1)];
-      if (kind === f.p.lastPiece) kind = kinds[(kinds.indexOf(kind) + 1 + ri(m, 0, kinds.length - 2)) % kinds.length];
-      f.p.lastPiece = kind; f.p.throwKind = kind; f.p.throwEmp = empowered(f);
-      const mv = { id: 'furniture_throw', animation: c.animation, windup: c.windup, active: 0, recovery: c.recovery, landingLag: 4, hit: null, fire: { ability: 'furniture_throw', at: [c.fireAt] } };
-      sim.beginMove(m, f, n, 'throw', mv, { assist: 0 });
-      sim.emit(m, { type: 'furn_summon', id: f.id, kind, emp: f.p.throwEmp, frames: c.windup, x: f.x, y: f.y, z: f.z });
-    },
-    fire(m, f) {
-      const c = defOf(f).special2, p = f.p, T = c.pieces[p.throwKind || 'chair'], emp = p.throwEmp, P = defOf(f).passive;
-      if (emp && !p.ultOn) addRage(m, f, -P.rage.cost.throw);
-      const sx = Math.sin(f.atkAng), sz = Math.cos(f.atkAng), B = c.boom;
-      sim.spawnEntity(m, { type: 'linear', owner: f.id, x: f.x + sx * .9, y: f.y + 1.2, z: f.z + sz * .9, vx: sx * T.speed, vz: sz * T.speed, vy: T.vy, gravity: T.gravity, yaw: f.atkAng, life: 80,
-        shape: { type: 'cylinder', radius: T.radius, yMin: -.8, yMax: 1.8 }, bounds: { type: 'radial', margin: 8 }, despawnOnHit: false,
-        explode: { radius: T.boom * (emp ? 1.2 : 1), vertical: B.vertical, damage: T.damage * (emp ? 1 + c.empowerDmg : 1), knockback: B.knockback, lift: B.lift, stun: B.stun, strength: B.strength, fx: B.fx, hitstop: B.hitstop, shield: B.shield, shake: B.shake, after: 'furniture_throw' },
-        visual: { id: 'white_furn', kind: p.throwKind, spin: T.spin, big: emp, thrown: true } });
-      sim.emit(m, { type: 'furn_throw', id: f.id, kind: p.throwKind, emp, x: f.x + sx * .9, y: f.y + 1.2, z: f.z + sz * .9, dx: sx, dz: sz });
-      if (emp) sim.emit(m, { type: 'rage_spend', id: f.id, cost: p.ultOn ? 0 : P.rage.cost.throw });
-      say(m, f, 'heavy');
-    }
-  });
 
   /* ---------------- E: Table Tackle ---------------- */
   LR.abilities.register('table_tackle', {
@@ -279,116 +191,88 @@
   });
 
   /* ======================= F: The Triple IPA Meltdown ======================= */
-  function spawnFurniture(m, f, em, n) {
-    const F = ult(f).furniture, R = m.arena.radius;
-    for (let i = 0; i < n; i++) {
-      if (furnOf(m, f).length >= F.max) break;
-      const kind = F.kinds[ri(m, 0, F.kinds.length - 1)], a = m.rng() * Math.PI * 2, d = F.ring[0] + m.rng() * (F.ring[1] - F.ring[0]);
-      let x = f.x + Math.sin(a) * d, z = f.z + Math.cos(a) * d; const r = Math.hypot(x, z), lim = R - F.edge; if (r > lim) { x *= lim / r; z *= lim / r; }
-      const y = floorAt(m, x, f.y, z);
-      const e = sim.spawnEntity(m, { type: 'linear', owner: f.id, x, y, z, vx: 0, vz: 0, yaw: m.rng() * 6.28, life: F.life + F.drop, shape: null, bounds: { type: 'none' }, despawnOnHit: false, hit: null,
-        visual: { id: 'white_furn', kind, drop: F.drop, fixed: true, born: m.frame } });
-      em.born[e.id] = em.t;
-      sim.emit(m, { type: 'furn_appear', id: f.id, kind, x, y, z, drop: F.drop });
-    }
-  }
-  function cleanFurniture(m, f, quiet) { for (const e of furnOf(m, f)) { if (e.life > 2 && !quiet) sim.emit(m, { type: 'furn_fade', id: f.id, kind: e.visual.kind, x: e.x, y: e.y, z: e.z }); e.life = 1; } }
-
-  LR.abilities.register('ipa_meltdown', {
+  /* ---------------- F: The Poopocalypse ----------------
+     cutscene: he sniffs a finger, grins, and GROWS (cosmetic f.p.giant; a bigger collision body f.bodyR); his poopy fingers swell.
+     control (~7 s): full control as a GIANT (stronger, tougher, a long reach on every melee hit); a STINK CLOUD centred on him spreads to a large part of the
+     arena: damage ticks with a per-victim gap and a hard budget, a movement slow, and stink stacks. Then the finale: a clearly WARNED poopy-finger slam
+     (a brown and green shockwave that launches), and he shrinks back. Nothing here is unavoidable: run out of the cloud, dodge the slam. */
+  LR.abilities.register('poopocalypse', {
     slots: ['ultimate'],
-    canStart(m, f) { return !m.emitters.some(e => e.owner === f.id && e.ability === 'ipa_meltdown'); },
-    start(m, f, c) {
-      m.cutscene = { owner: f.id, t: 0, frames: c.cutscene.frames };
-      f.hitCount = {};
-      sim.emit(m, { type: 'cutscene_start', owner: f.id, character: f.character });
-    },
+    canStart(m, f) { return !m.emitters.some(e => e.owner === f.id && e.ability === 'poopocalypse'); },
+    start(m, f, c) { m.cutscene = { owner: f.id, t: 0, frames: c.cutscene.frames }; f.hitCount = {}; sim.emit(m, { type: 'cutscene_start', owner: f.id, character: f.character }); },
     cutsceneTick(m, f, c, t) {
-      const C = c.cutscene, ev = (type, extra) => sim.emit(m, Object.assign({ type, id: f.id, owner: f.id, x: f.x, y: f.y, z: f.z }, extra || {}));
-      if (t === 1) sim.emit(m, { type: 'ult_line', id: 'ipa_meltdown', text: c.line });
-      if (t === C.beerAt) ev('ipa_pull');
-      if (t === C.chugEnd) ev('ipa_chug_end');
-      if (t === C.crushAt) ev('ipa_crush');
-      if (t === C.rageMaxAt) { f.p.rage = defOf(f).passive.rage.max; f.p.quiet = 0; ev('rage_max'); }
-      if (t === C.tableAt) ev('ult_table', { dx: Math.sin(f.ang), dz: Math.cos(f.ang) });
-      if (t === C.raiseAt) ev('ult_raise');
-      if (t === C.smashAt) ev('ult_smash', { dx: Math.sin(f.ang), dz: Math.cos(f.ang) });
+      const C = c.cutscene, P = c.poop, ev = (type, extra) => sim.emit(m, Object.assign({ type, id: f.id, owner: f.id, x: f.x, y: f.y, z: f.z }, extra || {}));
+      if (t === 1) sim.emit(m, { type: 'ult_line', id: 'poopocalypse', text: c.line });
+      if (t === C.sniffAt) ev('poop_sniff');
+      if (t === C.grinAt) { ev('poop_grin'); f.p.rage = defOf(f).passive.rage.max; f.p.quiet = 0; }
+      if (t >= C.growAt) f.p.giant = 1 + (P.giant - 1) * clamp((t - C.growAt) / (C.fingersAt - C.growAt), 0, 1);       // he GROWS (cosmetic scale)
+      if (t === C.growAt) ev('poop_grow');
+      if (t === C.fingersAt) ev('poop_fingers');
       if (t === C.lightsFrom) ev('ult_lights');
-      if (t === C.typeStart) say(m, f, 'heavy', true);
+      if (t === C.typeStart) say(m, f, 'combo', true);
     },
-    /* the cutscene is over: he is back in control; the initial shockwave, then the emitter drives the furniture, the buffs and the finale */
     cutsceneEnd(m, f, c) {
-      const fl = sim.floorBelow(m, f);
-      if (fl > -Infinity) { f.y = fl; f.ground = true; f.vy = 0; }
-      f.vx = f.vz = f.kx = f.kz = 0;
-      sim.enter(m, f, 'neutral', null, true);
-      f.ult = 0; f.inv = 0;
-      const M_ = c.meltdown, p = f.p;
-      p.ultOn = true; p.ultPh = 0; p.rage = defOf(f).passive.rage.max; p.quiet = 0;
-      sim.emit(m, { type: 'ult_shock', owner: f.id, x: f.x, y: f.y, z: f.z, radius: M_.initial.radius });
-      sim.emit(m, { type: 'shake', amount: .9, scope: 'global', ids: [f.id] });
-      sim.areaHit(m, f, f.x, f.y + 1, f.z, M_.initial, { x: -Math.sin(f.ang), z: -Math.cos(f.ang) });
-      const em = { id: m.nextId++, ability: 'ipa_meltdown', owner: f.id, t: 0, born: {}, fin: null, nextSpawn: M_.furniture.every[0] };
-      m.emitters.push(em);
-      spawnFurniture(m, f, em, M_.furniture.first);
-      sayId(m, f, 'wheretable');
+      const fl = sim.floorBelow(m, f); if (fl > -Infinity) { f.y = fl; f.ground = true; f.vy = 0; }
+      f.vx = f.vz = f.kx = f.kz = 0; sim.enter(m, f, 'neutral', null, true); f.ult = 0; f.inv = 0;
+      const P = c.poop, p = f.p;
+      p.ultOn = true; p.ultPh = 1; p.rage = defOf(f).passive.rage.max; p.quiet = 0; p.giant = P.giant; f.form = 'giant'; f.bodyR = P.bodyR;   /* the giant form: longer reach, heavier, tougher */
+      sim.emit(m, { type: 'poop_shock', owner: f.id, id: f.id, x: f.x, y: f.y, z: f.z, radius: P.initial.radius });
+      sim.emit(m, { type: 'shake', amount: .8, scope: 'global', ids: [f.id] });
+      sim.areaHit(m, f, f.x, f.y + 1, f.z, P.initial, { x: -Math.sin(f.ang), z: -Math.cos(f.ang) });
+      m.emitters.push({ id: m.nextId++, ability: 'poopocalypse', owner: f.id, t: 0, fin: null, hitT: {}, bud: {} });
+      sayId(m, f, 'poopy');
       sim.emit(m, { type: 'cutscene_end', owner: f.id });
     },
-    tickEmitter(m, em) {
-      m.ultCtx = em.owner;                                               // furniture it spawns is tagged as ultimate entities (sim/meter.js)
-      const done = tick(m, em);
-      m.ultCtx = null;
-      return done;
-    },
-    onOwnerKO(m, f) { cleanFurniture(m, f, true); f.p.ultOn = false; sim.emit(m, { type: 'ipa_end', id: f.id, ko: true, x: f.x, y: f.y, z: f.z }); }
+    tickEmitter(m, em) { m.ultCtx = em.owner; const done = poopTick(m, em); m.ultCtx = null; return done; },
+    onOwnerKO(m, f) { endPoop(m, f, true); }
   });
-  function tick(m, em) {
-    const f = m.fighters[em.owner], c = defOf(f).ultimate, M_ = c.meltdown, p = f.p, F = M_.finale;
-    if (!sim.alive(f) || !f.ultActive) { cleanFurniture(m, f, true); p.ultOn = false; return true; }
-    em.t++; p.quiet = 0; p.rage = defOf(f).passive.rage.max;
+  function endPoop(m, f, ko) { const p = f.p; p.ultOn = false; p.ultPh = 0; p.giant = 1; if (f.form === 'giant') sim.endForm(m, f, ko ? 'ko' : 'end'); f.bodyR = 0; sim.emit(m, { type: 'poop_end', id: f.id, ko: !!ko, x: f.x, y: f.y, z: f.z }); }
+  function poopTick(m, em) {
+    const f = m.fighters[em.owner], c = defOf(f).ultimate, P = c.poop, p = f.p, F = P.finale, CL = P.cloud;
+    if (!sim.alive(f) || !f.ultActive) { endPoop(m, f, true); return true; }
+    em.t++; p.quiet = 0; p.rage = defOf(f).passive.rage.max; if (!em.fin || em.fin.t < F.warn) p.giant = P.giant; f.bodyR = P.bodyR;
     if (!em.fin) {
-      const ph = phaseOf(M_.phases, em.t); if (p.ultPh !== ph + 1) { p.ultPh = ph + 1; sim.emit(m, { type: 'ult_phase', id: f.id, ph: ph + 1, x: f.x, y: f.y, z: f.z }); if (ph === 1) sayId(m, f, 'breakmore'); if (ph === 2) sayId(m, f, 'poopy'); }
-      if (em.t >= em.nextSpawn && em.t < M_.control - 40) { spawnFurniture(m, f, em, 1 + (ph >= 2 ? 1 : 0)); em.nextSpawn = em.t + M_.furniture.every[ph]; }
-      for (const e of furnOf(m, f)) if (e.life > 2 && em.t - (em.born[e.id] || 0) >= M_.furniture.life + M_.furniture.drop) { e.life = 1; sim.emit(m, { type: 'furn_fade', id: f.id, kind: e.visual.kind, x: e.x, y: e.y, z: e.z }); }
-      if (em.t >= M_.control) {                                                 // the Hand of Filth: a reinforced table appears in front of him, with a clear warning
-        cleanFurniture(m, f, false);
-        const R = m.arena.radius - 1.5; let tx = f.x + Math.sin(f.ang) * F.dist, tz = f.z + Math.cos(f.ang) * F.dist; const r = Math.hypot(tx, tz); if (r > R) { tx *= R / r; tz *= R / r; }
-        const ty = floorAt(m, tx, f.y, tz);
-        em.fin = { t: 0, x: tx, y: ty, z: tz, boom: false };
-        p.ultPh = 4;
-        sim.emit(m, { type: 'hof_table', id: f.id, x: tx, y: ty, z: tz, frames: F.warn, radius: F.radius });
-        if (f.state === 'neutral' && f.ground) {
-          sim.beginMove(m, f, { mx: 0, mz: 0, aim: null }, 'hof', { id: 'hand_of_filth', animation: 'hof', windup: F.warn, active: 0, recovery: F.recovery, hit: null, armorRank: 4, armorDmg: .8 }, { assist: 0 });
-          f.atkAng = Math.atan2(tx - f.x, tz - f.z);
+      const k = clamp(em.t / CL.grow, 0, 1), R = CL.radius[0] + (CL.radius[1] - CL.radius[0]) * k;                       // the cloud spreads over the first few seconds
+      p.cloudR = R; if (em.t % 6 === 0) sim.emit(m, { type: 'poop_cloud', id: f.id, x: f.x, y: f.y, z: f.z, radius: R, k });
+      if (em.t === 1 || em.t === P.phases[1] || em.t === P.phases[2]) { p.ultPh = em.t === 1 ? 1 : em.t === P.phases[1] ? 2 : 3; sim.emit(m, { type: 'ult_phase', id: f.id, ph: p.ultPh, x: f.x, y: f.y, z: f.z }); }
+      for (const o of m.fighters) {
+        if (o === f || !sim.alive(o) || o.inv > 0 || (sim.sameTeam && sim.sameTeam(f, o) && !m.cfg.friendlyFire)) continue;
+        const dx = o.x - f.x, dz = o.z - f.z, d = Math.hypot(dx, dz); if (d > R || Math.abs(o.y - f.y) > CL.vertical) continue;
+        sim.applySlow(o, CL.slow.factor, CL.slow.frames);
+        if ((em.hitT[o.id] || 0) <= em.t && (em.bud[o.id] || 0) < CL.budget) {
+          em.hitT[o.id] = em.t + CL.every; em.bud[o.id] = (em.bud[o.id] || 0) + CL.hit.damage;
+          sim.resolveHit(m, f, o, sim.makeHit(CL.hit, { dir: { x: dx / (d || 1), z: dz / (d || 1) }, melee: false, chip: true, fx: 'poop_cloud' }));
+          addStink(m, f, o, 1);
         }
-        sim.emit(m, { type: 'hof_warn', id: f.id, x: tx, y: ty, z: tz, radius: F.radius, frames: F.warn });
+      }
+      if (em.t >= P.control) {                                                                                           // the finale: a WARNED poopy-finger slam
+        const Rm = m.arena.radius - 1.5; let tx = f.x + Math.sin(f.ang) * F.dist, tz = f.z + Math.cos(f.ang) * F.dist; const r = Math.hypot(tx, tz); if (r > Rm) { tx *= Rm / r; tz *= Rm / r; }
+        em.fin = { t: 0, x: tx, y: floorAt(m, tx, f.y, tz), z: tz }; p.ultPh = 4;
+        if (f.state === 'neutral' && f.ground) { sim.beginMove(m, f, { mx: 0, mz: 0, aim: null }, 'hof', { id: 'poop_slam', animation: 'hof', windup: F.warn, active: 0, recovery: F.recovery, hit: null, armorRank: 4, armorDmg: .8 }, { assist: 0 }); f.atkAng = Math.atan2(tx - f.x, tz - f.z); }
+        sim.emit(m, { type: 'poop_warn', id: f.id, x: em.fin.x, y: em.fin.y, z: em.fin.z, radius: F.radius, frames: F.warn });
       }
       return false;
     }
     const fin = em.fin; fin.t++;
     if (fin.t === F.warn) {
-      fin.boom = true;
-      sim.emit(m, { type: 'hof_explosion', id: f.id, x: fin.x, y: fin.y, z: fin.z, radius: F.radius, expand: F.expand });
+      sim.emit(m, { type: 'poop_slam', id: f.id, x: fin.x, y: fin.y, z: fin.z, radius: F.radius, expand: F.expand });
       sim.emit(m, { type: 'shake', amount: F.shake.amount, scope: 'global', ids: [f.id] });
       sim.areaHit(m, f, fin.x, fin.y + .5, fin.z, F, { x: Math.sin(f.ang), z: Math.cos(f.ang) });
+      for (const o of m.fighters) if (o !== f && sim.alive(o) && Math.hypot(o.x - fin.x, o.z - fin.z) < F.radius) addStink(m, f, o, 1);
       sayId(m, f, 'hadit', 'ult');
     }
-    if (fin.t === F.warn + 14) sim.emit(m, { type: 'white_relief', id: f.id, x: f.x, y: f.y, z: f.z });                // examines his fingers, wipes them on his shirt, opens another beer
-    if (fin.t >= F.warn + F.recovery) {
-      p.ultOn = false; p.ultPh = 0; p.rage = F.endRage; p.quiet = 0; p.celT = F.celebrate; p.drinkT = 0;
-      sim.emit(m, { type: 'ipa_end', id: f.id, x: f.x, y: f.y, z: f.z });
-      sim.emit(m, { type: 'ipa_celebrate', id: f.id, x: f.x, y: f.y, z: f.z });
-      return true;
-    }
+    if (fin.t > F.warn) p.giant = 1 + (P.giant - 1) * clamp(1 - (fin.t - F.warn) / F.shrink, 0, 1);                  // shrinks back
+    if (fin.t >= F.warn + F.recovery) { endPoop(m, f, false); p.rage = F.endRage; p.quiet = 0; p.celT = F.celebrate; sim.emit(m, { type: 'poop_celebrate', id: f.id, x: f.x, y: f.y, z: f.z }); return true; }
     return false;
   }
 
   /* ---------------- AI profile: close-range bruiser ---------------- */
   LR.aiProfiles.register('white', Object.freeze(Object.assign({}, LR.aiProfiles.get('default'), {
-    meleeRange: 2.4, closeSlow: 1.3, heavyW: .3, comboW: .55, grabW: .05, backoffW: .03, dodgeAwayW: .07, heavyHold: [14, 26],
+    meleeRange: 2.4, closeSlow: 1.3, heavyW: .3, comboW: .55, grabW: .05, backoffW: .03, dodgeAwayW: .07, heavyHold: [14, 40],
     keep: 0, shoot: [3, 9], shootProb: .0, tapChance: .5, decideCd: [10, 24],
-    splashRange: 8, splashProb: .03, rangedMin: 3.5, rangedMax: 10, rangedProb: .04,
-    specialProb: .03, specialWhen: f => (f.p && f.p.rage || 0) < 70,
-    special2Prob: .035, special2When: (f, d) => d > 3 && d < 10,
-    ultRange: 14, ultProb: .08
+    splashRange: 8, splashProb: .03, rangedMin: 2.5, rangedMax: 8, rangedProb: .05,                       /* Shotgun Temper Tantrum: mid range */
+    specialProb: .03, specialWhen: (f, d) => d < 4.5,                                                   /* Stink Cloud: drop it on top of a nearby foe */
+    special2Prob: .05, special2When: (f, d) => d < 2.8,                                                /* Poopy Finger Barrage: up close */
+    ultRange: 9, ultProb: .08
   })));
 })();

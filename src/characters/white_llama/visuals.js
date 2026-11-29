@@ -1,10 +1,11 @@
 /* ==== characters/white_llama/visuals.js — White Llama's body, poses and per-fighter effects (BROWSER) ====
    Plugs into the shared registries (nothing in the shared renderer mentions White Llama):
-     attackPoses  wp1 poke / wp2 slap / wp3 two-handed shove, smash (table slam), flick, ipa (chug + throw the can), throw (furniture), tackle (shoulder down), dtm (hands up), hof (the Hand of Filth)
-     animations   ipa_meltdown (cutscene: pull the can, chug, crush, rage, the table, the raise, the smash)
-     poseHooks    idle gestures (drink, inspect fingers, wipe on shirt, glance at a table), taunt, victory (smashes a table, sits on the remains, drinks), spawn (walks in with a chair), ult-ready (glowing fists)
-     charFx       dirty white shirt + stains, brown fingers, a can in hand, a fly swarm around the hands, dirt, rage glow, fists glowing, defeat (collapses onto a table and breaks it)
-   Everything here is COSMETIC. No technology props: furniture (tables are glass), beer cans, bare hands. All hygiene visuals are cartoon smudges, never graphic.
+     attackPoses  wp1 poke / wp2 slap / wp3 two-handed shove, wjab (charged Poopy Finger Attack), wthrow (Shotgun Temper Tantrum), wstink (Stink Cloud), wbarrage (Poopy Finger Barrage),
+                  smash / throw (victory), tackle (shoulder down), dtm (hands up), hof (the Poopocalypse slam)
+     animations   poopocalypse (cutscene: sniffs a finger, grins, GROWS, the fingers swell)
+     poseHooks    idle gestures (inspect fingers, wipe on shirt, glance at a table), taunt, victory (smashes a table, sits on the remains), spawn (walks in with a chair), ult-ready (glowing fists)
+     charFx       dirty white shirt + stains, brown fingers (they swell in the ultimate), the shotgun, a fly swarm around the hands, dirt, rage glow, fists glowing, defeat (collapses onto a table and breaks it)
+   Everything here is COSMETIC. No technology props, no drinking: furniture (tables are glass), a cartoon shotgun, bare hands. All hygiene visuals are cartoon smudges, never graphic.
    Visual look is UNVERIFIED by execution (no GPU / browser in the build environment). */
 (function () {
   const LR = globalThis.LR, R = LR.render, K = LR.whiteKit, C = K.C, ID = K.ID, PI = Math.PI, TAU = K.TAU, H = K.H;
@@ -36,19 +37,29 @@
     else if (ph === 'a') { P.lR = P.rR = lerp(3.2, .8, out(p)); P.lean = lerp(-.32, .85, out(p)); P.headX = .3; P.hip = -.4; P.legA = .6; P.legB = -.5; }
     else { P.lR = P.rR = lerp(.8, .3, ease(p)); P.lean = lerp(.85, .1, ease(p)); P.hip = lerp(-.4, 0, p); P.headX = .25 * (1 - p); }
   };
-  A.flick = function (P, ph, p, a) {              // Poopy Finger Flick: a flick of one hand
-    P.rate = .9; P.legA = .15; P.legB = -.15;
-    if (ph === 'w') { P.rR = lerp(.4, 1.6, ease(p)); P.rS = .2; P.twist = -.2 * p; P.headX = .1; }
-    else if (ph === 'a') { P.rR = lerp(1.6, 1.2, out(p)); P.rS = lerp(.2, .7, out(p)); P.twist = lerp(-.2, .35, out(p)); P.lean = .15; }
-    else { P.rR = lerp(1.2, .3, ease(p)); P.twist = lerp(.35, 0, p); P.lean = lerp(.15, 0, p); }
+  A.wjab = function (P, ph, p, a) {              // Poopy Finger Attack: one filthy finger cocked back (readable), then a huge lunging jab
+    P.rate = .9; P.rR = .4; P.rS = .1; P.legA = .35; P.legB = -.35;
+    if (ph === 'w') { const q = ease(p); P.lR = lerp(.4, .6, q); P.lS = lerp(.1, -.6, q); P.twist = .45 * q; P.lean = -.15 * q; P.headX = .1; }
+    else if (ph === 'a') { const q = out(p); P.lR = lerp(.6, H, q); P.lS = lerp(-.6, .05, q); P.twist = lerp(.45, -.5, q); P.lean = lerp(-.15, .55, q); P.hip = -.15 * q; P.legA = .7; P.legB = -.5; }
+    else { P.lR = lerp(H, .3, ease(p)); P.twist = lerp(-.5, 0, p); P.lean = lerp(.55, 0, ease(p)); P.hip = lerp(-.15, 0, p); }
   };
-  A.ipa = function (P, ph, p, a) {                // Triple IPA: crack, chug (head back), then hurl the can
-    const t = a.t; P.rate = .7; P.legA = .15; P.legB = -.15;
-    if (t < 8) { P.lR = lerp(.3, 1.2, t / 8); P.rR = .4; }
-    else if (t < 28) { const q = ease(clamp((t - 8) / 6, 0, 1)); P.lR = lerp(1.2, 2.6, q); P.headX = -.7 * q + Math.sin(t * .6) * .04; P.lean = -.24 * q; P.rR = .5; }
-    else { const q = clamp((t - 28) / 5, 0, 1); P.lR = lerp(2.6, H, out(q)); P.headX = lerp(-.7, .1, q); P.lean = lerp(-.24, .25, q); P.twist = lerp(0, -.3, q); }
+  A.wthrow = function (P, ph, p, a) {            // Shotgun Temper Tantrum: shotgun up over his head in both hands, then HURLED at the ground in front of him
+    P.rate = .9; P.legA = .3; P.legB = -.3;
+    if (ph === 'w') { const q = ease(p); P.lR = P.rR = lerp(.6, 3.1, q); P.lS = .2; P.rS = -.2; P.lean = -.25 * q; P.headX = -.3 * q; P.sway = Math.sin(a.t * 1.4) * .05 * q; }
+    else { const q = ph === 'a' ? out(p) : 1; P.lR = P.rR = lerp(3.1, .9, q); P.lean = lerp(-.25, .5, q); P.hip = -.2 * q; P.headX = .2 * q; if (ph === 'r') { P.lR = P.rR = lerp(.9, .3, ease(p)); P.lean = lerp(.5, .05, ease(p)); P.hip = lerp(-.2, 0, p); } }
   };
-  A.throw = function (P, ph, p, a) {              // Furniture Throw: grab, heave overhead
+  A.wstink = function (P, ph, p, a) {            // Stink Cloud: arms out, a big wafting shimmy, then he fans it toward you
+    P.rate = .8; P.legA = .2; P.legB = -.2; const w = Math.sin(a.t * .9);
+    P.lR = P.rR = 1.3 + w * .3; P.lS = .9; P.rS = -.9; P.hip = .12 * w; P.sway = .06 * w; P.headX = -.15;
+    if (ph !== 'w') { P.lR = P.rR = 1.5; P.lS = .2; P.rS = -.2; P.lean = .18; }
+  };
+  A.wbarrage = function (P, ph, p, a) {          // Poopy Finger Barrage: alternating rapid pokes, then the big jab (the finisher frame)
+    P.rate = 1.2; P.legA = .3; P.legB = -.3; const t = a.t, k = Math.floor(t / 4) % 2, q = (t % 4) / 4;
+    if (ph === 'w') { P.lR = P.rR = .7; P.twist = .1; }
+    else if (ph === 'a') { P.lR = k ? lerp(.7, H, out(q)) : .7; P.rR = k ? .7 : lerp(.7, H, out(q)); P.twist = k ? -.25 : .25; P.lean = .18; }
+    else { const r = ease(clamp(p * 3, 0, 1)); P.lR = lerp(.7, H, r); P.lS = .05; P.rR = .4; P.twist = lerp(.2, -.5, r); P.lean = lerp(.18, .5, r) * (1 - clamp((p - .4) / .6, 0, 1)); }
+  };
+  A.throw = function (P, ph, p, a) {              // a heave overhead (used by the victory / taunt)
     P.rate = .8; P.legA = .3; P.legB = -.3;
     if (ph === 'w') { const q = ease(p); P.lR = P.rR = lerp(.5, 2.3, q); P.lS = .25; P.rS = -.25; P.lean = -.2 * q; P.headX = -.15 * q; }
     else if (ph === 'a') { P.lR = P.rR = lerp(2.3, 1.3, out(p)); P.lean = lerp(-.2, .45, out(p)); P.hip = -.2; }
@@ -61,22 +72,20 @@
     const t = a.t, win = (a.move && a.move.windup) || 20; P.rate = .7; P.hip = -.1; P.legA = .35; P.legB = -.35; P.lR = P.rR = 1.5; P.lS = .5; P.rS = -.5; P.headX = -.1;
     if (t >= win) { const q = clamp((t - win) / 10, 0, 1); P.lR = P.rR = lerp(1.5, 1.0, ease(q)); P.headX = .25 * Math.sin(q * PI); const sh = Math.sin(q * PI); P.lS = .7 * sh + .2; P.rS = -.7 * sh - .2; P.hip = 0; }
   };
-  A.hof = function (P, ph, p, a) {                // the Hand of Filth: both fists raised high through the whole warning, then the slam
+  A.hof = function (P, ph, p, a) {                // the Poopocalypse slam: one giant finger raised high through the whole warning, then the slam
     const t = a.t, win = (a.move && a.move.windup) || 66;
     if (t < win) { const q = ease(clamp(t / (win * .75), 0, 1)); P.rate = .6; P.lR = P.rR = lerp(.4, 3.4, q); P.lS = P.rS = .1; P.lean = -.4 * q; P.headX = -.5 * q; P.hip = -.12 * q; P.legA = .3; P.legB = -.3; P.sway = Math.sin(t * 1.3) * .05 * q; }
     else { const q = clamp((t - win) / 12, 0, 1); P.rate = .6; P.lR = P.rR = lerp(3.4, .8, out(q)); P.lean = lerp(-.4, .95, out(q)); P.hip = -.4; P.headX = .3; P.legA = .6; P.legB = -.5; }
   };
 
   /* ---------------------------------------------------------------- the cutscene (lines up with the pure timeline) */
-  R.animations.register('ipa_meltdown', (t, def) => {
+  R.animations.register('poopocalypse', (t, def) => {
     const c = def.ultimate.cutscene, P = { rate: .5, legA: .15, legB: -.15, rR: .3, rS: .1, lR: .3, lS: .1, hideHeld: false };
-    if (t < c.beerAt) { P.lR = P.rR = .4; P.lean = .05; P.headX = .1; }
-    else if (t < c.chugEnd) { const q = ease(clamp((t - c.beerAt) / 10, 0, 1)); P.lR = lerp(.3, 2.7, q); P.rR = .5; P.headX = -.75 * q + Math.sin(t * .5) * .04; P.lean = -.28 * q; P.legA = .1; }                    // the huge chug
-    else if (t < c.crushAt) { P.lR = 2.0; P.rR = lerp(.6, 1.9, ease(clamp((t - c.chugEnd) / 7, 0, 1))); P.lS = P.rS = .4; P.headX = -.2; }                                                                    // both hands round the can
-    else if (t < c.tableAt) { const q = ease(clamp((t - c.crushAt) / 8, 0, 1)); P.lR = P.rR = lerp(1.9, 2.9, q); P.lS = P.rS = .6; P.headX = -.35 * q; P.lean = -.1 * q; P.sway = Math.sin(t * 3.4) * .07 * q; }       // RAGE: shaking, arms up
-    else if (t < c.raiseAt) { P.lR = P.rR = 2.9; P.lS = P.rS = .5; P.headX = -.3; P.sway = Math.sin(t * 3.6) * .06; P.lean = -.12; }                                                                        // the table appears
-    else if (t < c.smashAt) { const q = ease(clamp((t - c.raiseAt) / (c.smashAt - c.raiseAt), 0, 1)); P.lR = P.rR = lerp(2.9, 3.5, q); P.lean = lerp(-.12, -.45, q); P.headX = -.5 * q; P.hip = -.12 * q; P.legA = .3 * q; P.legB = -.3 * q; P.sway = Math.sin(t * 3.8) * .05; }   // the huge raise
-    else { const q = ease(clamp((t - c.smashAt) / 8, 0, 1)); P.lR = P.rR = lerp(3.5, .8, q); P.lean = lerp(-.45, .9, q); P.hip = -.4 * q; P.headX = .3 * q; P.legA = .6; P.legB = -.5; }                         // the slam
+    if (t < c.sniffAt) { P.lR = P.rR = .4; P.lean = .05; P.headX = .1; }
+    else if (t < c.grinAt) { const q = ease(clamp((t - c.sniffAt) / 12, 0, 1)); P.lR = lerp(.4, 2.5, q); P.lS = lerp(.1, -.5, q); P.rR = .45; P.headX = lerp(.1, .25, q) + Math.sin(t * .4) * .03; }       // a finger to his nose: a long, satisfied sniff
+    else if (t < c.growAt) { const q = ease(clamp((t - c.grinAt) / 10, 0, 1)); P.lR = lerp(2.5, 1.6, q); P.rR = lerp(.45, 1.6, q); P.lS = .9 * q; P.rS = -.9 * q; P.headX = -.1; P.lean = -.08 * q; }         // the grin: arms out
+    else if (t < c.fingersAt) { const q = ease(clamp((t - c.growAt) / (c.fingersAt - c.growAt), 0, 1)); P.lR = P.rR = lerp(1.6, 2.4, q); P.lS = .8; P.rS = -.8; P.lean = -.2 * q; P.headX = -.35 * q; P.hip = -.1 * q; P.sway = Math.sin(t * 2.2) * .04; P.legA = .35; P.legB = -.35; }   // he GROWS: flexing outward
+    else { const q = ease(clamp((t - c.fingersAt) / 10, 0, 1)); P.lR = P.rR = lerp(2.4, 2.9, q); P.lS = .25; P.rS = -.25; P.lean = -.3; P.headX = -.45; P.legA = .45; P.legB = -.45; }                     // both giant poopy fingers up: the roar
     return P;
   });
 
@@ -84,11 +93,11 @@
   R.poseHooks.register(ID, (P, { rig, f, def, m }) => {
     const t = m.frame, S = rig.fxState; if (!S) return false; const p = f.p || {}, lvl = K.lvlOf(f);
     const info = S.pose = { win: false, taunt: -1, gest: null, ready: false, meltdown: false };
-    if (K.isWinner(m, f)) {                                                              // victory: smashes a table, sits on the remains, drinks
+    if (K.isWinner(m, f)) {                                                              // victory: smashes a table, sits on the remains, admires his fingers
       info.win = true; const k = S.winT = (S.winT || 0) + 1; P.rate = .6;
       if (k < 40) { const q = ease(k / 24); P.lR = P.rR = lerp(.4, 3.2, clamp(q, 0, 1)); P.lean = -.3 * clamp(q, 0, 1); }
       else if (k < 56) { const q = ease(clamp((k - 40) / 12, 0, 1)); P.lR = P.rR = lerp(3.2, .8, q); P.lean = lerp(-.3, .8, q); P.hip = -.35 * q; }
-      else { P.hip = -.5; P.legA = 1.3; P.legB = 1.3; P.lean = -.05; P.lR = 2.5 + Math.sin(t * .1) * .1; P.rR = .6; P.headX = -.3 + Math.sin(t * .1) * .05; P.sway = Math.sin(t * .15) * .02; }                         // seated on the wreckage, tipping a can back
+      else { P.hip = -.5; P.legA = 1.3; P.legB = 1.3; P.lean = -.05; P.lR = 1.9 + Math.sin(t * .1) * .1; P.lS = -.4; P.rR = .6; P.headX = .15 + Math.sin(t * .1) * .05; P.sway = Math.sin(t * .15) * .02; }                         // seated on the wreckage, tipping a can back
       info.sit = k >= 56; if (k === 42) S.winSmash = true; return true;
     } else S.winT = 0;
     if (f.tauntT > 0) {                                                                   // taunt: wipes fingers, sniffs them, shrugs "it's fine"
@@ -106,8 +115,7 @@
       const g = p.gest, gt = p.gestT || 0;
       if (g && gt > 0 && !info.ready && !f.ultActive) {                                                                                                                                                 // idle gestures
         info.gest = g; const k = Math.sin(clamp(1 - gt / 120, 0, 1) * PI);
-        if (g === 'drink') { P.lR = lerp(.4, 2.4, k); P.headX = -.45 * k; }
-        else if (g === 'fingers') { P.rR = lerp(.4, 1.9, k); P.headX = .3 * k; P.rS = .25; }
+        if (g === 'fingers') { P.rR = lerp(.4, 1.9, k); P.headX = .3 * k; P.rS = .25; }
         else if (g === 'wipe') { P.rR = lerp(.4, 1.0, k); P.lR = lerp(.4, 1.0, k); P.rS = lerp(.1, .5, k); P.lS = lerp(.1, .5, k) + Math.sin(t * .6) * .1 * k; }
         else if (g === 'table') { P.headX = Math.sin(t * .08) * .3 * k; P.sway = Math.sin(t * .08) * .08 * k; }
         else { P.headX = .25 * k; P.rR = lerp(.4, 1.5, k); }
@@ -143,7 +151,8 @@
       /* a dirty white T-shirt with stains, jeans, work boots, a brown-stained pair of hands */
       parts([['cyl', C.WHITE, bw * .5, .03, .31, 0, .28, 0], ['cyl', C.WHITE, bw * .5, .03, .31, 0, .88, 0], ['sph', C.STAIN, .09, .07, .02, -.14, .5, .31], ['sph', C.BROWN, .06, .05, .02, .18, .36, .31], ['sph', C.STAIN, .07, .05, .02, .05, .72, .31], ['sph', C.DIRTY, .16, .1, .02, 0, .2, .31]], upper);
       [rig.legL, rig.legR].forEach(l => parts([['cyl', C.JEANS, .17, .34, .17, 0, -.2, 0], ['box', C.BOOT, .15, .08, .24, 0, -.5, .06]], l));
-      [armL, armR].forEach(a => parts([['sph', C.BROWN, .075, .075, .075, 0, -.62, .02], ['sph', C.STAIN, .05, .04, .05, .03, -.58, .05]], a));
+      S.fing = [armL, armR].map(a => { const g = parts([['sph', C.BROWN, .075, .075, .075, 0, 0, 0], ['sph', C.STAIN, .05, .04, .05, .03, .04, .03], ['cyl', C.BROWN, .03, .16, .03, 0, -.08, .03]]); g.position.set(0, -.62, .02); a.add(g); return g; });   // the poopy fingers (they swell in the ultimate)
+      S.gun = K.shotgun(.9); S.gun.position.set(0, -.6, .15); S.gun.rotation.x = -PI / 2; S.gun.visible = false; armR.add(S.gun);
       S.mouth = new THREE.Mesh(SPH(), new THREE.MeshBasicMaterial({ color: 0x3b1d1d })); S.mouth.position.set(0, .035, .226); S.mouth.scale.set(.06, .014, .014); headG.add(S.mouth);
       S.canMesh = parts([['cyl', C.CAN, .06, .17, .06, 0, 0, .7], ['cyl', C.CANG, .062, .12, .062, 0, 0, .7], ['cyl', C.FOAM, .064, .02, .064, 0, .09, .7]]); S.canMesh.visible = false; armL.add(S.canMesh);
       S.chair = K.furn('chair'); S.chair.scale.setScalar(.45); S.chair.position.set(0, -.2, .35); S.chair.visible = false; armR.add(S.chair);
@@ -165,9 +174,6 @@
       const info = mine ? {} : (S.pose || {}), mv = f.state === 'attack' && f.act && f.act.move, mid = mv ? mv.id : '', meltdown = !!f.ultActive && !mine;
       for (const ev of evs) if (ev.id === f.id || ev.owner === f.id) {
         switch (ev.type) {
-          case 'ipa_open': case 'ipa_pull': S.can = (ev.frames || 80) + 6; break;
-          case 'ipa_crush': S.can = 0; break;
-          case 'ipa_celebrate': S.can = 150; break;
           case 'spawn': case 'respawn': S.def = { t: -1 }; S.spawnT = 90; rig.bodyMat.color.copy(S.bodyBase); if (S.deathTable) { scene.remove(S.deathTable); S.deathTable = null; } break;
           case 'eliminated': S.def = { t: 0 }; break;
           case 'ko': if (f.stocks > 0) S.def = { t: -1 }; break;
@@ -176,7 +182,7 @@
       if (alive && f.y > -2.5) { S.last.x = x; S.last.y = y; S.last.z = z; S.last.ang = ang; }
       K.tickTmp(ctx);
       /* ---- face: calm -> gritted -> roaring with Rage; roar in the smash / cutscene rage ---- */
-      const ct = mine ? cut.t : -1, roar = mid === 'table_smasher' || mid === 'hand_of_filth' || (mine && ct >= cfg.rageMaxAt && ct < cfg.smashAt + 8);
+      const ct = mine ? cut.t : -1, roar = mid === 'poopy_jab' || mid === 'poop_slam' || mid === 'shotgun_tantrum' || (mine && ct >= cfg.grinAt);
       if (roar) S.mouth.scale.set(.08, .06 + Math.abs(Math.sin(t * .6)) * .04, .02);
       else if (f.state === 'hitstun') S.mouth.scale.set(.04, .035, .016);
       else if (lvl >= 3) S.mouth.scale.set(.07, .03 + Math.abs(Math.sin(t * 1.1)) * .02, .018);
@@ -189,8 +195,11 @@
       if (alive && info.ready && t % 9 === 0) fx.burst(x, y + .1, z, 2, { color: [C.WOOD, C.WOODL, C.DUST], speed: 1.2, up: 1.4, size: .08, life: .6, grav: 4, spread: .5 });          // fragments at his feet
       if (alive && lvl >= 3 && t % 10 === 0) fx.burst(x, y + 1.9 * scl, z, 1, { color: [C.RED, C.GLOW], speed: .8, up: 1, size: .06, life: .4, grav: 0, spread: .6 });
       /* ---- the can in his hand ---- */
-      if (S.can > 0) S.can--;
-      S.canMesh.visible = alive && (S.can > 0 || (p.celT || 0) > 0 || mid === 'triple_ipa' || (info.gest === 'drink') || (info.win && info.sit));
+      S.canMesh.visible = false;                                                                                     // no drinking (owner revision)
+      /* ---- the shotgun (only while he winds up the tantrum) and the poopy fingers (they SWELL in the Poopocalypse) ---- */
+      S.gun.visible = alive && mid === 'shotgun_tantrum' && f.act && f.act.t < (mv.windup || 16);
+      const fk = mine ? 1 + 1.6 * clamp((ct - cfg.fingersAt + 10) / 14, 0, 1) : (p.ultOn ? 2.6 : (mid === 'poopy_jab' ? 1.35 : 1));
+      S.fingK = (S.fingK || 1) + (fk - (S.fingK || 1)) * .2; S.fing.forEach(g => g.scale.setScalar(S.fingK));
       /* ---- spawn: walks in carrying a chair, sets it down ---- */
       S.chair.visible = alive && S.spawnT > 20; if (S.spawnT > 0 && alive) { S.spawnT--; if (S.spawnT === 20) { K.dust(ctx, x, y + .1, z, 6, { speed: 2 }); } }
       /* ---- flies buzzing round his hands, constant dirt (cartoon, cosmetic) ---- */

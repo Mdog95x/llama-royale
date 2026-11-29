@@ -112,8 +112,9 @@
   function resource(p, f, def, m) {
     const hm = def.hudMeter; if (!hm) return null;
     const alt = hm.alt && f.p && f.p[hm.alt.when] ? hm.alt : null, v = alt ? (f.p[alt.key] || 0) : ((f.p && f.p[hm.key]) || 0), lvl = alt ? 3 : ((f.p && f.p.lvl) || 0), L = hm.levels && hm.levels[lvl];
+    const mx = alt ? (alt.max || 100) : hm.max;                                                      // an alt bar (a transformation's duration) is a 0-100 percentage unless it says otherwise
     const emp = hm.empowerAt != null && !alt && v >= hm.empowerAt, am = hm.ammo, left = am ? (f.p[am.key] || 0) : 0, rl = am ? (f.p[am.reload] || 0) : 0;
-    return { label: alt ? alt.label : hm.label, key: alt ? alt.key : hm.key, icon: hm.icon, color: alt && alt.color || hm.color || p.color, value: v, max: hm.max, pct: Math.max(0, Math.min(1, hm.invert ? 1 - v / hm.max : v / hm.max)), invert: !!hm.invert,
+    return { label: alt ? alt.label : hm.label, key: alt ? alt.key : hm.key, icon: hm.icon, color: alt && alt.color || hm.color || p.color, value: v, max: mx, pct: Math.max(0, Math.min(1, hm.invert && !alt ? 1 - v / mx : v / mx)), invert: !!hm.invert && !alt,
       empowerAt: hm.empowerAt != null ? hm.empowerAt : null, empowerPct: hm.empowerAt != null ? hm.empowerAt / hm.max : null, empowered: emp, transformed: !!alt, level: lvl, levelName: L ? L.name : '', ammo: am ? { left, max: am.max, reloading: rl > 0 } : null,
       extra: hm.extra ? hm.extra.map(x => ({ icon: x.icon, value: f.p[x.key] || 0 })) : null, state: alt ? 'transformed' : emp ? 'empowered' : 'normal' };
   }

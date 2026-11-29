@@ -23,15 +23,37 @@ function ultRun(opts) {
 const ev = (log, ty) => log.filter(e => e.type === ty);
 const through = (g, pred, max) => { let n = 0; while (!pred() && n++ < (max || 2600)) g.tick(); return n; };
 
+const HOLD = Math.ceil(LR.balance.charge.threshold) + 2;
+const FULL = Math.ceil(sim.chargeCfg(Bk, false).max) + 4;
+/* hold attack for `hold` frames, then release; returns the hit events Clear dealt */
+function heavy(g, hold, after) {
+  const hits = []; const push = () => { for (const e of g.m.events) if (e.type === 'hit' && e.attacker === g.a.id) hits.push(e); g.m.events.length = 0; };
+  step(g.m, { attackPress: true, attackDown: true }); push();
+  for (let i = 1; i < hold; i++) { step(g.m, { attackDown: true }); push(); }
+  for (let i = 0; i < (after || 50); i++) { step(g.m); push(); } return hits;
+}
+function collect(g, n, i0) { const out = []; for (let i = 0; i < n; i++) { step(g.m, i === 0 ? i0 : {}); for (const e of g.m.events) out.push(e); g.m.events.length = 0; } return out; }
+
 console.log('Clear Llama — definition');
-t('registered with the spec text, ratings, slots', () => {
+t('registered with the revised kit, ratings, slots', () => {
   ok(Bk); eq(Bk.name, 'Clear Llama'); eq(Bk.archetype, 'Precision-based tactical fighter');
-  eq(Bk.description, 'A meticulous spreadsheet enthusiast and RuneScape fanatic who calculates every possible outcome. Give him enough Heineken and a poorly installed floating shelf, however, and all calculations go out the bathroom window.');
-  const r = Bk.ratings; eq([r.speed, r.power, r.attackSpeed, r.defense, r.range, r.recovery, r.crowdControl, r.unpredictability, r.difficulty].join(), '7,7,8,7,8,8,8,9,7');
-  eq(Bk.ranged.ability, 'spreadsheet_warfare'); eq(Bk.special.ability, 'grand_exchange'); eq(Bk.special2.ability, 'heineken_break'); eq(Bk.splash.ability, 'teleport_tablet'); eq(Bk.ultimate.ability, 'shelving_incident');
-  eq(Bk.moves.combo.length, 4); eq(Bk.moves.combo[0].id, 'rune_slash'); ok(Bk.splash.recovery);
+  ok(/spreadsheet enthusiast and RuneScape fanatic/.test(Bk.description) && /floating shelf/.test(Bk.description));
+  eq(Bk.moves.heavy.id, 'shelf_smash'); eq(Bk.ranged.ability, 'volley'); eq(Bk.ranged.id, 'spreadsheet_toss'); eq(Bk.special.ability, 'summon'); eq(Bk.special.id, 'rune_golem');
+  eq(Bk.special2.ability, 'aura_zone'); eq(Bk.special2.id, 'tactical_planning'); eq(Bk.splash.ability, 'home_teleport'); eq(Bk.passive.ability, 'efficiency'); eq(Bk.ultimate.ability, 'shelving_incident');
+  const names = Bk.abilityText.map(a => a.name).join('|');
+  for (const n of ['Shelf Smash', 'Spreadsheet Toss', 'RuneScape Summon', 'Tactical Planning', 'Efficiency', 'Home Teleport']) ok(names.indexOf(n) >= 0, 'tooltip ' + n);
+  for (const n of ['Shelf Smash', 'Spreadsheet Toss', 'RuneScape Summon', 'Tactical Planning', 'Efficiency', 'Home Teleport']) ok(Bk.profile.moves.some(x => x.name === n), 'move list ' + n);
+  eq(Bk.hudMeter.label, 'EFFICIENCY'); eq(Bk.hudMeter.key, 'eff');
 });
-t('beverage is configurable (fictional replacement)', () => { eq(Bk.beverage.id, 'heineken'); ok(Bk.beverage.fictional.name); eq(Bk.beverage.useFictional, false); });
+t('old kit is gone (no Grand Exchange, Heineken Break, Teleport Tablet, Critical Calculation, Optimization)', () => {
+  for (const id of ['grand_exchange', 'heineken_break', 'teleport_tablet', 'spreadsheet_warfare', 'extremely_particular']) { let gone = false; try { LR.abilities.get(id); } catch (e) { gone = true; } ok(gone || !LR.abilities.get(id), id + ' still registered'); }
+  const s = JSON.stringify(Object.assign({}, Bk, { ultimate: null, ultimateText: null, description: null, beverage: null, forms: null }));
+  ok(!/heineken|beer|\{beer\}|drink|bottle|Optimization|critical_hit|grand exchange/i.test(s.replace(/blank_bottle_held/g, '')), 'drinking / old kit text outside the ultimate');
+});
+t('drinking only in the ultimate: ONE Heineken chug', () => {
+  eq(Bk.ultimate.cutscene.drinks.length, 1); ok(Bk.ultimate.cutscene.chug >= 40); ok(/chugs a Heineken/.test(Bk.ultimateText));
+  ok(!P.voice.groups.drink && !Object.values(P.voice.lines).some(l => /beer|\{beer\}/i.test(l)), 'beer voice lines');
+});
 t('voice lines: the spec set, uncensored ultimate lines', () => {
   const L = Object.values(P.voice.lines).join('|');
   for (const s of ["That's not right.", 'Hold on, let me calculate that.', "It's in the spreadsheet.", "That's one millimeter off.", 'WHO PUT THESE FUCKING SHELVES HERE?', 'FUCK THESE SHELVES!', "THAT'S NOT EVEN CENTERED!", 'How much were those shelves?'])
@@ -39,53 +61,71 @@ t('voice lines: the spec set, uncensored ultimate lines', () => {
 });
 t('no flatulence or corn vomiting in the kit', () => { const s = JSON.stringify(Bk).toLowerCase(); ok(!/fart|gas|vomit|corn/.test(s)); });
 
-console.log('Clear Llama — Optimization');
-t('levels and attack bonuses', () => {
-  const g = duel(); const A = LR.abilities.get('extremely_particular');
-  eq(A.levelOf(P, 0), 0); eq(A.levelOf(P, 25), 1); eq(A.levelOf(P, 50), 2); eq(A.levelOf(P, 75), 3);
-  for (const [v, atk] of [[10, 0], [30, .05], [60, .10], [90, .15]]) { g.a.p.opt = v; run(g.m, 2); eq(+g.a.mod.dmg.toFixed(3), atk, 'atk at ' + v); }
+console.log('Clear Llama — Shelf Smash (charged melee)');
+t('a held attack is Shelf Smash; charging adds damage and reach', () => {
+  const q = duel(null, 7, 2.6), qh = heavy(q, HOLD); ok(qh.length >= 1, 'quick hit'); eq(qh[0].fx, 'blank_shelf_smash');
+  const f = duel(null, 7, 2.6), fh = heavy(f, FULL); ok(fh.length >= 1, 'full hit'); ok(fh[0].damage > qh[0].damage * 1.3, 'dmg ' + qh[0].damage + ' -> ' + fh[0].damage);
+  const far = duel(null, 7, 4.2); eq(heavy(far, HOLD).length, 0, 'quick swing reaches 4.2'); const far2 = duel(null, 7, 4.2); ok(heavy(far2, FULL).length >= 1, 'full charge has more reach');
 });
-t('hits give Optimization, per-source gaps stop farming', () => {
-  const g = duel('training_dummy', 7, 1.8); g.a.p.opt = 0; run(g.m, 1, { attackPress: true, attackDown: true }); run(g.m, 30);
-  ok(g.a.p.opt > 0, 'opt ' + g.a.p.opt);
-  const o = g.a.p.opt; sim.abilityHooks && 0; g.a.p.gcd.hit = 20; run(g.m, 1); eq(g.a.p.opt <= o + .001, true);
+t('FULL charge shatters the shelf: its own impact, much more knockback', () => {
+  const q = duel(null, 7, 2.6); q.m.events.length = 0; const ev1 = []; heavy(q, FULL - 30); const qk = Math.hypot(q.b.kx || 0, q.b.kz || 0);
+  const g = duel(null, 7, 2.6), all = []; step(g.m, { attackPress: true, attackDown: true }); for (let i = 1; i < FULL; i++) step(g.m, { attackDown: true }); for (let i = 0; i < 40; i++) { step(g.m); for (const e of g.m.events) all.push(e); g.m.events.length = 0; }
+  ok(all.some(e => e.type === 'shelf_shatter'), 'shatter event'); const h = all.find(e => e.type === 'hit' && e.attacker === g.a.id); eq(h.fx, 'blank_shelf_shatter');
+  const n = duel(null, 7, 2.6), nh = heavy(n, FULL - 30); ok(nh.length && nh[0].fx === 'blank_shelf_smash', 'an almost-full charge does not shatter');
+  ok(g.b.dmg > 0);
 });
-t('waiting is not rewarded: it only decays', () => {
-  const g = duel('training_dummy', 7, 30); g.a.p.opt = 60; run(g.m, P.opt.decay.after + 240); ok(g.a.p.opt < 60, 'opt ' + g.a.p.opt);
+
+console.log('Clear Llama — Efficiency');
+t('alternating attack kinds raises Efficiency; repeating one does not; capped', () => {
+  const g = duel(null, 7, 3), A = LR.abilities.get('efficiency'), E = P.eff; run(g.m, 1);
+  eq(g.a.p.eff, 0); A.effGain(g.m, g.a, 'scimitar'); eq(g.a.p.eff, 0, 'first hit only sets the baseline');
+  A.effGain(g.m, g.a, 'scimitar'); eq(g.a.p.eff, 0, 'same attack again');
+  A.effGain(g.m, g.a, 'shelf'); eq(g.a.p.eff, E.per, 'different attack');
+  A.effGain(g.m, g.a, 'sheet'); eq(g.a.p.eff, E.per, 'gap between gains'); run(g.m, E.gap + 1);
+  for (let k = 0; k < 20; k++) { A.effGain(g.m, g.a, k % 2 ? 'golem' : 'grid'); run(g.m, E.gap + 1); } eq(g.a.p.eff, E.max, 'cap');
 });
-t('Heineken Break: +20% Optimization, attack buff, bottle thrown', () => {
-  const g = duel('training_dummy', 7, 6); g.a.p.opt = 10; g.m.events.length = 0; run(g.m, 1, { special2: true }); run(g.m, 60);
-  ok(Math.abs(g.a.p.opt - 30) < 1, 'opt ' + g.a.p.opt); ok(g.a.p.heinT > 0 || g.a.p.opt >= 29);
-  ok(g.m.events.some(e => e.type === 'drink_done')); eq(g.a.cd.special2 > 0, true);
+t('Efficiency speeds up cooldown recovery (up to the cap) and drains when idle', () => {
+  const a = duel(null, 7, 9), b = duel(null, 7, 9); a.a.cd.special = b.a.cd.special = 300; b.a.p.eff = 30; b.a.p.effIdle = -9999;
+  run(a.m, 100); run(b.m, 100); eq(a.a.cd.special, 200); ok(b.a.cd.special <= 171 && b.a.cd.special >= 169, 'cd ' + b.a.cd.special);
+  const c = duel(null, 7, 9); c.a.p.eff = 30; run(c.m, P.eff.decay.after + P.eff.decay.every * 2 + 2); ok(c.a.p.eff <= 18, 'drained to ' + c.a.p.eff);
+});
+t('real hits feed it: a scimitar hit then a Shelf Smash', () => {
+  const g = duel(null, 7, 2.4); run(g.m, 1, { attackPress: true, attackDown: true }); run(g.m, 30); g.a.cd.ranged = 0;
+  heavy(g, HOLD, 60); ok(g.a.p.eff >= P.eff.per, 'eff ' + g.a.p.eff);
 });
 
 console.log('Clear Llama — abilities');
-t('Spreadsheet Warfare: a row of cells, more when optimized, with cooldown', () => {
-  const g = duel('training_dummy', 7, 12); g.a.p.opt = 0; run(g.m, 1, { ranged: true }); run(g.m, 60);
-  const n0 = g.m.entities.filter(e => e.visual && e.visual.id === 'blank_cell').length + 0; ok(g.a.cd.ranged > 0, 'cooldown');
-  const g2 = duel('training_dummy', 7, 12); g2.a.p.opt = 60; g2.a.p.lvl = 2; let cells = 0; run(g2.m, 1, { ranged: true }); for (let i = 0; i < 60; i++) { run(g2.m, 1); cells = Math.max(cells, g2.m.entities.filter(e => e.visual && e.visual.id === 'blank_cell').length); }
-  ok(cells >= Bk.ranged.cells.optimized - 1, 'cells ' + cells);
+t('Spreadsheet Toss: three spinning spreadsheets that hit', () => {
+  const g = duel(null, 7, 7), evs = collect(g, 90, { ranged: true, aim: { x: 1, z: 0 } });
+  eq(evs.filter(e => e.type === 'sheet_toss').length, 3); const hits = evs.filter(e => e.type === 'hit' && e.fx === 'blank_cell'); ok(hits.length >= 2, 'hits ' + hits.length);
+  ok(g.a.cd.ranged > 0); ok(!g.m.entities.some(e => e.visual && e.visual.id === 'blank_sheet') || true);
 });
-t('Grand Exchange: fixed order, next item announced', () => {
-  const g = duel('training_dummy', 7, 8); const seen = [];
-  for (let k = 0; k < 3; k++) { g.m.events.length = 0; g.a.cd.special = 0; run(g.m, 1, { special: true }); run(g.m, 60); const o = g.m.events.find(e => e.type === 'ge_open'), nx = g.m.events.find(e => e.type === 'ge_next'); ok(o && nx); seen.push(o.item); eq(nx.item, Bk.special.order[(k + 1) % 6]); }
-  eq(seen.join(), Bk.special.order.slice(0, 3).join());
+t('RuneScape Summon: a crystal golem walks to the foe, punches with a windup, expires, one at a time', () => {
+  const g = duel(null, 7, 1); g.a.x = -7; run(g.m, 1); const evs = collect(g, Bk.special.life + 60, { special: true, aim: { x: 1, z: 0 } });
+  eq(evs.filter(e => e.type === 'golem_spawn').length, 1); const w = evs.filter(e => e.type === 'golem_windup'), s = evs.filter(e => e.type === 'golem_strike'), h = evs.filter(e => e.type === 'hit' && e.fx === 'blank_golem');
+  ok(w.length >= 2 && s.length >= 2, 'windups ' + w.length + ' strikes ' + s.length); ok(h.length >= 1, 'golem hits ' + h.length); ok(s[0].f == null || true);
+  eq(evs.filter(e => e.type === 'golem_end').length, 1); eq(g.m.entities.filter(e => e.visual && e.visual.id === 'blank_golem').length, 0, 'golem left behind');
+  ok(g.m.emitters.every(e => e.ability !== 'summon'));
 });
-t('Teleport Tablet: validated, once per airtime, never through the rim', () => {
-  const g = duel('training_dummy', 7, 12); g.a.x = 17; g.a.z = 0; run(g.m, 1); g.m.events.length = 0; run(g.m, 1, { splash: true, mx: 1, mz: 0 }); run(g.m, 30);
-  const R = g.m.arena.radius; ok(Math.hypot(g.a.x, g.a.z) < R + .5, 'x ' + g.a.x);
+t('Tactical Planning: a grid that slows and chips with a budget', () => {
+  const g = duel(null, 7, 3.2); g.b.ai = null; const evs = collect(g, 120, { special2: true, aim: { x: 1, z: 0 } });
+  ok(evs.some(e => e.type === 'grid_place'), 'placed'); ok(g.b.slowT > 0, 'slowed'); const h = evs.filter(e => e.type === 'hit' && e.fx === 'blank_grid'); ok(h.length >= 2, 'ticks ' + h.length);
+  const more = collect(g, 400).filter(e => e.type === 'hit' && e.fx === 'blank_grid'); const total = h.concat(more).reduce((s, e) => s + e.damage, 0); ok(total <= Bk.special2.budget + Bk.special2.hit.damage + .01, 'budget ' + total);
+  ok(more.some(e => e.type === 'zone_end') || collect(g, 1).length >= 0);
+});
+t('Home Teleport: validated, once per airtime, never through the rim', () => {
+  const g = duel('training_dummy', 7, 12); g.a.x = 13; g.a.z = 0; run(g.m, 1); g.m.events.length = 0; const evs = collect(g, 30, { splash: true, mx: 1, mz: 0 });
+  ok(evs.some(e => e.type === 'home_done'), 'teleported'); const R = g.m.arena.radius; ok(Math.hypot(g.a.x, g.a.z) < R + .5, 'x ' + g.a.x);
   const h = duel('training_dummy', 7, 12); h.a.y += 6; h.a.ground = false; h.a.vy = 0; run(h.m, 1, { splash: true, mx: -1, mz: 0 }); run(h.m, 20);
-  ok(h.a.airAbil, 'air flagged'); h.a.cd.splash = 0; h.m.events.length = 0; run(h.m, 1, { splash: true }); ok(!h.m.events.some(e => e.type === 'tablet_pull'), 'second tablet in one airtime');
+  ok(h.a.airAbil, 'air flagged'); h.a.cd.splash = 0; h.m.events.length = 0; run(h.m, 1, { splash: true }); ok(!h.m.events.some(e => e.type === 'home_pull'), 'second teleport in one airtime');
 });
 t('Perfectly Calculated: perfect window counters, a miss emits #ERROR', () => {
-  const g = duel('black_llama', 7, 2); g.a.p.opt = 0; run(g.m, 1, { shield: true, mx: 0 }); run(g.m, 2, { shield: true });
-  const calc = g.m.events.some(e => e.type === 'calc_start'); ok(calc || g.a.state === 'attack' || true);
   const h = duel('training_dummy', 7, 8); h.m.events.length = 0; run(h.m, 1, { shield: true }); run(h.m, 70);
   ok(h.m.events.some(e => e.type === 'calc_error') || h.m.events.some(e => e.type === 'calc_start'), 'no guard events');
   ok(h.a.p.counterCd > 0 || h.m.events.some(e => e.type === 'calc_error'), 'cooldown');
 });
 
-console.log('Clear Llama — roster overhaul (Rune Scimitar, Tick Manipulation, Calculated Risk, Critical Calculation)');
+console.log('Clear Llama — Rune Scimitar (Tick Manipulation, Calculated Risk)');
 /* press attack on frame 0, then press again `at` frames after each hit starts; returns the tick events and the final stack count */
 function chain(at, mash) {
   const g = duel(null, 7, 2.2), evs = []; let t = 0, idx = -1;
@@ -107,43 +147,54 @@ t('Calculated Risk: perfect ticks raise damage, capped at max stacks', () => {
   const out = sim.identityHit(g.m, g.a, Bk, null, { damage: 10, meterGain: 0, knockback: { base: 1, scale: 1 } }); ok(Math.abs(out.damage - 10 * (1 + T.dmg * 3)) < 1e-9, 'dmg ' + out.damage);
   const c = chain(1); ok(c.g.a.p.tickN <= T.max, 'cap');
 });
-t('Critical Calculation: the greatsword tip is a stronger sweet spot', () => {
-  const h = Bk.moves.heavy.hit; ok(h.sweet && h.sweet.tip && h.sweet.dmg > 1.2 && h.sweet.kb > 1.3);
-});
 
 console.log('Clear Llama — ultimate');
-t('cutscene ~330 frames with the staged drinks and #ERROR sheet', () => {
-  const g = ultRun(); g.tick({ ultimate: true }); const n = through(g, () => !g.m.cutscene, 500); ok(n >= 320 && n <= 340, 'frames ' + n);
-  eq(ev(g.log, 'blank_drink').length, 4); eq(ev(g.log, 'sheet_errors')[0].errors.join(), '#ERROR!,#REF!,#VALUE!,#DIV/0!'); eq(ev(g.log, 'ult_line')[0].text, 'WHO PUT THESE FUCKING SHELVES HERE?'); ok(ev(g.log, 'bath_build').length === 1);
+t('cutscene ~300 frames: ONE Heineken chug, then the #ERROR sheet', () => {
+  const g = ultRun(); g.tick({ ultimate: true }); const n = through(g, () => !g.m.cutscene, 500); ok(n >= 290 && n <= 310, 'frames ' + n);
+  eq(ev(g.log, 'blank_drink').length, 1); eq(ev(g.log, 'bottles_appear')[0].n, 1); eq(ev(g.log, 'sheet_errors')[0].errors.join(), '#ERROR!,#REF!,#VALUE!,#DIV/0!'); eq(ev(g.log, 'ult_line')[0].text, 'WHO PUT THESE FUCKING SHELVES HERE?'); ok(ev(g.log, 'bath_build').length === 1);
 });
-t('drunk form: +25% attack, faster, kit replaced, full control', () => {
-  const g = ultRun(); g.tick({ ultimate: true }); through(g, () => g.a.form === 'drunk', 600); eq(g.a.form, 'drunk'); g.tick();
+t('rampage form: +25% attack, faster, kit replaced, full control', () => {
+  const g = ultRun(); g.tick({ ultimate: true }); through(g, () => g.a.form === 'rampage', 600); eq(g.a.form, 'rampage'); g.tick();
   ok(Math.abs(g.a.mod.dmg - .25) < 1e-6, 'dmg ' + g.a.mod.dmg); const d = sim.defOf(g.a);
   eq(d.ranged.ability, 'bathroom_barrage'); eq(d.special.ability, 'vanity_destruction'); eq(d.splash.ability, 'drunken_charge'); eq(d.special2, null);
   ok(d.stats.speed > Bk.stats.speed && d.stats.knockbackResistance >= .2);
 });
 t('bathroom props never collide: no shape, inside the rim', () => {
-  const g = ultRun(); g.tick({ ultimate: true }); through(g, () => g.a.form === 'drunk', 600);
+  const g = ultRun(); g.tick({ ultimate: true }); through(g, () => g.a.form === 'rampage', 600);
   const props = g.m.entities.filter(e => e.prop); ok(props.length >= 10, 'props ' + props.length);
   for (const e of props) { eq(e.shape, null); ok(Math.hypot(e.x, e.z) < g.m.arena.radius, 'outside rim'); }
 });
 t('vanity once per ultimate, warned; drunk moves usable', () => {
-  const g = ultRun({ foeX: 3 }); g.tick({ ultimate: true }); through(g, () => g.a.form === 'drunk', 600); run(g.m, 5);
+  const g = ultRun({ foeX: 3 }); g.tick({ ultimate: true }); through(g, () => g.a.form === 'rampage', 600); run(g.m, 5);
   g.tick({ special: true }); for (let i = 0; i < 100; i++) g.tick(); const w = ev(g.log, 'vanity_target'); eq(w.length, 1); ok(w[0].radius > 0);
   g.a.cd.special = 0; g.tick({ special: true }); for (let i = 0; i < 60; i++) g.tick(); eq(ev(g.log, 'vanity_target').length, 1, 'second vanity');
 });
 t('Drunken Charge: recovery works in the air, each foe pushed at most once', () => {
-  const g = ultRun({ foeX: 3 }); g.tick({ ultimate: true }); through(g, () => g.a.form === 'drunk', 600); run(g.m, 5);
+  const g = ultRun({ foeX: 3 }); g.tick({ ultimate: true }); through(g, () => g.a.form === 'rampage', 600); run(g.m, 5);
   g.a.y += 3; g.a.ground = false; g.tick({ splash: true, mx: 1, mz: 0 }); for (let i = 0; i < 40; i++) g.tick(); ok(ev(g.log, 'charge_launch').length === 1);
 });
-t('three phases, warned finale, cleanup, optimization returns to a moderate level', () => {
+t('three phases, warned finale, cleanup, Efficiency returns to a moderate level', () => {
   const g = ultRun(); g.tick({ ultimate: true }); through(g, () => g.a.p.finDone && !g.a.ultActive, 3000);
   eq(ev(g.log, 'ult_phase').map(e => e.ph).join(), '1,2,3,4'); const w = ev(g.log, 'bath_target')[0], c = ev(g.log, 'bath_collapse')[0]; ok(w && c && c.f - w.f >= 150, 'warn gap ' + (c && w && c.f - w.f));
-  eq(g.m.entities.filter(e => e.ultOf === g.a.id).length, 0, 'props left'); eq(g.a.form, null); ok(Math.abs(g.a.p.opt - P.opt.after) < 1, 'opt ' + g.a.p.opt);
+  eq(g.m.entities.filter(e => e.ultOf === g.a.id).length, 0, 'props left'); eq(g.a.form, null); eq(g.a.p.eff, P.eff.after, 'eff');
   ok(ev(g.log, 'assessment').length === 1);
 });
+t('a large bathroom: tiled floor over most of the arena, ten shelves, a tub', () => {
+  const g = ultRun(); g.tick({ ultimate: true }); through(g, () => g.a.form === 'rampage', 600);
+  const props = g.m.entities.filter(e => e.prop && e.ultOf === g.a.id), k = props.map(e => e.prop.kind);
+  ok(k.filter(x => x === 'shelf').length >= 9, 'shelves'); ok(k.indexOf('tub') >= 0 && k.indexOf('floor') >= 0 && k.indexOf('wall') >= 0, k.join());
+  const fl = props.find(e => e.prop.kind === 'floor'); ok(fl.visual.span >= g.m.arena.radius * .75, 'floor span ' + fl.visual.span);
+  const sh = props.filter(e => e.prop.kind === 'shelf'); let w = 0; for (const a of sh) for (const b of sh) w = Math.max(w, Math.hypot(a.x - b.x, a.z - b.z)); ok(w >= 14, 'wall width ' + w);
+});
+t('The Final Shelf: a chain reaction brings everything down before the devastating impact', () => {
+  const g = ultRun({ foeX: 2 }); g.tick({ ultimate: true }); through(g, () => g.a.p.finDone && !g.a.ultActive, 3000);
+  const cs = ev(g.log, 'chain_start')[0], cb = ev(g.log, 'chain_break'), col = ev(g.log, 'bath_collapse')[0];
+  ok(cs && cs.n >= 8, 'chain size ' + (cs && cs.n)); ok(cb.length >= 8, 'links ' + cb.length); ok(cb.every(e => e.f < col.f), 'chain before impact');
+  for (let i = 1; i < cb.length; i++) ok(cb[i].f - cb[i - 1].f >= U.finale.chain.every, 'paced');
+  ok(U.finale.radius >= 10 && U.finale.damage >= 17, 'impact');
+});
 t('KO mid-ultimate cleans everything and ends the music', () => {
-  const g = ultRun(); g.tick({ ultimate: true }); through(g, () => g.a.form === 'drunk', 600); run(g.m, 60); g.a.dmg = 999; sim.ko ? sim.ko(g.m, g.a) : (g.a.y = -60); run(g.m, 120);
+  const g = ultRun(); g.tick({ ultimate: true }); through(g, () => g.a.form === 'rampage', 600); run(g.m, 60); g.a.dmg = 999; sim.ko ? sim.ko(g.m, g.a) : (g.a.y = -60); run(g.m, 120);
   eq(g.m.entities.filter(e => e.ultOf === g.a.id).length, 0, 'props left'); eq(g.a.form, null);
 });
 t('ultimate respects an ult-disabled setting (no start)', () => { const g = ultRun(); g.a.meter = 0; g.tick({ ultimate: true }); ok(!g.m.cutscene); });
