@@ -2,7 +2,7 @@
   "schema": "llama-royale.voice-lines/1",
   "game": "The Llama Games: Llama Royale",
   "note": "Spoken lines are audio-only in the game (no on-screen text). This is the recording / audio-cue list.",
-  "count": 232,
+  "count": 231,
   "byCharacter": [
     {
       "character": "neon_llama",
@@ -37,7 +37,7 @@
     {
       "character": "green_llama",
       "name": "Green Llama",
-      "lines": 19
+      "lines": 18
     },
     {
       "character": "white_llama",
@@ -61,7 +61,7 @@
     },
     {
       "character": "blank_llama",
-      "name": "Blank Llama",
+      "name": "Clear Llama",
       "lines": 27
     },
     {
@@ -432,39 +432,32 @@
       "id": "vo_green_014",
       "character": "green_llama",
       "context": "passive",
-      "key": "shakes",
-      "text": "I'm getting the shakes!"
-    },
-    {
-      "id": "vo_green_015",
-      "character": "green_llama",
-      "context": "passive",
       "key": "somebody",
       "text": "SOMEBODY GET ME A BEER!"
     },
     {
-      "id": "vo_green_016",
+      "id": "vo_green_015",
       "character": "green_llama",
       "context": "passive",
       "key": "turnup",
       "text": "TURN THAT SHIT UP!"
     },
     {
-      "id": "vo_green_017",
+      "id": "vo_green_016",
       "character": "green_llama",
       "context": "passive",
       "key": "comes",
       "text": "HERE IT COMES!"
     },
     {
-      "id": "vo_green_018",
+      "id": "vo_green_017",
       "character": "green_llama",
       "context": "passive",
       "key": "more",
       "text": "There's still more!"
     },
     {
-      "id": "vo_green_019",
+      "id": "vo_green_018",
       "character": "green_llama",
       "context": "passive",
       "key": "notdone",

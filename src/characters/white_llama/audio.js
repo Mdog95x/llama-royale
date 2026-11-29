@@ -1,5 +1,5 @@
 /* ==== characters/white_llama/audio.js — White Llama's sound cues, voice lines and ultimate sounds (BROWSER) ====
-   Everything reacts to simulation events: slaps and pokes, the table breaking (a wood crack + debris rattle), the beer, the flick, thrown furniture,
+   Everything reacts to simulation events: slaps and pokes, the table breaking (a glass shatter + tinkling shards), the beer, the flick, thrown furniture,
    the tackle, Don't Touch Me, Rage level-ups, and the whole Triple IPA Meltdown (chug, can crush, the big smash, the warning beeps, the final slam).
    No music slot: the sound of breaking furniture is the soundtrack. Synthesised placeholders; every sound is short and capped by cooldowns.
    VOICE: speechSynthesis (may be missing / blocked -> wrapped). Calm lines are low and slow, Rage lines fast and loud. THE ULTIMATE LINE plays on EVERY activation.
@@ -9,6 +9,9 @@
   const now = () => (globalThis.performance ? globalThis.performance.now() : Date.now());
   ['poopy_poke', 'open_slap', 'two_hand_shove', 'finger_flick', 'dont_touch_me'].forEach(id => { A.tables.QUIET[id] = true; });
   const volume = () => (LR.settings && LR.settings.volume != null ? LR.settings.volume : .6);
+  /* glass table shatter: a sharp bright crack, a burst of high noise, then a few falling 'tinkles' */
+  const shatter = (s, g) => { s.noise({ dur: .05, gain: g * 1.1, f0: 9000, f1: 4000, q: 1.5, type: 'highpass' }); s.noise({ dur: .45, gain: g * .7, f0: 7000, f1: 2500, q: .7, type: 'bandpass', delay: .02 });
+    [0, 1, 2, 3, 4, 5].forEach(i => s.tone({ f0: 2600 + ((i * 1733) % 2400), f1: 2400 + ((i * 977) % 2000), dur: .07, gain: g * .22, type: 'sine', delay: .08 + i * .055 })); };
   const crack = (s, g, lo) => { s.noise({ dur: .07, gain: g, f0: 5200, f1: 1800, q: 1.2, type: 'highpass' }); s.tone({ f0: lo || 170, f1: 60, dur: .16, gain: g * 1.2, type: 'square', lp: 900 }); s.noise({ dur: .3, gain: g * .6, f0: 2600, f1: 500, q: .5, delay: .05 }); };   // wood snap + rattling debris
   const boom = (s, g, d) => { s.tone({ f0: 80, f1: 26, dur: d || .6, gain: g }); s.noise({ dur: (d || .6) * .8, gain: g * .5, f0: 2400, f1: 80, q: .5, type: 'lowpass' }); };
 
@@ -19,7 +22,7 @@
       case 'white_1': s.tone({ f0: 360, f1: 170, dur: .05, gain: .09, type: 'triangle' }); s.noise({ dur: .03, gain: .05, f0: 3000, f1: 1500, q: .8 }); break;
       case 'white_2': s.noise({ dur: .07, gain: .12, f0: 2800, f1: 900, q: .5 }); s.tone({ f0: 260, f1: 110, dur: .08, gain: .14 }); break;
       case 'white_3': s.tone({ f0: 160, f1: 55, dur: .2, gain: .32 }); s.noise({ dur: .12, gain: .15, f0: 2200, f1: 500, q: .8 }); break;
-      case 'table_smash': crack(s, .3, 150); boom(s, .35, .4); break;
+      case 'table_smash': shatter(s, .32); boom(s, .3, .35); break;
       case 'flick': s.tone({ f0: 300, f1: 140, dur: .07, gain: .08, type: 'triangle' }); s.noise({ dur: .08, gain: .06, f0: 900, f1: 400, q: 1.2 }); break;     // a wet little splat
       case 'tackle': crack(s, .26, 130); s.tone({ f0: 110, f1: 40, dur: .25, gain: .3 }); break;
       case 'dtm': s.tone({ f0: 140, f1: 50, dur: .3, gain: .36 }); s.noise({ dur: .2, gain: .14, f0: 1600, f1: 300, q: .7 }); break;
@@ -29,7 +32,7 @@
     }
   });
   A.onEvent('table_summon', (ev, s) => { s.noise({ dur: .18, gain: .06, f0: 400, f1: 900, q: 1 }); s.tone({ f0: 160, f1: 220, dur: Math.min(.5, ev.frames / 60), gain: .06, type: 'sawtooth', lp: 700 }); });
-  A.onEvent('table_break', (ev, s) => { crack(s, ev.emp ? .38 : .28, 140); boom(s, ev.emp ? .5 : .32, ev.emp ? .7 : .45); });
+  A.onEvent('table_break', (ev, s) => { shatter(s, ev.emp ? .4 : .3); boom(s, ev.emp ? .5 : .32, ev.emp ? .7 : .45); });
   A.onEvent('ipa_open', (ev, s) => { s.noise({ dur: .08, gain: .1, f0: 5000, f1: 3000, q: 2 }); s.tone({ f0: 1900, f1: 1400, dur: .05, gain: .06, type: 'square', lp: 4000, delay: .05 }); });
   A.onEvent('ipa_drunk', (ev, s) => { for (let i = 0; i < 6; i++) s.tone({ f0: 200 + (i % 3) * 40, f1: 120, dur: .06, gain: .05, delay: i * .05 }); s.tone({ f0: 130, f1: 85, dur: .28, gain: .1, type: 'sawtooth', lp: 500, delay: .36 }); });
   A.onEvent('can_inspect', (ev, s) => { s.tone({ f0: 700, f1: 500, dur: .05, gain: .05, type: 'square', lp: 2000 }); s.tone({ f0: 520, f1: 420, dur: .05, gain: .04, type: 'square', lp: 2000, delay: .1 }); });

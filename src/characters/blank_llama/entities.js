@@ -1,4 +1,4 @@
-/* ==== characters/blank_llama/entities.js — Blank's world objects and event effects (BROWSER) ====
+/* ==== characters/blank_llama/entities.js — Clear's world objects and event effects (BROWSER) ====
    Entity visuals: blank_cell (spreadsheet-cell projectile), blank_item (Grand Exchange item), blank_bottle (the thrown empty bottle), blank_glyph (teleport symbols),
    bath_prop (shelf / mirror / vanity / sink / toilet / towels; also the flying vanity), bath_acc (accessories: Bathroom Barrage + ambient flying).
    Event effects: every ability beat, Optimization, the whole Shelving Incident (bathroom build, shelf tearing, debris, plumbing spray, the WARNED collapse), the rivalry pop-ups.

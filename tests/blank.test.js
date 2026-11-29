@@ -1,4 +1,4 @@
-/* Blank Llama headless tests. Run: node tests/blank.test.js  (pure layers only, Math.random poisoned) */
+/* Clear Llama headless tests. Run: node tests/blank.test.js  (pure layers only, Math.random poisoned) */
 const fs = require('fs'), path = require('path');
 const { load, fresh } = require('./harness.js');
 const LR = load(), sim = LR.sim; LR.strict = true;
@@ -23,9 +23,9 @@ function ultRun(opts) {
 const ev = (log, ty) => log.filter(e => e.type === ty);
 const through = (g, pred, max) => { let n = 0; while (!pred() && n++ < (max || 2600)) g.tick(); return n; };
 
-console.log('Blank Llama — definition');
+console.log('Clear Llama — definition');
 t('registered with the spec text, ratings, slots', () => {
-  ok(Bk); eq(Bk.name, 'Blank Llama'); eq(Bk.archetype, 'Precision-based tactical fighter');
+  ok(Bk); eq(Bk.name, 'Clear Llama'); eq(Bk.archetype, 'Precision-based tactical fighter');
   eq(Bk.description, 'A meticulous spreadsheet enthusiast and RuneScape fanatic who calculates every possible outcome. Give him enough Heineken and a poorly installed floating shelf, however, and all calculations go out the bathroom window.');
   const r = Bk.ratings; eq([r.speed, r.power, r.attackSpeed, r.defense, r.range, r.recovery, r.crowdControl, r.unpredictability, r.difficulty].join(), '7,7,8,7,8,8,8,9,7');
   eq(Bk.ranged.ability, 'spreadsheet_warfare'); eq(Bk.special.ability, 'grand_exchange'); eq(Bk.special2.ability, 'heineken_break'); eq(Bk.splash.ability, 'teleport_tablet'); eq(Bk.ultimate.ability, 'shelving_incident');
@@ -39,7 +39,7 @@ t('voice lines: the spec set, uncensored ultimate lines', () => {
 });
 t('no flatulence or corn vomiting in the kit', () => { const s = JSON.stringify(Bk).toLowerCase(); ok(!/fart|gas|vomit|corn/.test(s)); });
 
-console.log('Blank Llama — Optimization');
+console.log('Clear Llama — Optimization');
 t('levels and attack bonuses', () => {
   const g = duel(); const A = LR.abilities.get('extremely_particular');
   eq(A.levelOf(P, 0), 0); eq(A.levelOf(P, 25), 1); eq(A.levelOf(P, 50), 2); eq(A.levelOf(P, 75), 3);
@@ -59,7 +59,7 @@ t('Heineken Break: +20% Optimization, attack buff, bottle thrown', () => {
   ok(g.m.events.some(e => e.type === 'drink_done')); eq(g.a.cd.special2 > 0, true);
 });
 
-console.log('Blank Llama — abilities');
+console.log('Clear Llama — abilities');
 t('Spreadsheet Warfare: a row of cells, more when optimized, with cooldown', () => {
   const g = duel('training_dummy', 7, 12); g.a.p.opt = 0; run(g.m, 1, { ranged: true }); run(g.m, 60);
   const n0 = g.m.entities.filter(e => e.visual && e.visual.id === 'blank_cell').length + 0; ok(g.a.cd.ranged > 0, 'cooldown');
@@ -85,7 +85,7 @@ t('Perfectly Calculated: perfect window counters, a miss emits #ERROR', () => {
   ok(h.a.p.counterCd > 0 || h.m.events.some(e => e.type === 'calc_error'), 'cooldown');
 });
 
-console.log('Blank Llama — ultimate');
+console.log('Clear Llama — ultimate');
 t('cutscene ~330 frames with the staged drinks and #ERROR sheet', () => {
   const g = ultRun(); g.tick({ ultimate: true }); const n = through(g, () => !g.m.cutscene, 500); ok(n >= 320 && n <= 340, 'frames ' + n);
   eq(ev(g.log, 'blank_drink').length, 4); eq(ev(g.log, 'sheet_errors')[0].errors.join(), '#ERROR!,#REF!,#VALUE!,#DIV/0!'); eq(ev(g.log, 'ult_line')[0].text, 'WHO PUT THESE FUCKING SHELVES HERE?'); ok(ev(g.log, 'bath_build').length === 1);
@@ -122,16 +122,16 @@ t('KO mid-ultimate cleans everything and ends the music', () => {
 });
 t('ultimate respects an ult-disabled setting (no start)', () => { const g = ultRun(); g.a.meter = 0; g.tick({ ultimate: true }); ok(!g.m.cutscene); });
 
-console.log('Blank Llama — rivalry');
+console.log('Clear Llama — rivalry');
 function rival(on) {
   const m = fresh(LR, [{ character: 'blank_llama', controller: 'human' }, { character: 'red_llama', controller: 'bot' }], 5); const [a, b] = m.fighters; a.x = -3; a.z = 0; b.x = 6; b.z = 0; a.meter = 100; a.ultCd = 0; sim.rivalry.enabled = on;
   const log = []; for (let i = 0; i < 1900; i++) { sim.step(m, { 0: i === 0 ? { ultimate: true } : {}, 1: {} }); for (const e of m.events) log.push(e); m.events.length = 0; } sim.rivalry.enabled = true; return { log, a, b };
 }
-t('Red Llama shouts the bathroom lines; Blank never answers', () => { const r = rival(true); const l = r.log.filter(e => e.type === 'rivalry_line'); ok(l.length >= 1, 'lines ' + l.length); ok(l.every(e => /PARENTS|FUCK/.test(e.text)));  });
+t('Red Llama shouts the bathroom lines; Clear never answers', () => { const r = rival(true); const l = r.log.filter(e => e.type === 'rivalry_line'); ok(l.length >= 1, 'lines ' + l.length); ok(l.every(e => /PARENTS|FUCK/.test(e.text)));  });
 t('rivalry is cosmetic: identical damage on or off', () => { const a = rival(true), b = rival(false); eq(Math.round(a.b.dmg), Math.round(b.b.dmg)); ok(b.log.filter(e => e.type === 'rivalry_line').length === 0); });
 
-console.log('Blank Llama — robustness');
-t('AI vs three bots with Blank as a bot is stable (fuzz)', () => {
+console.log('Clear Llama — robustness');
+t('AI vs three bots with Clear as a bot is stable (fuzz)', () => {
   const m = fresh(LR, [{ character: 'blank_llama', controller: 'bot' }, { character: 'red_llama', controller: 'bot' }, { character: 'grey_llama', controller: 'bot' }, { character: 'neon_llama', controller: 'bot' }], 11);
   for (let i = 0; i < 7200; i++) { sim.step(m, {}); m.events.length = 0; } ok(m.frame >= 7200);
 });

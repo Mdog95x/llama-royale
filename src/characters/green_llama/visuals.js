@@ -1,12 +1,12 @@
 /* ==== characters/green_llama/visuals.js — Green Llama's body, poses and per-fighter effects (BROWSER) ====
    Plugs into the shared registries (nothing in the shared renderer mentions Green Llama):
      attackPoses  gm1 / gm2 (jabs) / gm3 (spin kick) / gm4 (finisher), breakdown (huge scream wind-up), duster (dash), beer (chug + throw), propel, brace (Gas Counter)
-     animations   goy_blast (cutscene: shaking, pocket search, no beer, rage up, turn, bend)
-     poseHooks    idle (relaxed, then the shakes by Rage level), taunt (green_taunt), victory, the blast (bent over, aimed), relief
+     animations   goy_blast (cutscene: pause, pocket search, no beer, rage up, turn, bend)
+     poseHooks    idle (relaxed, tenser as Rage builds), taunt (green_taunt), victory, the blast (bent over, aimed), relief
      posePost     fast loping stride; the SHAKES are an upper-body tremble only (movement is never affected)
      charFx       green shirt + jeans + sneakers, a beer can in hand, face states (relaxed -> twitching -> screaming), rage glow + sweat,
                   lightning around him in the ultimate, the exhaust flame while propelling, the green concert lighting, defeat pose
-   Everything here is COSMETIC: the shakes never change what he does. His hit-capsule is the same as every fighter's.
+   Everything here is COSMETIC: poses never change what he does. His hit-capsule is the same as every fighter's.
    Visual look is UNVERIFIED by execution (no GPU / browser in the build environment). */
 (function () {
   const LR = globalThis.LR, R = LR.render, K = LR.greenKit, C = K.C, ID = K.ID, PI = Math.PI, TAU = K.TAU, H = K.H;
@@ -38,9 +38,9 @@
     else if (ph === 'a') { P.rR = lerp(3.0, H, out(p)); P.rS = lerp(.2, .8, p); P.lR = 1.0; P.lean = lerp(-.3, .5, out(p)); P.twist = lerp(.5, -.7, out(p)); P.hip = -.2; }
     else { P.rR = lerp(H, .3, ease(p)); P.lean = lerp(.5, .1, ease(p)); P.twist = lerp(-.7, 0, p); P.hip = lerp(-.2, 0, p); P.lR = .5; }
   };
-  A.breakdown = function (P, ph, p, a) {          // Heavy Beerless Breakdown: shaking fists overhead, a scream, then the slam
+  A.breakdown = function (P, ph, p, a) {          // Heavy Beerless Breakdown: fists raised overhead, a scream, then the slam
     P.rate = .7; P.legA = .3; P.legB = -.3;
-    if (ph === 'w') { const q = ease(p); P.lR = P.rR = lerp(.5, 3.1, q); P.lS = P.rS = .3; P.lean = -.3 * q; P.headX = -.45 * q; P.hip = -.1 * q; P.sway = Math.sin(a.t * 1.1) * .06 * q; }
+    if (ph === 'w') { const q = ease(p); P.lR = P.rR = lerp(.5, 3.1, q); P.lS = P.rS = .3; P.lean = -.3 * q; P.headX = -.45 * q; P.hip = -.1 * q; }
     else if (ph === 'a') { P.lR = P.rR = lerp(3.1, .9, out(p)); P.lean = lerp(-.3, .8, out(p)); P.headX = .25; P.hip = -.35; P.legA = .6; P.legB = -.5; }
     else { P.lR = P.rR = lerp(.9, .3, ease(p)); P.lean = lerp(.8, .1, ease(p)); P.hip = lerp(-.35, 0, p); P.headX = .2 * (1 - p); }
   };
@@ -64,13 +64,12 @@
   /* ---------------------------------------------------------------- the cutscene (lines up with the pure timeline) */
   R.animations.register('goy_blast', (t, def) => {
     const c = def.ultimate.cutscene, P = { rate: .5, legA: .1, legB: -.1, rR: .3, rS: .12, lR: .3, lS: .12, hideHeld: false };
-    const shake = Math.sin(t * 2.6) * clamp((t - c.shakeAt) / 20, 0, 1) * .05;
-    P.sway = shake;
+    P.sway = 0;                                     // no trembling: Green Llama does not get 'the shakes'
     if (t < c.pocketsAt) { P.lR = P.rR = .5; P.lean = .05; }
     else if (t < c.noBeerAt) { const k = Math.floor((t - c.pocketsAt) / 9) % 2; P.lR = k ? -.4 : .2; P.rR = k ? .2 : -.4; P.lS = P.rS = -.25; P.hip = -.05; P.headX = .15; P.lean = .12; P.legA = Math.sin(t * .5) * .1; P.legB = -P.legA; }   // patting every pocket
-    else if (t < c.turnAt) { const q = ease(clamp((t - c.noBeerAt) / 10, 0, 1)); P.lR = P.rR = lerp(.2, 2.6, q); P.lS = P.rS = .6; P.headX = -.45 * q; P.lean = -.15 * q; P.sway = Math.sin(t * 3.3) * .06 * q; }          // NO BEER: arms up, shaking
-    else if (t < c.bendAt) { const q = ease(clamp((t - c.turnAt) / 36, 0, 1)); P.spin = q * PI; P.lR = P.rR = lerp(2.6, .6, q); P.lean = .1 * q; P.headX = lerp(-.45, .1, q); P.sway = Math.sin(t * 3.3) * .04; }              // turns around
-    else { const q = ease(clamp((t - c.bendAt) / 30, 0, 1)); P.spin = PI; P.lean = lerp(.1, 1.0, q); P.hip = -.25 * q; P.lR = P.rR = lerp(.6, -.6, q); P.lS = P.rS = .2; P.headX = -.35 * q; P.legA = .2 * q; P.legB = -.3 * q; P.sway = Math.sin(t * 3.8) * .05; }     // bends over (the camera stays tasteful)
+    else if (t < c.turnAt) { const q = ease(clamp((t - c.noBeerAt) / 10, 0, 1)); P.lR = P.rR = lerp(.2, 2.6, q); P.lS = P.rS = .6; P.headX = -.45 * q; P.lean = -.15 * q; }          // NO BEER: arms up in frustration
+    else if (t < c.bendAt) { const q = ease(clamp((t - c.turnAt) / 36, 0, 1)); P.spin = q * PI; P.lR = P.rR = lerp(2.6, .6, q); P.lean = .1 * q; P.headX = lerp(-.45, .1, q); }              // turns around
+    else { const q = ease(clamp((t - c.bendAt) / 30, 0, 1)); P.spin = PI; P.lean = lerp(.1, 1.0, q); P.hip = -.25 * q; P.lR = P.rR = lerp(.6, -.6, q); P.lS = P.rS = .2; P.headX = -.35 * q; P.legA = .2 * q; P.legB = -.3 * q; }     // bends over (the camera stays tasteful)
     return P;
   });
 
@@ -91,10 +90,10 @@
     }
     if (f.state === 'ult') { info.relief = true; P.rate = .5; P.lR = P.rR = .35; P.lS = P.rS = .2; P.headX = Math.sin(t * .05) * .5; P.lean = -.05; P.hip = 0; return true; }       // relief: looks around
     if (f.state === 'neutral' && f.ground && Math.hypot(f.vx, f.vz) < .012 && !(f.respawnT > 0)) {
-      /* idle: relaxed slouch while satisfied; the shakes build with Rage (cosmetic) */
+      /* idle: relaxed slouch while satisfied; arms tense up a little as Rage builds (cosmetic, no trembling) */
       const sh = lvl >= 3 ? 1 : lvl >= 2 ? .6 : lvl >= 1 ? .2 : 0;
       P.rate = .5; P.hip = -.01 + (lvl >= 1 ? 0 : 0); P.legA = .06; P.legB = -.06; P.lR = P.rR = .35 + sh * .1; P.lS = P.rS = .12 + sh * .12; P.lean = lvl === 0 ? .03 : -.02;
-      P.sway = Math.sin(t * (lvl >= 3 ? 4.2 : 3.0)) * (.01 + sh * .045); if (lvl >= 3) { P.headX = Math.sin(t * 5.1) * .05; P.lR += Math.sin(t * 5.7) * .25; P.rR += Math.cos(t * 6.1) * .25; }
+      P.sway = Math.sin(t * .05) * .01;                                                // slow breathing sway only
       return true;
     }
     return false;
@@ -104,7 +103,6 @@
     const sp = Math.hypot(f.vx, f.vz);
     if (f.state === 'neutral' && f.ground && sp > .012) {                                 // quick lope: shorter, faster steps
       P.legA *= 1.15; P.legB *= 1.15; P.lean += f.sprinting ? .22 : .06; P.hip += Math.abs(Math.sin(rig.phase)) * .015;
-      if (lvl >= 2) P.sway += Math.sin(t * 4) * .02 * (lvl - 1);                          // the shakes carry on while moving (upper body only)
     }
     if (!f.ground && f.state === 'neutral') { if (f.vy > .02) { P.lR = 2.0; P.rR = 2.0; P.legA = .8; P.legB = .3; } }
   });

@@ -21,6 +21,7 @@
   const app = LR.app.create({ mc: LR.profile.matchConfig, training: LR.profile.training });
 
   const inBattle = () => scene === 'battle' && !!match;
+  LR.debug = { get match() { return match; }, get app() { return app; }, get scene() { return scene; }, gfx, get localId() { return localId; } };      // read-only playtest/debug handle (console)
   const input = LR.input.create({
     canvas: gfx.canvas, view,
     onPause(force) {

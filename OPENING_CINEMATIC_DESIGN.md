@@ -18,7 +18,7 @@ Single source of truth: `src/config/cinematic.js` → exported as `OPENING_CINEM
 | Title reveal | `LS_TitleReveal` | 2.7 s |
 | **Total after the logos** | `LS_Opening_Master` | **44.9 s** |
 
-Order: Neon, Black, Blue, Orange, Gold, Red, Green, White, Aqua, Ice, Grey, Blank, Fall.
+Order: Neon, Black, Blue, Orange, Gold, Red, Green, White, Aqua, Ice, Grey, Clear, Fall.
 Each introduction: entrance (0 – 30 %), **name reveal** at 30 % with a hit on the score, **freeze-frame** 320 ms at 45 %, payoff, **transition** in the last 260 ms that the next shot uncovers in its first 200 ms. Grey and Green are longer for their metal breakdowns.
 
 ## 2. Shot-by-shot storyboard
@@ -110,11 +110,11 @@ Each introduction: entrance (0 – 30 %), **name reveal** at 30 % with a hit on 
 - **Browser prototype:** Red with his real ultimate animation (corn), red motion streaks, a flying-yarn wipe.
 
 ### 8. GREEN LLAMA — `LS_Intro_GreenLlama` (17.70 s → 20.25 s, 2.55 s)
-- **Final shot:** Green Llama finishes a beer, finds the can empty, his hands shake; crash zoom to his face; he launches forward on fart propulsion leaving a green trail across the farm. Heavy-metal breakdown.
+- **Final shot:** Green Llama finishes a beer, finds the can empty; crash zoom to his face; he launches forward on fart propulsion leaving a green trail across the farm. Heavy-metal breakdown.
 - **Environment:** Farmyard
 - **Name reveal:** GREEN LLAMA at 0.77 s into the shot; freeze-frame 320 ms at 1.15 s
 - **Dialogue (voice only):** “GOY BLAST!” (the character’s established ultimate line; voice asset `vo_cine_green`)
-- **Animations:** `AS_Green_Drink`, `AS_Green_Shake`, `AS_Green_Propulsion`
+- **Animations:** `AS_Green_Drink`, `AS_Green_Propulsion`
 - **Props:** `SM_BeerCan`
 - **VFX:** `NS_GreenTrail`, `NS_GasCloud`
 - **Camera:** the character’s cutscene camera (front, 6.2 → 4.4 m, lateral 0.6, height 1.7) plus a slow push-in; crash zoom at 35–50 %
@@ -132,8 +132,8 @@ Each introduction: entrance (0 – 30 %), **name reveal** at 30 % with a hit on 
 - **VFX:** `NS_WoodDebris`, `NS_ImpactWhite`
 - **Camera:** the character’s cutscene camera (front, 5.6 → 4.6 m, lateral 0.5, height 1.6) plus a slow push-in
 - **Audio:** music `drive`; SFX `sfx_cine_table_smash`
-- **Transition out:** A plank flies at the lens
-- **Browser prototype:** White with his real ultimate animation (the table smash), slow-motion freeze, flying-plank wipe.
+- **Transition out:** Glass shards fly at the lens
+- **Browser prototype:** White with his real ultimate animation (the table smash), slow-motion freeze, flying-glass wipe.
 
 ### 10. AQUA LLAMA — `LS_Intro_AquaLlama` (22.50 s → 24.75 s, 2.25 s)
 - **Final shot:** In his tire shop Aqua Llama lights cartoon dynamite and tosses it behind him; the blast launches him into flips that end in the seat of a stunt car, which hits a ramp and flies over the camera.
@@ -174,18 +174,18 @@ Each introduction: entrance (0 – 30 %), **name reveal** at 30 % with a hit on 
 - **Transition out:** White flash + screen crack
 - **Browser prototype:** Grey with his real ultimate animation (Misophonia transformation). The score cuts to silence on the chewing, then the biggest breakdown on the roar; shockwave-crack wipe.
 
-### 13. BLANK LLAMA — `LS_Intro_BlankLlama` (29.90 s → 32.15 s, 2.25 s)
-- **Final shot:** Blank Llama tunes a spreadsheet among RPG gear and beer bottles; a calculation error pops; smash-cut to a bathroom where a floating shelf is slightly crooked; he rips it off the wall and toiletries fly.
+### 13. CLEAR LLAMA — `LS_Intro_ClearLlama` (29.90 s → 32.15 s, 2.25 s)
+- **Final shot:** Clear Llama tunes a spreadsheet among RPG gear and beer bottles; a calculation error pops; smash-cut to a bathroom where a floating shelf is slightly crooked; he rips it off the wall and toiletries fly.
 - **Environment:** Desk of spreadsheets, RPG gear, green bottles -> a bathroom with a crooked floating shelf
-- **Name reveal:** BLANK LLAMA at 0.68 s into the shot; freeze-frame 320 ms at 1.01 s
+- **Name reveal:** CLEAR LLAMA at 0.68 s into the shot; freeze-frame 320 ms at 1.01 s
 - **Dialogue (voice only):** “WHO PUT THESE FUCKING SHELVES HERE?” (the character’s established ultimate line; voice asset `vo_cine_blank`)
-- **Animations:** `AS_Blank_Typing`, `AS_Blank_ErrorReact`, `AS_Blank_ShelfRip`
+- **Animations:** `AS_Clear_Typing`, `AS_Clear_ErrorReact`, `AS_Clear_ShelfRip`
 - **Props:** `SM_Desk`, `SM_Monitor`, `SM_FloatingShelf`, `SM_BathroomSet`
 - **VFX:** `NS_SpreadsheetCells`, `NS_WoodDebris`
 - **Camera:** the character’s cutscene camera (front, 6.2 → 4.2 m, lateral 0.35, height 1.6) plus a slow push-in
 - **Audio:** music `drive`; SFX `sfx_cine_keyboard`, `sfx_cine_error_beep`, `sfx_cine_shelf_rip`
 - **Transition out:** Spreadsheet #ERROR cell expands
-- **Browser prototype:** Blank with his real ultimate animation (The Shelving Incident), floating-cell overlay and an expanding #ERROR wipe.
+- **Browser prototype:** Clear with his real ultimate animation (The Shelving Incident), floating-cell overlay and an expanding #ERROR wipe.
 
 ### 14. FALL LLAMA — `LS_Intro_FallLlama` (32.15 s → 34.40 s, 2.25 s)
 - **Final shot:** In a cabin surveillance room full of camera feeds, Fall Llama spots a pixelated rule-breaker, explodes, grabs a megaphone and barks orders as a column of fictional uniformed followers marches behind him with llama / autumn-leaf / camera banners (exaggerated comedy, no real extremist imagery).
@@ -201,7 +201,7 @@ Each introduction: entrance (0 – 30 %), **name reveal** at 30 % with a hit on 
 - **Browser prototype:** Fall with his real ultimate animation, autumn tint, scan-lines, and a giant RULE VIOLATION stamp wipe.
 
 ### 15. MONTAGE — `LS_FinalBattleMontage` (34.40 s → 38.80 s, 4.40 s)
-- **Final shot:** All thirteen converge on the central farmyard. Rapid cuts: guitar, flaming sword, beans, Orange variants, sandstorm, yarn, Green rocketing past, White hurling furniture, Aqua car stunt, Ice teleporting between fighters, Grey transforming, Blank hurling a shelf, Fall commanding followers. Near-misses and rivalry beats, brief slow motion.
+- **Final shot:** All thirteen converge on the central farmyard. Rapid cuts: guitar, flaming sword, beans, Orange variants, sandstorm, yarn, Green rocketing past, White hurling furniture, Aqua car stunt, Ice teleporting between fighters, Grey transforming, Clear hurling a shelf, Fall commanding followers. Near-misses and rivalry beats, brief slow motion.
 - **Camera:** a cut every 330 ms to the next fighter, close front three-quarter, slight push
 - **Audio:** music `full_metal`; SFX `sfx_cine_whoosh_cut`
 - **Transition out:** White flash
@@ -240,11 +240,11 @@ Each introduction: entrance (0 – 30 %), **name reveal** at 30 % with a hit on 
 | `sand` | Gold sand sweep | Gold Llama |
 | `yarn` | A ball of yarn flies at the lens | Red Llama |
 | `cloud` | Green gas cloud fills the screen | Green Llama |
-| `debris` | A plank flies at the lens | White Llama |
+| `debris` | Glass shards fly at the lens | White Llama |
 | `smoke` | White tire smoke | Aqua Llama |
 | `teleport` | Ice-blue sparkle iris | Ice Llama |
 | `quake` | White flash + screen crack | Grey Llama |
-| `error` | Spreadsheet #ERROR cell expands | Blank Llama |
+| `error` | Spreadsheet #ERROR cell expands | Clear Llama |
 | `stamp` | RULE VIOLATION stamp | Fall Llama |
 | `flash` | White flash | farm, montage, group |
 
@@ -263,7 +263,7 @@ Original score, E minor, **138 bpm** (same key and tempo as the menu theme so th
 | 20.3–22.5 s | `drive` | White, Aqua |
 | 24.8 s | `stop_start` | Ice — stabs and silence, teleport sparkle |
 | 27.0 s | `breakdown_grey` | Grey — the music **stops**; chewing; the heaviest breakdown lands on the transformation |
-| 29.9 s | `drive` | Blank |
+| 29.9 s | `drive` | Clear |
 | 32.2 s | `march` | Fall — snare march |
 | 34.4 s | `full_metal` | montage — everything, motif in octaves |
 | 38.8 s | `final_impact` | riser into the charge … |

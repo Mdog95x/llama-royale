@@ -4,7 +4,7 @@
      animations   ipa_meltdown (cutscene: pull the can, chug, crush, rage, the table, the raise, the smash)
      poseHooks    idle gestures (drink, inspect fingers, wipe on shirt, glance at a table), taunt, victory (smashes a table, sits on the remains, drinks), spawn (walks in with a chair), ult-ready (glowing fists)
      charFx       dirty white shirt + stains, brown fingers, a can in hand, a fly swarm around the hands, dirt, rage glow, fists glowing, defeat (collapses onto a table and breaks it)
-   Everything here is COSMETIC. No technology props: wood, beer cans, bare hands. All hygiene visuals are cartoon smudges, never graphic.
+   Everything here is COSMETIC. No technology props: furniture (tables are glass), beer cans, bare hands. All hygiene visuals are cartoon smudges, never graphic.
    Visual look is UNVERIFIED by execution (no GPU / browser in the build environment). */
 (function () {
   const LR = globalThis.LR, R = LR.render, K = LR.whiteKit, C = K.C, ID = K.ID, PI = Math.PI, TAU = K.TAU, H = K.H;
@@ -199,7 +199,7 @@
       const lk = mine ? clamp((ct - cfg.lightsFrom) / 40, 0, 1) : (meltdown ? 1 : 0); S.lk = (S.lk || 0) + (lk - (S.lk || 0)) * .12; if (S.lk < .004) S.lk = 0;
       lights(S, scene, S.lk); if (S.lk > .1) S.spot.position.set(x, 8, z);
       /* ---- victory: a table smashed, he sits on the remains ---- */
-      if (alive && info.win) { if (S.winSmash) { S.winSmash = false; K.splinters(ctx, x + Math.sin(ang) * 1.6, y + .5, z + Math.cos(ang) * 1.6, 40, { speed: 8 }); } if (t % 5 === 0) fx.burst(x, y + 2.6, z, 2, { color: [C.BEER, C.FOAM, 0xffffff], speed: 2.5, up: 3, size: .09, life: .9, grav: 4 }); }
+      if (alive && info.win) { if (S.winSmash) { S.winSmash = false; K.shards(ctx, x + Math.sin(ang) * 1.6, y + .5, z + Math.cos(ang) * 1.6, 40, { speed: 8 }); } if (t % 5 === 0) fx.burst(x, y + 2.6, z, 2, { color: [C.BEER, C.FOAM, 0xffffff], speed: 2.5, up: 3, size: .09, life: .9, grav: 4 }); }
       /* ---- defeat: collapses onto a table, which breaks under him ---- */
       if (!alive && S.def.t >= 0) {
         const d = S.def; d.t++;
@@ -211,7 +211,7 @@
           S.deathTable.visible = d.t < 380; S.deathTable.position.set(gx, 0, gz); S.deathTable.rotation.set(0, S.last.ang + PI / 2, broke ? ease(bk) * .5 : 0); S.deathTable.scale.set(1, broke ? 1 - ease(bk) * .55 : 1, 1);
           rig.group.visible = d.t < 380; rig.group.rotation.set(-q * 1.5, S.last.ang, 0); rig.group.position.set(gx, broke ? .1 : .55 * q, gz); rig.group.scale.setScalar(scl);
           rig.armL.rotation.set(2.4 * q, .3, 0); rig.armR.rotation.set(-1.8 * q, 0, -.4 * q); rig.legL.rotation.x = -.4 * q; rig.legR.rotation.x = .5 * q; rig.upper.rotation.set(0, 0, 0); rig.headG.rotation.set(.3 * q, 0, .3 * q);
-          if (d.t === 24) { K.splinters(ctx, gx, .6, gz, 34, { speed: 6 }); fx.ring('ground', gx, .06, gz, C.WOODL, .3, 2.4, .45, .5); }
+          if (d.t === 24) { K.shards(ctx, gx, .6, gz, 40, { speed: 7 }); fx.ring('ground', gx, .06, gz, C.GLASS, .3, 2.4, .45, .5); }
         }
       }
     }

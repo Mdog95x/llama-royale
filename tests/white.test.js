@@ -29,7 +29,7 @@ console.log('White Llama — definition and rules');
 t('registered, valid, named "White Llama", every ability in its slot, exact suggested description', () => {
   ok(W, 'registered'); eq(W.name, 'White Llama'); eq(W.archetype, 'Destructive heavyweight bruiser'); eq(W.ranged.ability, 'finger_flick'); eq(W.special.ability, 'triple_ipa'); eq(W.special2.ability, 'furniture_throw'); eq(W.splash.ability, 'table_tackle');
   eq(W.shield.tapMove.ability, 'dont_touch_me'); eq(W.passive.ability, 'questionable_hygiene'); eq(W.ultimate.ability, 'ipa_meltdown'); eq(W.ultimate.name, 'The Triple IPA Meltdown'); eq(W.ai, 'white'); eq(W.hudMeter.key, 'rage'); eq(W.hudMeter.icon, 'table');
-  eq(W.description, 'A filthy, technology-rejecting triple IPA enthusiast with a personal vendetta against wooden furniture. His infamous Poopy Fingers are disgusting enough, but when the tables start breaking, nobody is safe.');
+  eq(W.description, 'A filthy, technology-rejecting triple IPA enthusiast with a personal vendetta against glass tables. His infamous Poopy Fingers are disgusting enough, but when the tables start breaking, nobody is safe.');
   eq(W.moves.combo.length, 3); eq(W.moves.combo.map(m => m.id).join(), 'poopy_poke,open_slap,two_hand_shove'); eq(W.moves.heavy.id, 'table_smasher');
 });
 t('ratings follow the brief (7/9/6/9/6/7/9, unpredictability 8, difficulty 5)', () => {

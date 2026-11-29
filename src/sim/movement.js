@@ -103,6 +103,7 @@
     const prev = f.y, vyBefore = f.vy;
     f.x += f.vx + f.kx; f.z += f.vz + f.kz; f.y += f.vy; f.ground = false;
     if (A.blockers) sim.pushOutBlockers(A, f);
+    sim.pushOutSolids(m, f, prev);
     if (f.vy <= 0 && prev >= -.01 && f.y <= 0 && sim.rimDist(A, f.x, f.z) > 0) { f.y = 0; f.vy = 0; f.ground = true; }
     const su = A.stepUp || 0;
     for (const q of A.platforms) {

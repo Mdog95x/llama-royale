@@ -4,6 +4,9 @@
      blast:{x,z,top}       knockout boundary (rectangle) -- falling below killY also knocks out
      stepUp                a platform whose top is at most this much above the feet is stepped onto (ramps = stacks of small steps)
      blockers:[{x,z,r,top}] solid cylinders (silo body) that push fighters out sideways below `top`
+     walls:[{x,z,hw,hd,y0,y1}] solid boxes (barn / shed walls): fighters cannot pass through them between y0 and y1
+     platforms[].solid     a platform standing on the ground is also solid from the side (hay bales, tractor, crates...): you jump ONTO it, not through it
+     props (destructible)  intact fences, crates, barrels, signs, scarecrows and loose bales block walking; a hard-launched fighter crashes through (and breaks them)
      spawns:[{x,z}]        8 ordered spawn points; sim.spawnSet picks the best-spaced subset for fewer players
      respawns:[{x,y,z}]    elevated drop points; sim.pickRespawn chooses by enemy distance and active danger
      majorPlatforms        platforms that count as "the" stage structures (random-step abilities use them)
@@ -67,6 +70,54 @@
         const kn = f.kx * nx + f.kz * nz; if (kn < 0) { f.kx -= kn * nx; f.kz -= kn * nz; }
       }
     }
+  };
+
+  /* ---- solid boxes (walls, the sides of ground-standing platforms, intact props) ----
+     One rule for all of them: push the fighter out along the axis of least penetration and remove the velocity / knockback going
+     into the box, so movement slides along walls instead of sticking. A launched fighter keeps a little rebound (wall bounce). */
+  const FIGHTER_R = .42, FIGHTER_H = 1.8;
+  function pushBox(f, bx, bz, hw, hd, launched) {
+    const R = FIGHTER_R + (f.bodyR || 0) * .5, ex = hw + R - Math.abs(f.x - bx), ez = hd + R - Math.abs(f.z - bz);
+    if (ex <= 0 || ez <= 0) return false;
+    if (ex < ez) {
+      const s = f.x >= bx ? 1 : -1; f.x = bx + s * (hw + R);
+      if (f.vx * s < 0) f.vx = 0;
+      if (f.kx * s < 0) f.kx = launched ? -f.kx * .3 : 0;
+    } else {
+      const s = f.z >= bz ? 1 : -1; f.z = bz + s * (hd + R);
+      if (f.vz * s < 0) f.vz = 0;
+      if (f.kz * s < 0) f.kz = launched ? -f.kz * .3 : 0;
+    }
+    return true;
+  }
+  sim.solidPlatform = q => !!q.solid;
+  const PROP_H = { fence: 1.2, crate: 1.0, barrel: 1.0, loosebale: 1.0, scarecrow: 2.0, sign: 1.8, baleprop: 0, pallet: 0 };   // pallets are flat (walk over); bale props are covered by their solid platform
+  sim.CRASH_SPEED = .55;                                                         // launched-fighter speed (m/frame) that ploughs through scenery
+  /* prev = the fighter's feet height before this frame's move */
+  sim.pushOutSolids = function (m, f, prev) {
+    const A = m.arena, su = A.stepUp || 0, launched = !!f.launched, fast = launched && Math.hypot(f.vx + f.kx, f.vz + f.kz) > sim.CRASH_SPEED;
+    let hit = false;
+    if (A.walls) for (const w of A.walls) if (f.y < w.y1 && f.y + FIGHTER_H > w.y0 && pushBox(f, w.x, w.z, w.hw, w.hd, launched)) hit = true;
+    for (const q of A.platforms) {
+      if (!q.solid) continue;
+      if (prev >= q.top - .05 || f.y >= q.top - .05) continue;                  // above it: that is landing, handled by the platform pass
+      if (q.top - prev <= su) continue;                                          // a low step: walked onto, never a wall
+      if (pushBox(f, q.x, q.z, q.hw, q.hd, launched)) hit = true;
+    }
+    if (m.props && !fast) for (const p of m.props) {
+      if (p.broken) continue; const h = PROP_H[p.kind]; if (!h || f.y >= h - .05 || prev >= h - .05) continue;
+      if (pushBox(f, p.x, p.z, p.hw, p.hd, launched)) hit = true;
+    }
+    f.blockedT = hit ? 8 : Math.max(0, (f.blockedT || 0) - 1);                 // the AI reads this to hop over / around what it ran into
+    return hit;
+  };
+  /* is (x,z) at feet height y inside something solid? (spawn / teleport safety and tests) */
+  sim.insideSolid = function (m, x, z, y) {
+    const A = m.arena; y = y || 0;
+    if (A.walls) for (const w of A.walls) if (y < w.y1 && y + FIGHTER_H > w.y0 && Math.abs(x - w.x) < w.hw && Math.abs(z - w.z) < w.hd) return true;
+    for (const q of A.platforms) if (q.solid && y < q.top - .05 && Math.abs(x - q.x) < q.hw && Math.abs(z - q.z) < q.hd) return true;
+    if (A.blockers) for (const b of A.blockers) if (y < b.top && Math.hypot(x - b.x, z - b.z) < b.r) return true;
+    return false;
   };
 
   /* The structures that "count" for abilities that pick random steps (Neon / Ice): small hay bales and boxes are excluded so those

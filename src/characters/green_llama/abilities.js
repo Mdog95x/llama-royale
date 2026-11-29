@@ -51,7 +51,7 @@
       if (f.state !== 'ult') addRage(m, f, R.perSecond / 60 * (p.drinkT > 0 ? B.rateMult : 1));
       const lvl = levelOf(c, p.rage);
       if (lvl !== p.lvl) { sim.emit(m, { type: 'rage_level', id: f.id, level: lvl, name: c.levels[lvl].name, up: lvl > p.lvl, x: f.x, y: f.y, z: f.z }); p.lvl = lvl; }
-      p.shake = p.drinkT > 0 || p.relaxT > 0 ? 0 : lvl;                                              // cosmetic only: how much he shakes (the renderer reads this)
+      p.shake = 0;                                              // kept for save/replay compatibility: Green Llama no longer trembles
       const L = c.levels[lvl];
       f.mod.dmg = L.dmg; f.mod.atk = L.atk; f.mod.speed = Math.min(R.speedCap, L.speed + (p.momT > 0 ? R.momentum.speed : 0));
       f.mod.res = L.res + (p.drinkT > 0 ? B.res : 0);
@@ -90,12 +90,12 @@
     }
   });
 
-  /* idle gestures: casual beer, laughter, accidental toots, pocket checks, shaky fists (cosmetic; the renderer reads f.p.gest) */
+  /* idle gestures: casual beer, laughter, accidental toots, pocket checks, raised fists (cosmetic; the renderer reads f.p.gest) */
   function tickGesture(m, f, c) {
     const p = f.p, G = c.celebrate;
     if (p.gestT > 0) { p.gestT--; if (f.state !== 'neutral' || !f.ground || f.idleT < 2) { p.gestT = 0; p.gest = null; } else if (p.gestT === 0) p.gest = null; }
     else if (f.state === 'neutral' && f.ground && f.idleT >= p.gestAt && f.tauntT <= 0) {
-      const K = [['beer', 'laugh', 'toot'], ['pockets', 'beer', 'toot'], ['shake', 'pockets', 'toot'], ['rage', 'shake']][p.lvl || 0], kind = K[ri(m, 0, K.length - 1)];
+      const K = [['beer', 'laugh', 'toot'], ['pockets', 'beer', 'toot'], ['pockets', 'rage', 'toot'], ['rage', 'pockets']][p.lvl || 0], kind = K[ri(m, 0, K.length - 1)];
       p.gest = kind; p.gestT = ri(m, G.idleFrames[0], G.idleFrames[1]); p.gestAt = ri(m, G.idleAfter[0], G.idleAfter[1]); f.idleT = 0;
       sim.emit(m, { type: 'green_gesture', id: f.id, kind, x: f.x, y: f.y, z: f.z });
       if (kind === 'toot') { sim.emit(m, { type: 'toot', id: f.id, x: f.x, y: f.y, z: f.z }); say(m, f, 'toot'); } else if (kind === 'beer') say(m, f, 'beer'); else say(m, f, kind === 'rage' || kind === 'shake' ? 'rage' : 'idle');
@@ -237,7 +237,7 @@
     },
     cutsceneTick(m, f, c, t) {
       const S = c.cutscene, pos = { owner: f.id, x: f.x, y: f.y, z: f.z };
-      if (t === S.shakeAt) sim.emit(m, Object.assign({ type: 'goy_shake' }, pos));
+      if (t === S.pauseAt) sim.emit(m, Object.assign({ type: 'goy_pause' }, pos));
       if (t === S.pocketsAt) sim.emit(m, Object.assign({ type: 'goy_pockets' }, pos));
       if (t === S.noBeerAt) { sim.emit(m, Object.assign({ type: 'goy_nobeer' }, pos)); sayId(m, f, 'anyone'); }
       if (t === S.rageMaxAt) { f.p.rage = defOf(f).passive.rage.max; sim.emit(m, Object.assign({ type: 'rage_max' }, pos)); }

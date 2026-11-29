@@ -8,7 +8,7 @@
        E Executive Escort (two guards carry him: recovery, once per airtime); tap shield = Actually, You're Wrong (counter window, a red X).
      * F The Fourth Llama Reich: security-monitor cutscene -> ~11 s of FULL control in the `reich` form (+20% attack, +20% knockback resistance) while marching groups (WARNED lanes), cameras and signs fill the
        arena in 3 phases (the last adds a parade float) -> The Final Decree (a warned stamp) -> everything disappears. Nothing is ever unavoidable and nothing permanently immobilises anyone.
-     * Reusable rivalry system (sim/rivalry.js): event-triggered cosmetic shouts toward Blue / Blank / Ice Llama; never a combat bonus.
+     * Reusable rivalry system (sim/rivalry.js): event-triggered cosmetic shouts toward Blue / Clear / Ice Llama; never a combat bonus.
    Every number below is provisional until Unreal playtesting. */
 (function () {
   const LR = globalThis.LR;

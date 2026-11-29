@@ -114,13 +114,31 @@ t('recovery: every one of the 13 characters can get back onto the farmyard from 
 });
 
 console.log('Collision, ramps and platform accessibility');
-t('ramps are walkable: walking east along z=-8 climbs the 0.5 m step then the porch deck without jumping', () => {
-  const m = mk(['neon_llama', 'training_dummy']); const f = m.fighters[0]; m.fighters[1].x = 20; m.fighters[1].z = 15; f.x = -8; f.z = -8; f.y = 0; f.ground = true; f.inv = 0;
+t('ramps are walkable: walking west along z=-7.5 climbs the 0.5 m step then the porch deck without jumping', () => {
+  const m = mk(['neon_llama', 'training_dummy']); const f = m.fighters[0]; m.fighters[1].x = 20; m.fighters[1].z = 15; f.x = -8; f.z = -7.5; f.y = 0; f.ground = true; f.inv = 0;
   let maxY = 0; for (let i = 0; i < 200 && f.x > -14; i++) { maxY = Math.max(maxY, f.y); sim.step(m, { 0: { mx: -1 } }); } ok(f.x < -13 && Math.abs(f.y - 1.0) < .01 && f.ground, 'ends on the porch deck: x=' + f.x.toFixed(1) + ' y=' + f.y.toFixed(2)); ok(maxY < 1.01, 'never jumped');
 });
-t('barn interior is open: a fighter walks straight through the barn footprint at ground level (no collision traps), and under the hayloft', () => {
-  const m = mk(['neon_llama', 'training_dummy']); const f = m.fighters[0]; m.fighters[1].x = 20; m.fighters[1].z = 15; f.x = -10; f.z = -13.5; f.ground = true; f.inv = 0;
-  run(m, 70, { 0: { mx: -1 } }); ok(f.x < -22 && Math.abs(f.y) < .01, 'crossed the barn at ground level');
+t('barn walls are solid: walking into the east wall stops at it (slides, never sticks or tunnels); the front door lets you in and you can walk under the hayloft', () => {
+  const m = mk(['neon_llama', 'training_dummy']); const f = m.fighters[0]; m.fighters[1].x = 20; m.fighters[1].z = 15; f.x = -8.4; f.z = -13.5 + 4; f.ground = true; f.inv = 0;
+  run(m, 70, { 0: { mx: -1 } }); ok(f.x > -10 && f.x < -9.3, 'stopped by the east wall at x=' + f.x.toFixed(2));
+  f.x = -9.2; f.z = -16.8; run(m, 40, { 0: { mx: -1, mz: .6 } }); ok(f.x > -10 && f.z > -16.8, 'slides along the wall instead of sticking');
+  f.x = -17; f.z = -5; f.y = 0; f.vx = f.vz = 0; f.ground = true; run(m, 30, { 0: { mz: -1 } }); ok(f.z > -6.6, 'the porch is solid: blocked at z=' + f.z.toFixed(2)); f.jumps = 2; run(m, 1, { 0: { mz: -1, jump: true } }); run(m, 60, { 0: { mz: -1 } }); ok(f.z < -10.5, 'hops onto the porch and walks in through the door z=' + f.z.toFixed(2));
+  run(m, 60, { 0: { mz: -1 } }); ok(f.z < -17.5 && f.z > -18.5 && Math.abs(f.y) < .01, 'under the hayloft up to the back wall z=' + f.z.toFixed(2));
+  ok(!sim.insideSolid(m, f.x, f.z, f.y), 'never inside a solid');
+});
+t('solid obstacles: hay bales, the tractor and intact fences block walking but can be jumped onto; a hard-launched fighter crashes through a fence', () => {
+  const m = mk(['neon_llama', 'training_dummy']); const f = m.fighters[0]; m.fighters[1].x = 20; m.fighters[1].z = -15; f.inv = 0;
+  f.x = 18; f.z = .5; f.y = 0; f.ground = true; run(m, 50, { 0: { mx: -1 } }); ok(f.x > 15.5 + 1.2 && Math.abs(f.y) < .01, 'blocked by the hay bale at x=' + f.x.toFixed(2));
+  f.x = 18; f.z = .5; f.y = 0; f.ground = true; f.jumps = 2; run(m, 1, { 0: { mx: -1, jump: true } }); run(m, 40, { 0: { mx: -1 } }); ok(f.x < 17.2, 'jumped onto / over it x=' + f.x.toFixed(2));
+  f.x = -20; f.z = 11; f.y = 0; f.vx = f.vz = 0; f.ground = true; run(m, 50, { 0: { mz: 1 } }); ok(f.z < 14.5 - .9, 'blocked by the tractor z=' + f.z.toFixed(2));
+  const fence = m.props.filter(p => p.kind === 'fence' && !p.broken && Math.abs(p.z) > Math.abs(p.x)).sort((a, b) => Math.abs(a.x) - Math.abs(b.x))[0]; f.x = fence.x; f.z = fence.z - 3; f.y = 0; f.vx = f.vz = 0; f.ground = true; run(m, 60, { 0: { mz: 1 } }); ok(f.z < fence.z - fence.hd, 'blocked by an intact fence');
+  f.launched = true; f.state = 'hitstun'; f.stun = 60; f.kz = 1.2; f.kx = 0; f.y = .5; run(m, 6); ok(fence.broken && f.z > fence.z, 'launched through the fence (it breaks) z=' + f.z.toFixed(2));
+});
+t('nothing solid is placed on a spawn or respawn point, and every solid platform can still be stood on', () => {
+  for (const roster of [['neon_llama', 'training_dummy'], ['neon_llama', 'blue_llama', 'red_llama', 'gold_llama']]) { const m = mk(roster); const A = m.arena, size = A.size;
+    A.spawns.forEach(s => ok(!sim.insideSolid(m, s.x, s.z, 0), size + ' spawn ' + s.id + ' clear'));
+    A.platforms.filter(q => q.solid && !A.platforms.some(o => o !== q && o.solid && o.top > q.top && Math.abs(o.x - q.x) < o.hw && Math.abs(o.z - q.z) < o.hd)).forEach(q => ok(!sim.insideSolid(m, q.x, q.z, q.top + .01), size + ' ' + q.id + ' top is standable'));
+  }
 });
 t('the silo body is solid below its deck (a fighter is pushed out, never trapped) and the deck above it is walkable', () => {
   const m = mk(['neon_llama', 'training_dummy']); const f = m.fighters[0]; m.fighters[1].x = 20; m.fighters[1].z = 15;
@@ -137,6 +155,9 @@ function tryEdge(char, A, from, to, trace) {
     const dx = -Math.sign(to.x || 1), dz = 0; sx = cl(0, to.x, to.hw + 1.2 * 0) ; sx = to.x + (to.x > 0 ? -1 : 1) * (to.hw + 1.2); sz = to.z; sy = 0;
     if (Math.abs(sx) > A.rect.hx - 1) sx = to.x + Math.sign(to.x) * (to.hw + 1.2);
     void dx; void dz;
+    /* walls: start from a side of the target whose approach is not walled off (e.g. the barn hay is reached from inside the barn) */
+    const clearPath = (x, z) => { if (Math.abs(x) > A.rect.hx - .8 || Math.abs(z) > A.rect.hz - .8) return false; for (let k = 0; k <= 10; k++) { const px = x + (to.x - x) * k / 10 * .7, pz = z + (to.z - z) * k / 10 * .7; if (sim.insideSolid(m, px, pz, 0) && !(Math.abs(px - to.x) < to.hw && Math.abs(pz - to.z) < to.hd)) return false; } return true; };
+    if (!clearPath(sx, sz)) { const c = [[to.x + to.hw + 1.2, to.z], [to.x - to.hw - 1.2, to.z], [to.x, to.z + to.hd + 1.2], [to.x, to.z - to.hd - 1.2]].find(([x, z]) => clearPath(x, z)); if (c) { sx = c[0]; sz = c[1]; } }
   } else { sx = cl(to.x, from.x, from.hw - .25); sz = cl(to.z, from.z, from.hd - .25); sy = from.top; }
   f.x = sx; f.z = sz; f.y = sy; f.ground = true; f.vy = 0; f.jumps = sim.defOf(f).stats.jumps;
   const tx = cl(f.x, to.x, to.hw - .4), tz = cl(f.z, to.z, to.hd - .4), need = to.top - sy;

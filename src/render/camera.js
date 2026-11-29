@@ -54,6 +54,11 @@
           for (let i = 0; i < 3; i++) { pos[i] += (cutPos[i] - pos[i]) * e; look[i] += (cutLook[i] - look[i]) * e; }
           fov += (cutFov - fov) * e;
         }
+        if (!(isFinite(pos[0]) && isFinite(pos[1]) && isFinite(pos[2]) && isFinite(look[0]) && isFinite(look[1]) && isFinite(look[2]))) {   // self-heal: a NaN anywhere used to stick forever (screen = sky colour)
+          init = false; blend = 0; curDist = 9; lookX = lookZ = 0; if (!isFinite(view.yaw)) view.yaw = 0; if (!isFinite(view.pitch)) view.pitch = .45;
+          if (typeof console !== 'undefined') console.warn('[camera] non-finite camera state reset');
+          return;
+        }
         cam.position.set(pos[0], pos[1], pos[2]); cam.lookAt(look[0], look[1], look[2]);
         if (Math.abs(cam.fov - fov) > .01) { cam.fov = fov; cam.updateProjectionMatrix(); }
       },

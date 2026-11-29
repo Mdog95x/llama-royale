@@ -90,7 +90,7 @@
   };
   /* a cabin-committee member: a little llama-ish figure with a clipboard and rulebook; original look, orange vest, NO uniform of any real force */
   K.member = function (rule) {
-    const g = new THREE.Group(), body = new THREE.Group(); body.userData.body = body;
+    const g = new THREE.Group(), body = new THREE.Group(); g.userData.body = body;
     K.parts([['cyl', C.ORANGE, .26, .38, .22, 0, .55, 0], ['sph', C.PAPER, .17, .17, .17, 0, 1.05, 0], ['cyl', C.BURG, .14, .05, .14, 0, 1.2, 0], ['cyl', C.BROWN, .09, .36, .09, -.1, .2, 0], ['cyl', C.BROWN, .09, .36, .09, .1, .2, 0], ['box', C.PAPER, .2, .26, .03, .24, .65, .1], ['box', C.BURG, .16, .22, .03, -.24, .65, .1]], body);
     const brow = K.part(['box', C.BROWN, .16, .02, .02, 0, 1.1, .16]); body.add(brow); g.add(body); return g;
   };

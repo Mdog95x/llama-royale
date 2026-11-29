@@ -70,6 +70,11 @@
     return false;
   }
 
+  function inWall(A, e) {
+    if (!A.walls) return false;
+    for (const w of A.walls) if (e.y >= w.y0 && e.y < w.y1 && Math.abs(e.x - w.x) < w.hw && Math.abs(e.z - w.z) < w.hd) return true;
+    return false;
+  }
   function detonate(m, e) {
     const c = e.explode;
     sim.emit(m, { type: 'explosion', x: e.x, y: e.y, z: e.z, radius: c.radius, fx: c.fx || null, owner: e.owner });
@@ -121,6 +126,10 @@
       }
       if (!gone && e.fuse != null) { if (e.age >= e.fuse) { detonate(m, e); gone = true; } else if (e.y < A.killY) gone = true; }          // a timed bomb
       if (!gone && e.explode && e.fuse == null && onSurface(m, e, py)) { detonate(m, e); gone = true; }
+      if (!gone && e.shape && e.despawnOnHit && !e.zone && !(e.shape.type === 'box' && Math.hypot(e.vx, e.vz) > .2) && inWall(A, e)) {     // projectiles stop at barn / shed walls (vehicles and puddles don't)
+        if (e.explode) detonate(m, e); else sim.emit(m, { type: 'projectile_wall', x: e.x, y: e.y, z: e.z, owner: e.owner, v: e.visual });
+        gone = true;
+      }
       if (!gone && e.hit && e.shape && e.fuse == null && sim.decoyShot(m, m.fighters[e.owner], e.x, e.y, e.z) && e.despawnOnHit) gone = true;   // a shot that strikes a decoy
       if (!gone && (e.hit || e.explode) && e.fuse == null) {
         const owner = m.fighters[e.owner], sp = Math.hypot(e.vx, e.vz) || 1, dir = { x: e.vx / sp, z: e.vz / sp };

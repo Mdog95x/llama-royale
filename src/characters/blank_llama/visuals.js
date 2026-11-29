@@ -1,5 +1,5 @@
-/* ==== characters/blank_llama/visuals.js — Blank's body, poses and per-fighter effects (BROWSER) ====
-   Plugs into the shared registries (nothing in the shared renderer mentions Blank Llama):
+/* ==== characters/blank_llama/visuals.js — Clear's body, poses and per-fighter effects (BROWSER) ====
+   Plugs into the shared registries (nothing in the shared renderer mentions Clear Llama):
      props         blank_laptop, blank_sword, blank_bottle_held, blank_calc, blank_tablet, blank_shelfhold
      attackPoses   bpunch / bcalc / blaptop (combo), bsword (Critical Hit), bsheet, bexchange, bdrink, btablet, bcalc_guard, then the drunk set: bswing / bupper / bslam / brip / bthrow / bvanity / bcharge / bshield
      animations    blank_ult (the whole cutscene: desk, drinks, rage, stare, rip), blank_taunt

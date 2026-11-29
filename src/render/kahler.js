@@ -87,8 +87,8 @@
       for (let k = 0; k < 4; k++) box(13, .22, .22, mat(C.woodDk), bx, 5.5, -17.5 + k * 1.6, barn, false);
       for (let k = 0; k < 6; k++) box(R(1, 1.8), R(.5, .9), R(1, 1.6), mat(C.hay), bx - 5.5 + k * 2, 3.95, R(-18, -14), barn);
       /* porch deck, ramps (0.5 m steps), exterior ladder, tools */
-      box(10, 1.0, 2.0, mat(C.wood), -17, .5, -8.0, barn); box(1.6, .5, 2.0, mat(C.wood), -11.2, .25, -8.0, barn); box(1.6, .5, 2.0, mat(C.wood), -22.8, .25, -8.0, barn);
-      for (let k = 0; k < 9; k++) box(.1, 1.0, .1, mat(C.woodDk), -21.8 + k * 1.1, 1.5, -7.1, barn, false); box(10, .1, .1, mat(C.woodDk), -17, 2.0, -7.1, barn, false);            // porch rail
+      box(10, 1.0, 2.0, mat(C.wood), -17, .5, -7.5, barn); box(1.6, .5, 2.0, mat(C.wood), -11.2, .25, -7.5, barn); box(1.6, .5, 2.0, mat(C.wood), -22.8, .25, -7.5, barn);      // porch in front of the (solid) front wall
+      for (let k = 0; k < 9; k++) box(.1, 1.0, .1, mat(C.woodDk), -21.8 + k * 1.1, 1.5, -6.6, barn, false); box(10, .1, .1, mat(C.woodDk), -17, 2.0, -6.6, barn, false);            // porch rail
       [[-8.9, -13, 1.2], [-8.9, -15, 2.4]].forEach(([x, z, top]) => { box(1.6, top, 1.6, mat(C.wood), x, top / 2, z, barn); });                                         // ladder as a stair of wooden steps
       for (let k = 0; k < 8; k++) box(.08, .08, 1.5, mat(C.woodDk), -9.7, .4 + k * .33, -14, barn, false);
       cyl(.35, .35, .9, 10, mat(C.metalDk), -21.5, .45, -6.8, barn); box(.12, 1.5, .12, mat(C.woodDk), -22.2, .75, -6.7, barn, false); box(.5, .1, .1, mat(C.metal), -22.2, 1.5, -6.7, barn, false);   // barrel + pitchfork

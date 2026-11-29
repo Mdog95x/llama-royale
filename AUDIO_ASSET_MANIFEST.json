@@ -455,11 +455,11 @@
     },
     {
       "id": "vo_cine_blank",
-      "character": "Blank Llama",
+      "character": "Clear Llama",
       "line": "WHO PUT THESE FUCKING SHELVES HERE?",
-      "shot": "LS_Intro_BlankLlama",
+      "shot": "LS_Intro_ClearLlama",
       "browser": "subtitle only",
-      "ue5": "SW_VO_Cine_BlankLlama",
+      "ue5": "SW_VO_Cine_ClearLlama",
       "bus": "SC_Voice",
       "subtitle": true
     },
@@ -737,10 +737,10 @@
     },
     {
       "id": "mus_vic_stinger_blank",
-      "character": "Blank Llama",
+      "character": "Clear Llama",
       "feel": "office",
       "browser": "audio/victoryaudio.js stinger()",
-      "ue5": "SW_Mus_VicStinger_BlankLlama",
+      "ue5": "SW_Mus_VicStinger_ClearLlama",
       "bus": "SC_Music"
     },
     {

@@ -38,7 +38,7 @@ Compact ground **48 × 39 m**, built from the same platform / prop definitions (
 
 | Structure | Platforms (top, m) | Routes (all verified by simulation with the real movement code) |
 |---|---|---|
-| Red barn (open interior; no side collision) | porch 1.0, loft 3.6, roof south/north 6.2, ridge 7.0 | ramp step 0.5 → porch; hay stacks 1.2 → 2.4 → loft; exterior ladder-stairs 1.2 → 2.4 → loft; loft → roof; silo deck → roof |
+| Red barn (solid walls, front door x -20..-14) | porch 1.0, loft 3.6, roof south/north 6.2, ridge 7.0 | ramp step 0.5 → porch; hay stacks 1.2 → 2.4 → loft; exterior ladder-stairs 1.2 → 2.4 → loft; loft → roof; silo deck → roof |
 | Grain silo | maintenance deck 4.4 (body is a solid cylinder below the deck) | stairs 1.6 → 3.2 → deck; barn roof → deck |
 | Equipment shed | roof 3.8; tyre stacks 0.9/1.8, bench 1.1, shelf 2.2 | tyres → roof; bench → shelf → roof; jump + double jump from the ground |
 | Tractor area | hood 1.7, cab 3.0, trailer 1.2 | ground → hood → cab; trailer → hood |
@@ -48,12 +48,12 @@ Compact ground **48 × 39 m**, built from the same platform / prop definitions (
 Reach limits used by the validators (below every character's measured value): single jump 2.2 m, double jump 4.4 m, horizontal gap 2.5 m, step-up 0.55 m.
 Highest standard platform 7.0 m (spec: 6–8 m). Every major elevated area has ≥ 2 independent routes, also after every destructible is removed.
 
-**Collision model.** Platforms are one-way, top-only boxes (as in the original stage). Ramps are stacks of 0.5 m steps (`stepUp`). Barn walls, shed walls and the tractor body are **visual only** — a deliberate choice so there can be no collision trap; the silo tank is the one solid (cylinder pushes out, never traps). Real side collision with nav-validated openings belongs in the Unreal pass.
+**Collision model.** Raised slabs (hayloft, roofs, silo deck, shed roof) are one-way, top-only platforms. Ramps are stacks of 0.5 m steps (`stepUp`). Everything that stands on the ground is SOLID from the side (`walls` for the barn and shed; `solid: true` platforms for bales, stacks, tractor, trailer, crates, tires, bench, shelf, steps, porch, wagon; intact destructible props): fighters are pushed out along the shortest axis and slide along surfaces, so nothing can trap them (tests check spawns, standable tops and wall-aware routes). Hard-launched fighters crash through props; walls give a small rebound. Projectiles stop at walls; ultimate vehicles do not. The silo tank stays a solid cylinder.
 
 ## 3. Boundaries, knockouts, recovery
 - Walkable ground is the rectangle; beyond it: grass embankment → ditch → farmland (visual only; no floor in the sim).
 - Knockout = blast zone **14 m** beyond the edge on all four sides (compact 12 m), ceiling 42 m, fall line y < −14 — same stock rules as before (`sim.blasted`).
-- Perimeter fences, embankment and ditch communicate the edge; fences have no collision and never block a knockout.
+- Perimeter fences, embankment and ditch communicate the edge; intact fence sections block walking (jump over them), but a launched fighter crashes straight through, so they never block a knockout.
 - Existing HUD off-screen indicators are untouched; new **RECOVER!** (past the rim) and **DANGER — KO ZONE** (≤ 7 m from the blast boundary) notices + warning sound come from `hud/model.js`.
 - Recovery check: all 13 characters return to the farmyard from 2.5 m past the edge with jump + double jump + steering (`tests/kahler.test.js`).
 

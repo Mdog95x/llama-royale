@@ -18,7 +18,7 @@
     id: 'green_llama',
     name: 'Green Llama',
     title: 'The Fastest Llama Alive',
-    description: 'The fastest Llama alive is surprisingly laid-back, provided there’s plenty of beer. When the beer runs out, the shakes begin, the heavy metal starts playing, and the battlefield prepares for the longest and most devastating fart imaginable: the Goy Blast.',
+    description: 'The fastest Llama alive is surprisingly laid-back, provided there’s plenty of beer. When the beer runs out, the rage builds, the heavy metal starts playing, and the battlefield prepares for the longest and most devastating fart imaginable: the Goy Blast.',
     archetype: 'High-speed rushdown fighter',
     color: GREEN,
     accent: 0xf2e03a,
@@ -27,7 +27,7 @@
     tips: [
       'Click x4: Green Machine. Two quick punches, a spinning kick, then a finisher that launches. Short reach: stay on them.',
       'Hold click: Beerless Breakdown. A readable two-handed smash with an expanding shockwave. Stronger at high Rage, wide open if it misses.',
-      'Rage rises while you go without beer: 25 Getting Thirsty (+5% power), 50 The Shakes (+10% power, +5% attack speed), 75 Absolute Rage (+15% power, +10% attack speed, +5% speed, a little less knockback resistance).',
+      'Rage rises while you go without beer: 25 Getting Thirsty (+5% power), 50 Running Dry (+10% power, +5% attack speed), 75 Absolute Rage (+15% power, +10% attack speed, +5% speed, a little less knockback resistance).',
       'G Emergency Beer: chug to cut Rage by 35 and get a short defensive buff. The drink is short, but a strong hit still interrupts it.',
       'Q Crop Duster: a fast dash that leaves green gas clouds. Jump or dodge around them.',
       'E Fart Propulsion: a rocket dash (aim up in the air to recover). Once per airtime, shared with Crop Duster.',
@@ -37,14 +37,14 @@
     ratings: { speed: 10, power: 7, attackSpeed: 10, defense: 5, range: 5, recovery: 9, crowdControl: 8, unpredictability: 9, difficulty: 7 },
     abilityText: [
       { name: 'Green Machine (click)', text: 'A lightning-fast four-hit combo: left punch, right punch, spinning kick and a launching finisher. Also running and airborne attacks. Faster and meaner at high Rage.' },
-      { name: 'Beerless Breakdown (hold)', text: 'He shakes with rage, then delivers a devastating two-handed strike with an expanding green shockwave. Stronger at higher Rage. A readable windup; if it misses he is vulnerable.' },
-      { name: 'Emergency Beer (G)', text: 'Pulls out a beer, cracks it open and chugs it. Rage -35, brief damage reduction and knockback resistance, the shaking calms down, and the empty can is thrown as a small projectile. Short and punishable.' },
+      { name: 'Beerless Breakdown (hold)', text: 'He raises both fists in rage, then delivers a devastating two-handed strike with an expanding green shockwave. Stronger at higher Rage. A readable windup; if it misses he is vulnerable.' },
+      { name: 'Emergency Beer (G)', text: 'Pulls out a beer, cracks it open and chugs it. Rage -35, brief damage reduction and knockback resistance, he calms right down, and the empty can is thrown as a small projectile. Short and punishable.' },
       { name: 'Crop Duster (Q)', text: 'A fast dash that leaves a trail of green gas clouds: minor periodic damage and a small shove. His speed is kept. Jump or dodge around the clouds; they fade on their own.' },
       { name: 'Fart Propulsion (E)', text: 'A concentrated fart that rockets him in the chosen direction (aim upward in the air to recover). Damages opponents caught behind him, leaves an exhaust trail. Once per airtime.' },
       { name: 'Gas Counter (tap shield)', text: 'He braces. If an opponent hits him in the window, a sudden fart explosion interrupts the attack and launches everyone nearby. If not: a small disappointing fart, a shrug and a smile.' },
       { name: 'Natural Speed (passive)', text: 'Dodging and finishing combos add Rage; movement-based hits give a short, capped momentum bonus. Casual cosmetics: beer sips, laughter, accidental toots, pocket checks and shaky hands.' }
     ],
-    ultimateText: 'He stops, shakes and searches his pockets: no beer. Rage maxes out, the arena goes silent, heavy metal begins, green lightning strikes and he unleashes one impossibly long, continuous fart for about ten seconds. Aim it with your orientation: it grows through Ignition, Maximum Pressure and Goy Overdrive. After a comedic silence comes one tiny squeak, a clearly warned delayed explosion, and a very casual beer.',
+    ultimateText: 'He stops and searches his pockets: no beer. Rage maxes out, the arena goes silent, heavy metal begins, green lightning strikes and he unleashes one impossibly long, continuous fart for about ten seconds. Aim it with your orientation: it grows through Ignition, Maximum Pressure and Goy Overdrive. After a comedic silence comes one tiny squeak, a clearly warned delayed explosion, and a very casual beer.',
 
     appearance: {
       model: 'humanoid', scale: 1.0, widthMul: .92,
@@ -137,7 +137,7 @@
       levels: [
         { at: 0, name: 'Satisfied', dmg: 0, atk: 0, speed: 0, res: 0 },
         { at: 25, name: 'Getting Thirsty', dmg: .05, atk: 0, speed: 0, res: 0 },
-        { at: 50, name: 'The Shakes', dmg: .10, atk: .05, speed: 0, res: 0 },
+        { at: 50, name: 'Running Dry', dmg: .10, atk: .05, speed: 0, res: 0 },
         { at: 75, name: 'Absolute Rage', dmg: .15, atk: .10, speed: .05, res: -.1 }
       ],
       breakdown: { dmgPerRage: .003, kbPerRage: .0022 },               // Beerless Breakdown: up to +30% damage and +22% knockback at 100 Rage
@@ -146,18 +146,18 @@
         lines: {
           anyone: 'Anyone got a beer?', goodone: "That's a good one.", another: 'Here comes another.', cheers: 'Cheers.', bad: "Oh, that's a bad one.", better: 'Much better.',
           long: 'That was a long one.', metal: 'Put some metal on.', inme: "I've got another one in me.", impressive: "That's impressive.",
-          need: 'I NEED A BEER!', where: "WHERE'S MY BEER?!", shakes: "I'm getting the shakes!", somebody: 'SOMEBODY GET ME A BEER!', turnup: 'TURN THAT SHIT UP!', comes: 'HERE IT COMES!',
+          need: 'I NEED A BEER!', where: "WHERE'S MY BEER?!", somebody: 'SOMEBODY GET ME A BEER!', turnup: 'TURN THAT SHIT UP!', comes: 'HERE IT COMES!',
           goy: 'GOY BLAST!', more: "There's still more!", notdone: "I'm not done yet!"
         },
         groups: { idle: ['anyone', 'cheers', 'inme', 'metal'], combo: ['goodone', 'impressive', 'another'], ko: ['impressive', 'goodone'], toot: ['bad', 'long'], beer: ['better', 'cheers'],
-          rage: ['need', 'where', 'shakes', 'somebody', 'turnup'], heavy: ['comes'], counter: ['impressive'], prop: ['another'] }
+          rage: ['need', 'where', 'somebody', 'turnup'], heavy: ['comes'], counter: ['impressive'], prop: ['another'] }
       },
       celebrate: { idleAfter: [360, 720], idleFrames: [90, 150], celebrate: 150 }
     },
 
     hudMeter: {
       label: 'RAGE', key: 'rage', max: 100, icon: 'can', color: '#4cc36b', empowerAt: 75, invert: true,
-      levels: [{ at: 0, name: 'Satisfied' }, { at: 25, name: 'Getting Thirsty' }, { at: 50, name: 'The Shakes' }, { at: 75, name: 'Absolute Rage' }]
+      levels: [{ at: 0, name: 'Satisfied' }, { at: 25, name: 'Getting Thirsty' }, { at: 50, name: 'Running Dry' }, { at: 75, name: 'Absolute Rage' }]
     },
 
     /* F: Goy Blast.  Music grid: one beat = 18 frames (200 bpm). Cutscene 240 (13.3 beats), blast 648 = 36 beats (10.8 s), relief 72, warning 54. */
@@ -169,7 +169,7 @@
       cutscene: {
         frames: 240, title: 'GREEN LLAMA', accent: '#4cc36b', lights: true, lightsFrom: 100, lightsTheme: 'green',
         dialogue: 'GOY BLAST!', typeStart: 214, typeFrames: 16,
-        animation: 'goy_blast', shakeAt: 10, pocketsAt: 34, noBeerAt: 96, rageMaxAt: 104, hushAt: 108, turnAt: 146, bendAt: 184, musicAt: 204,
+        animation: 'goy_blast', pauseAt: 10, pocketsAt: 34, noBeerAt: 96, rageMaxAt: 104, hushAt: 108, turnAt: 146, bendAt: 184, musicAt: 204,
         camera: { startDist: 6.2, endDist: 4.4, lateral: .6, height: 1.7, zoomFrames: 200, fovFrom: 60, fovTo: 46 }
       },
       blast: {

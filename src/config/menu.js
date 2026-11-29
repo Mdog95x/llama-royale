@@ -120,7 +120,7 @@
     'Orange Llama becomes more powerful as his Buzz Meter increases.',
     'Green Llama is the fastest ground fighter.',
     'Fall Llama is probably watching the cameras.',
-    'Blank Llama has already calculated your chances of winning.',
+    'Clear Llama has already calculated your chances of winning.',
     'Never underestimate Grey Llama when someone starts chewing.',
     'Ice Llama might not show up.'
   ];

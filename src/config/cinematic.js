@@ -39,13 +39,13 @@
       prototype: 'Red with his real ultimate animation (corn), red motion streaks, a flying-yarn wipe.',
       anims: ['AS_Red_WatchTV', 'AS_Red_YarnThrow'], props: ['SM_TVWall', 'SM_YarnBall', 'SM_SportsGear'], vfx: ['NS_RedTrails', 'NS_CornEruption'], sfx: ['sfx_cine_yarn_whoosh', 'sfx_cine_corn_pop'], musicCue: 'drive' },
     { character: 'green_llama', seq: 'LS_Intro_GreenLlama', spot: [-8, 8, .6], transition: 'cloud', ms: 2550, set: 'Farmyard',
-      storyboard: 'Green Llama finishes a beer, finds the can empty, his hands shake; crash zoom to his face; he launches forward on fart propulsion leaving a green trail across the farm. Heavy-metal breakdown.',
+      storyboard: 'Green Llama finishes a beer, finds the can empty; crash zoom to his face; he launches forward on fart propulsion leaving a green trail across the farm. Heavy-metal breakdown.',
       prototype: 'Green with his real ultimate animation (the Goy Blast), crash zoom, green-cloud wipe. Score drops into the first breakdown.',
-      anims: ['AS_Green_Drink', 'AS_Green_Shake', 'AS_Green_Propulsion'], props: ['SM_BeerCan'], vfx: ['NS_GreenTrail', 'NS_GasCloud'], sfx: ['sfx_cine_can_crush', 'sfx_cine_fart_boost'], musicCue: 'breakdown_green' },
-    { character: 'white_llama', seq: 'LS_Intro_WhiteLlama', spot: [8, -10, .2], transition: 'debris', set: 'Wooden table with empty triple IPA cans',
-      storyboard: 'White Llama sits among empty triple IPA cans, drinks, notices something, stands and smashes the table; wood flies at the camera in slow motion; a close-up of his dirty fingers as he readies to fight.',
-      prototype: 'White with his real ultimate animation (the table smash), slow-motion freeze, flying-plank wipe.',
-      anims: ['AS_White_Drink', 'AS_White_TableSmash', 'AS_White_FingerCloseup'], props: ['SM_WoodTable', 'SM_IPACan'], vfx: ['NS_WoodDebris', 'NS_ImpactWhite'], sfx: ['sfx_cine_table_smash'], musicCue: 'drive' },
+      anims: ['AS_Green_Drink', 'AS_Green_Propulsion'], props: ['SM_BeerCan'], vfx: ['NS_GreenTrail', 'NS_GasCloud'], sfx: ['sfx_cine_can_crush', 'sfx_cine_fart_boost'], musicCue: 'breakdown_green' },
+    { character: 'white_llama', seq: 'LS_Intro_WhiteLlama', spot: [8, -10, .2], transition: 'debris', set: 'Glass table with empty triple IPA cans',
+      storyboard: 'White Llama sits among empty triple IPA cans, drinks, notices something, stands and smashes the glass table; shards of glass fly at the camera in slow motion; a close-up of his dirty fingers as he readies to fight.',
+      prototype: 'White with his real ultimate animation (the table smash), slow-motion freeze, flying-glass wipe.',
+      anims: ['AS_White_Drink', 'AS_White_TableSmash', 'AS_White_FingerCloseup'], props: ['SM_GlassTable', 'SM_IPACan'], vfx: ['NS_GlassShatter', 'NS_ImpactWhite'], sfx: ['sfx_cine_table_smash'], musicCue: 'drive' },
     { character: 'aqua_llama', seq: 'LS_Intro_AquaLlama', spot: [-15, 9, -2.3], transition: 'smoke', set: 'Tire shop',
       storyboard: 'In his tire shop Aqua Llama lights cartoon dynamite and tosses it behind him; the blast launches him into flips that end in the seat of a stunt car, which hits a ramp and flies over the camera.',
       prototype: 'Aqua by the tractor with his real ultimate animation (Highway to Hell), tire-smoke wipe.',
@@ -58,10 +58,10 @@
       storyboard: 'Grey Llama in firefighter gear, socks half off, drinks milk to heavy metal; someone chews loudly; the music cuts; slow push-in, eye twitch; he transforms into the grey rage monster and roars, synced to the heaviest breakdown; ground-shattering impact.',
       prototype: 'Grey with his real ultimate animation (Misophonia transformation). The score cuts to silence on the chewing, then the biggest breakdown on the roar; shockwave-crack wipe.',
       anims: ['AS_Grey_MilkIdle', 'AS_Grey_EyeTwitch', 'AS_Grey_Transform', 'AS_Grey_Roar'], props: ['SM_MilkGlass', 'SM_Headphones'], vfx: ['NS_RageTransform', 'NS_GroundCrack'], sfx: ['sfx_cine_chewing', 'sfx_cine_rage_roar', 'sfx_cine_ground_slam'], musicCue: 'breakdown_grey' },
-    { character: 'blank_llama', seq: 'LS_Intro_BlankLlama', spot: [-4, 4, 1.57], transition: 'error', set: 'Desk of spreadsheets, RPG gear, green bottles -> a bathroom with a crooked floating shelf',
-      storyboard: 'Blank Llama tunes a spreadsheet among RPG gear and beer bottles; a calculation error pops; smash-cut to a bathroom where a floating shelf is slightly crooked; he rips it off the wall and toiletries fly.',
-      prototype: 'Blank with his real ultimate animation (The Shelving Incident), floating-cell overlay and an expanding #ERROR wipe.',
-      anims: ['AS_Blank_Typing', 'AS_Blank_ErrorReact', 'AS_Blank_ShelfRip'], props: ['SM_Desk', 'SM_Monitor', 'SM_FloatingShelf', 'SM_BathroomSet'], vfx: ['NS_SpreadsheetCells', 'NS_WoodDebris'], sfx: ['sfx_cine_keyboard', 'sfx_cine_error_beep', 'sfx_cine_shelf_rip'], musicCue: 'drive' },
+    { character: 'blank_llama', seq: 'LS_Intro_ClearLlama', spot: [-4, 4, 1.57], transition: 'error', set: 'Desk of spreadsheets, RPG gear, green bottles -> a bathroom with a crooked floating shelf',
+      storyboard: 'Clear Llama tunes a spreadsheet among RPG gear and beer bottles; a calculation error pops; smash-cut to a bathroom where a floating shelf is slightly crooked; he rips it off the wall and toiletries fly.',
+      prototype: 'Clear with his real ultimate animation (The Shelving Incident), floating-cell overlay and an expanding #ERROR wipe.',
+      anims: ['AS_Clear_Typing', 'AS_Clear_ErrorReact', 'AS_Clear_ShelfRip'], props: ['SM_Desk', 'SM_Monitor', 'SM_FloatingShelf', 'SM_BathroomSet'], vfx: ['NS_SpreadsheetCells', 'NS_WoodDebris'], sfx: ['sfx_cine_keyboard', 'sfx_cine_error_beep', 'sfx_cine_shelf_rip'], musicCue: 'drive' },
     { character: 'fall_llama', seq: 'LS_Intro_FallLlama', spot: [4, -6, -.5], transition: 'stamp', set: 'Cabin surveillance room',
       storyboard: 'In a cabin surveillance room full of camera feeds, Fall Llama spots a pixelated rule-breaker, explodes, grabs a megaphone and barks orders as a column of fictional uniformed followers marches behind him with llama / autumn-leaf / camera banners (exaggerated comedy, no real extremist imagery).',
       prototype: 'Fall with his real ultimate animation, autumn tint, scan-lines, and a giant RULE VIOLATION stamp wipe.',
@@ -69,7 +69,7 @@
   ];
   const TRANSITIONS = {
     shockwave: 'Expanding neon-green ring wipe', slash: 'Diagonal flaming slash wipe', beans: 'Brown bean splats cover the screen', portal: 'Orange swirl iris', sand: 'Gold sand sweep',
-    yarn: 'A ball of yarn flies at the lens', cloud: 'Green gas cloud fills the screen', debris: 'A plank flies at the lens', smoke: 'White tire smoke', teleport: 'Ice-blue sparkle iris',
+    yarn: 'A ball of yarn flies at the lens', cloud: 'Green gas cloud fills the screen', debris: 'Glass shards fly at the lens', smoke: 'White tire smoke', teleport: 'Ice-blue sparkle iris',
     quake: 'White flash + screen crack', error: 'Spreadsheet #ERROR cell expands', stamp: 'RULE VIOLATION stamp', flash: 'White flash', fade: 'Fade to black'
   };
 
@@ -85,7 +85,7 @@
   for (const it of intros) shots.push(Object.assign({ id: it.character.replace('_llama', ''), kind: 'intro', ms: it.ms || INTRO_MS, nameAt: .3, freezeAt: .45, freezeMs: 320 }, it));
   shots.push(
     { id: 'montage', kind: 'montage', seq: 'LS_FinalBattleMontage', ms: 4400, transition: 'flash', cut: 330,
-      storyboard: 'All thirteen converge on the central farmyard. Rapid cuts: guitar, flaming sword, beans, Orange variants, sandstorm, yarn, Green rocketing past, White hurling furniture, Aqua car stunt, Ice teleporting between fighters, Grey transforming, Blank hurling a shelf, Fall commanding followers. Near-misses and rivalry beats, brief slow motion.',
+      storyboard: 'All thirteen converge on the central farmyard. Rapid cuts: guitar, flaming sword, beans, Orange variants, sandstorm, yarn, Green rocketing past, White hurling furniture, Aqua car stunt, Ice teleporting between fighters, Grey transforming, Clear hurling a shelf, Fall commanding followers. Near-misses and rivalry beats, brief slow motion.',
       prototype: 'All thirteen fighters in the farmyard; a 0.33 s cut to each in turn as they fire a real ability (ability, ranged or special), then everyone brawls.',
       sfx: ['sfx_cine_whoosh_cut'], musicCue: 'full_metal' },
     { id: 'group', kind: 'group', seq: 'LS_FinalGroupShot', ms: 3400, boomAt: 1500, chargeAt: 1900, freezeAt: 2650, transition: 'flash',

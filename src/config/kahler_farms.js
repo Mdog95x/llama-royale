@@ -19,54 +19,69 @@
      kind: structure | ramp | prop | bale. destructible props may be removed at runtime; NONE of them is needed for an essential route. ---- */
   const P = (id, kind, x, z, hw, hd, top, o) => Object.assign({ id, kind, x, z, hw, hd, top }, o || {});
   const platforms = [
-    /* RED BARN: centre (-17,-13.5), footprint x -24..-10, z -18.5..-8.5. Interior open (platforms only, no side collision). */
-    P('barn_porch', 'structure', -17, -8.0, 5.0, 1.0, 1.0, { group: 'barn' }),
-    P('barn_ramp1', 'ramp', -11.2, -8.0, .8, 1.0, .5, { group: 'barn' }),                        // wooden ramps: a 0.5 m step up to the porch deck, from the east ...
-    P('barn_ramp2', 'ramp', -22.8, -8.0, .8, 1.0, .5, { group: 'barn' }),                        // ... and from the west
-    P('barn_hay1', 'bale', -10.6, -11.4, 1.3, 1.3, 1.2, { group: 'barn', major: false }),      // hay stack, first tier (left in place, never destructible)
-    P('barn_hay2', 'bale', -12.4, -13.4, 1.3, 1.3, 2.4, { group: 'barn', major: false }),       // second tier
-    P('barn_ladder1', 'ramp', -8.9, -13.0, .8, .8, 1.2, { group: 'barn' }),                     // exterior ladder (as a stair of narrow steps)
-    P('barn_ladder2', 'ramp', -8.9, -15.0, .8, .8, 2.4, { group: 'barn' }),
+    /* RED BARN: centre (-17,-13.5), footprint x -24..-10, z -18.5..-8.5. Solid walls (see `walls`) with a front door opening x -20..-14;
+       inside: hay stacks up to the hayloft. `solid: true` = the platform is also solid from the side (you jump onto it, not through it). */
+    P('barn_porch', 'structure', -17, -7.5, 5.0, 1.0, 1.0, { group: 'barn', solid: true }),
+    P('barn_ramp1', 'ramp', -11.2, -7.5, .8, 1.0, .5, { group: 'barn' }),                        // wooden ramps: a 0.5 m step up to the porch deck, from the east ...
+    P('barn_ramp2', 'ramp', -22.8, -7.5, .8, 1.0, .5, { group: 'barn' }),                        // ... and from the west
+    P('barn_hay1', 'bale', -11.4, -11.4, 1.3, 1.3, 1.2, { group: 'barn', major: false, solid: true }),      // hay stack, first tier, inside the east wall (never destructible)
+    P('barn_hay2', 'bale', -12.6, -13.4, 1.3, 1.3, 2.4, { group: 'barn', major: false, solid: true }),       // second tier
+    P('barn_ladder1', 'ramp', -8.9, -13.0, .8, .8, 1.2, { group: 'barn', solid: true }),                     // exterior ladder (as a stair of narrow steps)
+    P('barn_ladder2', 'ramp', -8.9, -15.0, .8, .8, 2.4, { group: 'barn', solid: true }),
     P('barn_loft', 'structure', -17, -15.6, 6.4, 2.9, 3.6, { group: 'barn' }),                  // hayloft (partially accessible: open to the front)
     P('barn_roof_s', 'structure', -17, -12.0, 7.0, 2.4, 6.2, { group: 'barn', roof: true }),     // roof, south eave
     P('barn_roof_n', 'structure', -17, -16.9, 7.0, 2.3, 6.2, { group: 'barn', roof: true }),     // roof, north eave
     P('barn_ridge', 'structure', -17, -14.5, 7.0, .9, 7.0, { group: 'barn', roof: true }),       // roof ridge (highest standard platform)
     /* GRAIN SILO: body (-6.5,-17), r 2.0 (blocker). Maintenance deck top 4.4; stairs from the farmyard side. */
-    P('silo_step1', 'ramp', -3.2, -13.4, 1.0, 1.0, 1.6, { group: 'silo' }),
-    P('silo_step2', 'ramp', -3.6, -15.6, 1.0, 1.0, 3.2, { group: 'silo' }),
+    P('silo_step1', 'ramp', -3.2, -13.4, 1.0, 1.0, 1.6, { group: 'silo', solid: true }),
+    P('silo_step2', 'ramp', -3.6, -15.6, 1.0, 1.0, 3.2, { group: 'silo', solid: true }),
     P('silo_deck', 'structure', -6.5, -17, 3.0, 3.0, 4.4, { group: 'silo' }),
     /* EQUIPMENT SHED (east): footprint x 15..24, z 8.5..15.5; low roof top 3.8 reachable with jump + double jump or by stacks */
     P('shed_roof', 'structure', 19.5, 12, 4.5, 3.5, 3.8, { group: 'shed', roof: true }),
-    P('shed_tire1', 'prop', 13.4, 10.4, .9, .9, .9, { group: 'shed', major: false }),            // tire stacks (route 1)
-    P('shed_tire2', 'prop', 14.4, 12.6, .9, .9, 1.8, { group: 'shed', major: false }),
-    P('shed_bench', 'prop', 22.4, 14.4, 1.5, .8, 1.1, { group: 'shed', major: false }),          // workbench (route 2)
-    P('shed_shelf', 'prop', 22.8, 10.4, .8, 1.2, 2.2, { group: 'shed', major: false }),          // shelving
+    P('shed_tire1', 'prop', 13.4, 10.4, .9, .9, .9, { group: 'shed', major: false, solid: true }),            // tire stacks (route 1)
+    P('shed_tire2', 'prop', 13.6, 12.6, .9, .9, 1.8, { group: 'shed', major: false, solid: true }),
+    P('shed_bench', 'prop', 22.4, 14.4, 1.5, .8, 1.1, { group: 'shed', major: false, solid: true }),          // workbench (route 2)
+    P('shed_shelf', 'prop', 22.8, 10.4, .8, 1.2, 2.2, { group: 'shed', major: false, solid: true }),          // shelving
     /* TRACTOR AREA (south-west): classic green tractor, trailer, tyres. Low platforms; bodies never hurt. */
-    P('tractor_hood', 'structure', -20, 14.5, 1.5, .9, 1.7, { group: 'tractor' }),
-    P('tractor_cab', 'structure', -17.8, 14.5, 1.1, 1.2, 3.0, { group: 'tractor' }),
-    P('trailer', 'structure', -19.5, 17.6, 3.0, 1.3, 1.2, { group: 'tractor' }),
+    P('tractor_hood', 'structure', -20, 14.5, 1.5, .9, 1.7, { group: 'tractor', solid: true }),
+    P('tractor_cab', 'structure', -17.8, 14.5, 1.1, 1.2, 3.0, { group: 'tractor', solid: true }),
+    P('trailer', 'structure', -19.5, 17.6, 3.0, 1.3, 1.2, { group: 'tractor', solid: true }),
     P('pallet_stack', 'prop', -13.5, 17.4, 1.1, 1.1, .5, { group: 'tractor', destructible: true, major: false }),
-    P('crate_stack', 'prop', -9.5, 17.8, 1.0, 1.0, 1.0, { group: 'tractor', destructible: true, major: false }),
+    P('crate_stack', 'prop', -9.5, 17.8, 1.0, 1.0, 1.0, { group: 'tractor', destructible: true, major: false, solid: true }),
     /* HAY BALES: four low bales around the farmyard (cover, small elevation changes) */
-    P('bale_ne', 'bale', 14.5, -9.5, 1.2, 1.2, 1.0, { group: 'hay', destructible: true, major: false }),
-    P('bale_nw', 'bale', -15.5, .5, 1.2, 1.2, 1.0, { group: 'hay', destructible: true, major: false }),
-    P('bale_se', 'bale', 15.5, .5, 1.2, 1.2, 1.0, { group: 'hay', destructible: true, major: false }),
-    P('bale_sw', 'bale', -9.5, 11.5, 1.2, 1.2, 1.0, { group: 'hay', destructible: true, major: false }),
+    P('bale_ne', 'bale', 14.5, -9.5, 1.2, 1.2, 1.0, { group: 'hay', destructible: true, major: false, solid: true }),
+    P('bale_nw', 'bale', -15.5, .5, 1.2, 1.2, 1.0, { group: 'hay', destructible: true, major: false, solid: true }),
+    P('bale_se', 'bale', 15.5, .5, 1.2, 1.2, 1.0, { group: 'hay', destructible: true, major: false, solid: true }),
+    P('bale_sw', 'bale', -9.5, 11.5, 1.2, 1.2, 1.0, { group: 'hay', destructible: true, major: false, solid: true }),
     /* two-tier perimeter stacks: recovery platforms near the edge (standard) */
-    P('stack_e1', 'bale', 25.2, -1.5, 1.9, 1.5, 1.2, { group: 'perimeter', v: 's', major: false }),
-    P('stack_e2', 'bale', 25.6, -1.5, 1.0, 1.0, 2.4, { group: 'perimeter', v: 's', major: false }),
-    P('stack_w1', 'bale', -25.2, -3.5, 1.9, 1.5, 1.2, { group: 'perimeter', v: 's', major: false }),
-    P('stack_w2', 'bale', -25.6, -3.5, 1.0, 1.0, 2.4, { group: 'perimeter', v: 's', major: false }),
-    P('stack_s1', 'bale', 6.0, 17.0, 1.9, 1.5, 1.2, { group: 'perimeter', major: false }),
-    P('stack_s2', 'bale', 6.0, 17.2, 1.0, 1.0, 2.4, { group: 'perimeter', major: false }),
-    P('stack_n1', 'bale', -1.0, -17.4, 1.9, 1.5, 1.2, { group: 'perimeter', major: false }),
-    P('stack_n2', 'bale', -1.0, -17.6, 1.0, 1.0, 2.4, { group: 'perimeter', major: false }),
-    P('stack_ce1', 'bale', 21.0, -1.5, 1.9, 1.5, 1.2, { group: 'perimeter', v: 'c', major: false }),     // compact-only edge recovery stacks
-    P('stack_ce2', 'bale', 21.4, -1.5, 1.0, 1.0, 2.4, { group: 'perimeter', v: 'c', major: false }),
-    P('stack_cw1', 'bale', -21.0, -3.5, 1.9, 1.5, 1.2, { group: 'perimeter', v: 'c', major: false }),
-    P('stack_cw2', 'bale', -21.4, -3.5, 1.0, 1.0, 2.4, { group: 'perimeter', v: 'c', major: false }),
+    P('stack_e1', 'bale', 25.2, -1.5, 1.9, 1.5, 1.2, { group: 'perimeter', v: 's', major: false, solid: true }),
+    P('stack_e2', 'bale', 25.6, -1.5, 1.0, 1.0, 2.4, { group: 'perimeter', v: 's', major: false, solid: true }),
+    P('stack_w1', 'bale', -25.2, -3.5, 1.9, 1.5, 1.2, { group: 'perimeter', v: 's', major: false, solid: true }),
+    P('stack_w2', 'bale', -25.6, -3.5, 1.0, 1.0, 2.4, { group: 'perimeter', v: 's', major: false, solid: true }),
+    P('stack_s1', 'bale', 6.0, 17.0, 1.9, 1.5, 1.2, { group: 'perimeter', major: false, solid: true }),
+    P('stack_s2', 'bale', 6.0, 17.2, 1.0, 1.0, 2.4, { group: 'perimeter', major: false, solid: true }),
+    P('stack_n1', 'bale', -1.0, -17.4, 1.9, 1.5, 1.2, { group: 'perimeter', major: false, solid: true }),
+    P('stack_n2', 'bale', -1.0, -17.6, 1.0, 1.0, 2.4, { group: 'perimeter', major: false, solid: true }),
+    P('stack_ce1', 'bale', 21.0, -1.5, 1.9, 1.5, 1.2, { group: 'perimeter', v: 'c', major: false, solid: true }),     // compact-only edge recovery stacks
+    P('stack_ce2', 'bale', 21.4, -1.5, 1.0, 1.0, 2.4, { group: 'perimeter', v: 'c', major: false, solid: true }),
+    P('stack_cw1', 'bale', -21.0, -3.5, 1.9, 1.5, 1.2, { group: 'perimeter', v: 'c', major: false, solid: true }),
+    P('stack_cw2', 'bale', -21.4, -3.5, 1.0, 1.0, 2.4, { group: 'perimeter', v: 'c', major: false, solid: true }),
     /* CORNFIELD (north-east): wide paths, no collision on stalks. One low wagon in the corn as a platform. */
-    P('corn_wagon', 'prop', 21.0, -14.5, 1.8, 1.0, 1.1, { group: 'corn', major: false })
+    P('corn_wagon', 'prop', 21.0, -14.5, 1.8, 1.0, 1.1, { group: 'corn', major: false, solid: true })
+  ];
+
+  /* solid walls (x,z centre, hw/hd half-extents, y0..y1 height). Barn: W 14, D 10, walls 6 m high, front door opening x -20..-14 under a
+     lintel at 4.8 m. Shed: back + two sides 3.7 m high, open to the south. Matches render/kahler.js exactly. */
+  const walls = [
+    { id: 'barn_back', x: -17, z: -18.5, hw: 7.0, hd: .2, y0: 0, y1: 6.0 },
+    { id: 'barn_west', x: -24, z: -13.5, hw: .2, hd: 5.0, y0: 0, y1: 6.0 },
+    { id: 'barn_east', x: -10, z: -13.5, hw: .2, hd: 5.0, y0: 0, y1: 6.0 },
+    { id: 'barn_front_w', x: -22, z: -8.5, hw: 2.0, hd: .2, y0: 0, y1: 6.0 },
+    { id: 'barn_front_e', x: -12, z: -8.5, hw: 2.0, hd: .2, y0: 0, y1: 6.0 },
+    { id: 'barn_lintel', x: -17, z: -8.5, hw: 3.0, hd: .2, y0: 4.8, y1: 6.0 },
+    { id: 'shed_back', x: 19.5, z: 8.6, hw: 4.7, hd: .15, y0: 0, y1: 3.7 },
+    { id: 'shed_west', x: 14.9, z: 12.0, hw: .15, hd: 3.4, y0: 0, y1: 3.7 },
+    { id: 'shed_east', x: 24.1, z: 12.0, hw: .15, hd: 3.4, y0: 0, y1: 3.7 }
   ];
 
   /* silo body: solid below the maintenance deck so players cannot walk through the tank */
@@ -139,7 +154,7 @@
       { id: 'centre', x: 0, z: 0, r: 9 }, { id: 'north', x: 0, z: -12, r: 5 }, { id: 'south', x: 0, z: 13, r: 5 },
       { id: 'west', x: -17, z: 2, r: 4 }, { id: 'east', x: 17, z: 0, r: 4 }
     ],
-    environmentZones: [                    // where a temporary ultimate environment (Blank's bathroom, Gold's sandstorm eye) may be placed
+    environmentZones: [                    // where a temporary ultimate environment (Clear's bathroom, Gold's sandstorm eye) may be placed
       { id: 'centre', x: 0, z: 0, r: 8 }, { id: 'east_yard', x: 12, z: -1, r: 5 }, { id: 'west_yard', x: -12, z: 1, r: 5 }
     ],
     largeCharacterClearance: 2.0,          // radius around any large form that must be free of platforms (Grey rage form, etc.)
@@ -211,7 +226,7 @@
       stepUp: .55,
       respawn: { x: 0, y: 8, z: 0 },
       spawns: spawns(rx, rz), respawns: respawns(rx * .55, rz * .55),
-      platforms: plats, blockers,
+      platforms: plats, blockers, walls: walls.filter(w => Math.abs(w.x) - w.hw < S.hx && Math.abs(w.z) - w.hd < S.hz),
       majorPlatforms: plats.filter(p => p.kind === 'structure' && p.major !== false && !p.destructible && p.top >= 1.0 && p.hd >= 1.0),
       props: ps, hazards, farmFrequency, ultimates, cameraObstructors, lighting, audio, assets, intro,
       players: { min: 2, max: 8, recommended: S.players }, hazardsDefault: 'off',
@@ -222,7 +237,7 @@
     return Object.freeze(A);
   }
 
-  LR.kahler = { SIZES, platforms, props, hazards, scaleHint: 80 / 56, makeArena };
+  LR.kahler = { SIZES, platforms, walls, props, hazards, scaleHint: 80 / 56, makeArena };
   LR.arenas.register('kahler_farms', Object.freeze({
     id: 'kahler_farms', name: 'Kahler Farms', location: 'Cadillac, Michigan', selectable: true,
     radius: 21, killY: -14, spawnRing: 15, respawn: { x: 0, y: 8, z: 0 }, platforms: [], visuals: { theme: 'kahler' },

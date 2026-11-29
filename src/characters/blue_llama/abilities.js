@@ -188,7 +188,7 @@
     finish(m, f, c) {
       const C = c.cannon, F = C.finale, ent = cannonEnt(m, f);
       sim.emit(m, { type: 'explosion', x: f.x, y: f.y + 1, z: f.z, radius: F.radius, fx: 'bean_finale', owner: f.id });
-      sim.emit(m, { type: 'shake', amount: F.shake, scope: 'global', ids: [f.id] });
+      sim.emit(m, { type: 'shake', amount: F.shake.amount, scope: 'global', ids: [f.id] });      // F.shake is {amount, scope, onShield}: passing the object made the camera NaN (the 'light-blue screen' bug)
       sim.areaHit(m, f, f.x, f.y + 1, f.z, F, { x: Math.sin(f.ang), z: Math.cos(f.ang) });
       for (let i = 0; i < F.puddles; i++) {                       // splatter ring
         const a = i / F.puddles * Math.PI * 2 + f.p.cAng, r = F.radius * .62;

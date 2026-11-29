@@ -1,5 +1,5 @@
 /* ==== characters/green_llama/portrait.js — Green Llama's animated select-card portrait (BROWSER) ====
-   A green background. The preview loops: relaxed grin -> checks an empty hand -> the shakes -> a puff of green gas -> a tiny relieved shrug.
+   A green background. The preview loops: relaxed grin -> checks an empty hand -> a frustrated frown -> a puff of green gas -> a tiny relieved shrug.
    Pure SVG + CSS, no assets. Visual look is UNVERIFIED by execution (no browser in the build environment). */
 (function () {
   const LR = globalThis.LR;
@@ -8,7 +8,7 @@
       '.gp .hd{transform-origin:50px 60px;animation:gpHead ' + T + ' ease-in-out infinite}.gp .sh{animation:gpShake ' + T + ' linear infinite}' +
       '.gp .gs{animation:gpGas ' + T + ' ease-out infinite;opacity:0;transform-origin:50px 90px}.gp .bl{animation:gpBolt 1.2s steps(2) infinite}' +
       '@keyframes gpHead{0%,30%{transform:rotate(0)}45%,60%{transform:rotate(-4deg)}75%,100%{transform:rotate(0)}}' +
-      '@keyframes gpShake{0%,35%{transform:translate(0,0)}40%{transform:translate(-1.2px,.6px)}45%{transform:translate(1.2px,-.6px)}50%{transform:translate(-1.4px,0)}55%{transform:translate(1.4px,.6px)}60%{transform:translate(-1px,-.6px)}65%,100%{transform:translate(0,0)}}' +
+      '@keyframes gpShake{0%,100%{transform:translate(0,0)}}' +
       '@keyframes gpGas{0%,62%{opacity:0;transform:scale(.3)}72%{opacity:.85;transform:scale(1)}95%,100%{opacity:0;transform:scale(1.9) translate(-8px,-4px)}}@keyframes gpBolt{0%{opacity:.2}100%{opacity:.8}}</style>';
     return css + '<svg class="gp" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs>' +
       '<radialGradient id="gpBg" cx=".5" cy=".3" r=".9"><stop offset="0" stop-color="#8affa0"/><stop offset=".55" stop-color="#2f9a4c"/><stop offset="1" stop-color="#06260f"/></radialGradient></defs>' +

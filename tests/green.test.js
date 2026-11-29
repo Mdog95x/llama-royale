@@ -30,14 +30,14 @@ console.log('Green Llama — definition and rules');
 t('registered, valid, named "Green Llama", every ability in its slot, the suggested description is exact, the placeholder is gone', () => {
   ok(G, 'registered'); eq(G.name, 'Green Llama'); eq(G.archetype, 'High-speed rushdown fighter'); eq(G.ranged.ability, 'crop_duster'); eq(G.special.ability, 'emergency_beer'); eq(G.splash.ability, 'fart_propulsion');
   eq(G.shield.tapMove.ability, 'gas_counter'); eq(G.passive.ability, 'natural_speed'); eq(G.ultimate.ability, 'goy_blast'); eq(G.ultimate.name, 'Goy Blast'); eq(G.ai, 'green'); eq(G.hudMeter.key, 'rage');
-  eq(G.description, 'The fastest Llama alive is surprisingly laid-back, provided there’s plenty of beer. When the beer runs out, the shakes begin, the heavy metal starts playing, and the battlefield prepares for the longest and most devastating fart imaginable: the Goy Blast.');
+  eq(G.description, 'The fastest Llama alive is surprisingly laid-back, provided there’s plenty of beer. When the beer runs out, the rage builds, the heavy metal starts playing, and the battlefield prepares for the longest and most devastating fart imaginable: the Goy Blast.');
   eq(G.moves.combo.length, 4); eq(G.moves.combo.map(m => m.id).join(), 'left_punch,right_punch,spin_kick,green_finisher'); eq(G.moves.heavy.id, 'beerless_breakdown');
 });
 t('ratings follow the brief (10/7/10/5/5/9/8, unpredictability 9, difficulty 7)', () => {
   const r = G.ratings; eq(r.speed, 10); eq(r.power, 7); eq(r.attackSpeed, 10); eq(r.defense, 5); eq(r.range, 5); eq(r.recovery, 9); eq(r.crowdControl, 8); eq(r.unpredictability, 9); eq(r.difficulty, 7);
 });
 t('Rage levels match the brief exactly: 0 / 25 / 50 / 75 and their bonuses; rage-bonus numbers are centralised data', () => {
-  const L = P.levels; eq(L.map(l => l.at).join(), '0,25,50,75'); eq(L.map(l => l.name).join(), 'Satisfied,Getting Thirsty,The Shakes,Absolute Rage');
+  const L = P.levels; eq(L.map(l => l.at).join(), '0,25,50,75'); eq(L.map(l => l.name).join(), 'Satisfied,Getting Thirsty,Running Dry,Absolute Rage');
   eq(L.map(l => l.dmg).join(), '0,0.05,0.1,0.15'); eq(L.map(l => l.atk).join(), '0,0,0.05,0.1'); eq(L.map(l => l.speed).join(), '0,0,0,0.05'); ok(L[3].res < 0 && L[0].res === 0, 'reduced knockback resistance only at 75+');
   ok(P.rage.max === 100 && P.rage.perSecond > 0 && P.rage.speedCap <= .1, 'bounded');
 });
@@ -103,7 +103,7 @@ console.log('Green Llama — abilities');
 t('Emergency Beer: Rage -35, a defensive buff (damage taken down, knockback resistance up), the can is thrown, calm after; short but punishable', () => {
   const g = duel('training_dummy', 7, 6); pin(g.a, 90); step(g.m, { special: true }); const wr = until(g.m, () => types(g.m, 'beer_drunk').length > 0, 80, {}); ok(wr > 10 && wr < 45, 'a short drink: ' + wr + ' frames');
   const e = types(g.m, 'beer_drunk')[0]; ok(e.dropped >= 34 && e.dropped <= 35.5, 'dropped ' + e.dropped); ok(g.a.p.rage < 60 && g.a.p.rage > 50, 'rage now ' + g.a.p.rage); ok(g.a.p.drinkT > 100, 'buff on');
-  run(g.m, 2); ok(g.a.mod.res >= G.special.res - .1 && g.m.entities.some(en => en.visual && en.visual.id === 'green_can'), 'resistance up + empty can thrown'); ok(g.a.p.shake === 0, 'shaking calms');
+  run(g.m, 2); ok(g.a.mod.res >= G.special.res - .1 && g.m.entities.some(en => en.visual && en.visual.id === 'green_can'), 'resistance up + empty can thrown'); ok(g.a.p.shake === 0, 'no shaking');
   const take = buff => { const h = duel('training_dummy', 7, 6); h.a.p.drinkT = buff ? 200 : 0; h.a.p.rage = 0; const d0 = h.a.dmg; sim.resolveHit(h.m, h.b, h.a, { damage: 10, dir: { x: -1, z: 0 }, knockback: { base: .1, scale: .002 }, lift: { base: 0, scale: 0 }, stun: 12, strength: 'medium', melee: false }); return h.a.dmg - d0; };
   ok(take(true) < take(false) * .85, 'less damage while buffed: ' + take(true) + ' vs ' + take(false));
   ok(g.a.cd.special > 300, 'balanced cooldown'); run(g.m, 400); ok(g.a.p.drinkT === 0, 'buff expires');
@@ -151,7 +151,7 @@ t('Gas Counter whiffs comically: no hit, a small disappointing fart (event), the
 t('Natural Speed: dodges and finished combos add Rage; a movement-based hit grants a short, capped momentum bonus; voice lines follow Rage', () => {
   const g = duel('training_dummy', 7, 1.6); pin(g.a, 10); const r0 = g.a.p.rage; sim.emit(g.m, { type: 'perfect_dodge', id: 0 }); run(g.m, 2); ok(g.a.p.rage >= r0 + P.rage.gain.dodge - .5, 'dodge adds rage');
   const h = duel('training_dummy', 7, 3); h.b.hitstop = 0; pin(h.a, 10); step(h.m, { mx: 1, mz: 0 }); run(h.m, 30, { mx: 1, mz: 0 }); step(h.m, TAP, {}); run(h.m, 14); ok((h.a.p.momT || 0) > 0 || types(h.m, 'momentum').length > 0 || h.b.dmg === 0, 'momentum after a rush hit');
-  const V = P.voice; ['anyone', 'goodone', 'another', 'cheers', 'bad', 'better', 'long', 'metal', 'inme', 'impressive'].forEach(k => ok(V.lines[k], 'normal line ' + k)); ['need', 'where', 'shakes', 'somebody', 'turnup', 'comes'].forEach(k => ok(V.lines[k], 'rage line ' + k));
+  const V = P.voice; ['anyone', 'goodone', 'another', 'cheers', 'bad', 'better', 'long', 'metal', 'inme', 'impressive'].forEach(k => ok(V.lines[k], 'normal line ' + k)); ['need', 'where', 'somebody', 'turnup', 'comes'].forEach(k => ok(V.lines[k], 'rage line ' + k));
   eq(V.lines.goy, 'GOY BLAST!'); eq(V.lines.more, "There's still more!"); eq(V.lines.notdone, "I'm not done yet!"); eq(V.lines.need, 'I NEED A BEER!'); eq(V.lines.turnup, 'TURN THAT SHIT UP!');
   const lines = []; const k = duel('training_dummy', 7, 30); for (let i = 0; i < 60 * 120; i++) { pin(k.a, 10); step(k.m); } types(k.m, 'green_line').forEach(e => lines.push(e)); ok(lines.length >= 3 && lines.every(e => V.groups.rage.indexOf(e.line) < 0), 'no rage shouting while satisfied');
   const hi = duel('training_dummy', 7, 30); for (let i = 0; i < 60 * 120; i++) { pin(hi.a, 95); step(hi.m); } ok(types(hi.m, 'green_line').some(e => V.groups.rage.indexOf(e.line) >= 0), 'rage lines at high rage');
@@ -171,7 +171,7 @@ t('the timeline: cutscene, ONE continuous blast of 10-12 s with three phases, re
   const U = G.ultimate, Bl = U.blast; ok(Bl.frames / 60 >= 10 && Bl.frames / 60 <= 12, 'blast ' + Bl.frames / 60 + ' s'); eq(U.line, 'GOY BLAST!'); eq(Bl.phases.length, 3); ok(U.finale.warn >= 40, 'warning ' + U.finale.warn);
   for (const seed of [1, 2, 3]) { const g = ult(seed); const ev = n => g.m.events.filter(e => e.type === n);
     eq(ev('ult_line').length, 1, 'line'); eq(ev('ult_line')[0].text, 'GOY BLAST!');
-    ['goy_shake', 'goy_pockets', 'goy_nobeer', 'rage_max', 'goy_hush', 'goy_turn', 'goy_bend', 'ult_duck', 'goy_start', 'goy_end', 'look_around', 'goy_squeak', 'goy_warn', 'goy_explosion', 'beer_celebrate', 'ultimate_end'].forEach(n => ok(ev(n).length === 1, n + ' x' + ev(n).length));
+    ['goy_pause', 'goy_pockets', 'goy_nobeer', 'rage_max', 'goy_hush', 'goy_turn', 'goy_bend', 'ult_duck', 'goy_start', 'goy_end', 'look_around', 'goy_squeak', 'goy_warn', 'goy_explosion', 'beer_celebrate', 'ultimate_end'].forEach(n => ok(ev(n).length === 1, n + ' x' + ev(n).length));
     const idx = n => g.m.events.findIndex(e => e.type === n); const order = ['goy_nobeer', 'rage_max', 'goy_hush', 'goy_turn', 'goy_bend', 'ult_duck', 'ult_line', 'goy_start', 'goy_end', 'goy_squeak', 'goy_explosion'].map(idx); ok(order.every((x, i) => i === 0 || x > order[i - 1]), 'in order ' + order);
     const music = ev('ult_music'); eq(music.length, 2, 'music on/off'); ok(music[0].on && !music[1].on, 'starts before the blast, stops at its end'); ok(idx('ult_music') < idx('goy_start'), 'metal begins BEFORE the fart');
     ok(idx('goy_hush') < idx('ult_music'), 'the arena is silent first'); const wr = ev('goy_warn')[0], ex = ev('goy_explosion')[0]; ok(wr.frames >= 40, 'visible warning frames ' + wr.frames);

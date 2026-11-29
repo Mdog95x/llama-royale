@@ -9,7 +9,7 @@ A 3D Smash-style platform fighter starring 13 characters based on real friends. 
 3. **Online play and a Steam release** come eventually. The legal side waits until the end, but everything must be coded for online and Steam now.
 
 ## Characters (playable order)
-Neon, Black, Blue, Orange, Gold, Red, Green, White, Aqua, Ice, Grey, Blank and Fall Llama. Every character's data is in `src/characters/<id>/character.js`; abilities, visuals and audio files sit beside it.
+Neon, Black, Blue, Orange, Gold, Red, Green, White, Aqua, Ice, Grey, Clear and Fall Llama. Every character's data is in `src/characters/<id>/character.js`; abilities, visuals and audio files sit beside it.
 
 ## Arena
 Kahler Farms, Cadillac, Michigan. It is the only arena. Design: `KAHLER_FARMS_DESIGN.md`.
@@ -67,3 +67,13 @@ Kahler Farms, Cadillac, Michigan. It is the only arena. Design: `KAHLER_FARMS_DE
 - Blue Llama ult "light-blue screen": root cause NOT found. Defensive changes: sphere flash rings render FrontSide only (`src/render/effects.js`), cutscene light overlay `#cutL` is cleared when no cutscene runs (`src/ui/hud.js`). Still need from the owner: which phase it happens in (cutscene / cannon firing / finale / after).
 - Repo prepared for GitHub: `.github/workflows/playtest.yml` (npm test + build + GitHub Pages deploy), issue templates, `PLAYTESTING.md`, `CLAUDE.md`. `dist/` is git-ignored (CI rebuilds it).
 - Published artifact (older Claude account flow): https://claude.ai/artifact/Dewaz8MFTuh3wPaN4JcWer
+
+## Session: playtest bug fixes + farm collision (Nov 29, 2026)
+Tested for the first time in a REAL browser (the owner's desktop app browser pane, RTX GPU) by loading debug builds; `LR.debug` (main.js) exposes match / app / renderer rigs for this.
+- Blue Llama "light-blue screen": ROOT CAUSE FOUND AND FIXED. The finale emitted `amount: F.shake` (an object) -> `shock.v` became NaN -> camera position NaN forever -> only the sky colour rendered. Fixed in blue_llama/abilities.js; renderer now ignores non-numeric shake amounts; camera self-heals from any NaN. Regression test: tests/events.test.js (every ultimate + 4-player brawls: all event numbers finite). Confirmed in the real browser: Blue's ultimate repeatedly, camera stays valid.
+- "Invisible players": Fall Llama's committee crowd crashed every frame (`body.userData.body` set on the wrong object), and ANY visual exception skipped renderer.render(), freezing the 3D view while HTML name tags kept moving. Fixed the bug, and the renderer now isolates each character / entity / event visual (`guard()` in renderer.js) so one broken effect can't stop the frame. Real-browser sweep of all 13 characters with ultimates: zero visual errors.
+- Green Llama no longer has "the shakes" anywhere (level 50 is now "Running Dry"; line, trembling poses, cutscene, portrait, victory, docs removed).
+- "Blank Llama" is now "Clear Llama" in all visible text and docs. The internal id stays `blank_llama` (and file/folder names) so saves and tests keep working.
+- White Llama's tables are GLASS (glass tops on steel legs, glass shards, glass-shatter sound, glass portrait, docs). Chairs/stools stay wooden.
+- Kahler Farms collision: `walls` (barn walls with a front door gap, shed walls, open to the south), `solid: true` platforms (hay bales, stacks, tractor, trailer, crates, tires, bench, shelf, ladder/silo steps, porch, wagon), and intact props (fence, crate, barrel, sign, scarecrow, loose bale) block walking. Launched fighters crash through props and rebound slightly off walls; projectiles stop at walls (vehicles don't). Bots hop/slide around obstacles (`unstick` in ai/brain.js). Porch/ramps moved to z -7.5, barn hay to x -11.4 / -12.6, shed tire 2 to x 13.6 so routes don't pass through walls. Route-graph validator is wall-aware. KO rate unchanged (headless 4x2-minute bot comparison).
+- Still unverified by a human: how the collision FEELS, the glass look and sound.

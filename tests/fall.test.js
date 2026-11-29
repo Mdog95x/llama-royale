@@ -149,7 +149,7 @@ t('ultimate-frequency settings still gate it (meter and ult cooldown)', () => {
 });
 
 console.log('Fall Llama — rivalries (cosmetic)');
-t('Blue exposure / ultimate, Blank ultimate and Ice No-Show trigger Fall lines and replies; no combat bonus', () => {
+t('Blue exposure / ultimate, Clear ultimate and Ice No-Show trigger Fall lines and replies; no combat bonus', () => {
   const g = duel('blue_llama', 7, 6); const R = sim.rivalry; ok(R.enabled !== false);
   sim.emit(g.m, { type: 'exposure_on', owner: 1, id: 1, x: g.b.x, y: 0, z: g.b.z }); g.run(1); let L = ev(g.log, 'rivalry_line'); ok(L.length >= 1, 'line'); eq(L[0].id, 0); ok(/CLOTHES|CAMERA|CABIN|FOOTAGE/.test(L[0].text), L[0].text);
   g.run(100); L = ev(g.log, 'rivalry_line'); ok(L.some(l => l.id === 1 && l.text === 'Relax.'), 'Blue replies: ' + L.map(l => l.text));

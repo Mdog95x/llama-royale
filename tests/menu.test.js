@@ -38,7 +38,7 @@ t('35-45 s after the logos; every character introduced once, in the specified or
   eq(CIN.at(0).shot.id, 'farm'); eq(CIN.at(CIN.totalMs - 1).shot.id, 'title'); eq(CIN.at(CIN.totalMs), null);
 });
 t('every shot names its Unreal sequence, storyboard and prototype; transitions, name reveal and freeze are defined', () => {
-  const LS = ['LS_KahlerFarmsOpening', 'LS_Intro_NeonLlama', 'LS_Intro_BlackLlama', 'LS_Intro_BlueLlama', 'LS_Intro_OrangeLlama', 'LS_Intro_GoldLlama', 'LS_Intro_RedLlama', 'LS_Intro_GreenLlama', 'LS_Intro_WhiteLlama', 'LS_Intro_AquaLlama', 'LS_Intro_IceLlama', 'LS_Intro_GreyLlama', 'LS_Intro_BlankLlama', 'LS_Intro_FallLlama', 'LS_FinalBattleMontage', 'LS_FinalGroupShot', 'LS_TitleReveal'];
+  const LS = ['LS_KahlerFarmsOpening', 'LS_Intro_NeonLlama', 'LS_Intro_BlackLlama', 'LS_Intro_BlueLlama', 'LS_Intro_OrangeLlama', 'LS_Intro_GoldLlama', 'LS_Intro_RedLlama', 'LS_Intro_GreenLlama', 'LS_Intro_WhiteLlama', 'LS_Intro_AquaLlama', 'LS_Intro_IceLlama', 'LS_Intro_GreyLlama', 'LS_Intro_ClearLlama', 'LS_Intro_FallLlama', 'LS_FinalBattleMontage', 'LS_FinalGroupShot', 'LS_TitleReveal'];
   eq(CIN.shots.map(x => x.seq).join(), LS.join()); eq(CIN.master, 'LS_Opening_Master'); eq(CIN.studioSeq, 'LS_StudioIntroduction');
   for (const x of CIN.shots) { ok(x.storyboard && x.prototype, x.id); ok(!x.transition || x.transition === 'none' || CIN.transitions[x.transition], x.id + ' transition'); ok(x.musicCue, x.id + ' music'); }
   for (const x of CIN.shots.filter(y => y.kind === 'intro')) { ok(x.nameAt > 0 && x.nameAt < x.freezeAt + .2 && x.freezeAt * x.ms + x.freezeMs < x.ms, x.id); ok(x.anims.length && x.sfx.length && x.vfx.length && x.props.length, x.id + ' production lists'); }

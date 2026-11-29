@@ -192,7 +192,7 @@
     },
     onEvent(m, f, ev) {
       const p = f.p; if (p.auth == null) return;
-      sim.rivalry.onEvent(m, f, ev);                                                                                                               // Blue / Blank / Ice reactions (cosmetic)
+      sim.rivalry.onEvent(m, f, ev);                                                                                                               // Blue / Clear / Ice reactions (cosmetic)
       if (ev.type === 'ko' && ev.by === f.id && ev.id !== f.id) say(m, f, 'ko', true);
       else if (ev.type === 'form_end' && ev.id === f.id) { p.reich = false; p.guard = null; p.ultOn = false; p.detail = null; cleanUlt(m, f); sim.emit(m, { type: 'ult_music', on: false, owner: f.id, ko: true }); }
     }

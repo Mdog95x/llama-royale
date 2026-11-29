@@ -1,4 +1,4 @@
-/* ==== characters/blank_llama/abilities.js — Blank Llama's abilities (PURE) ====
+/* ==== characters/blank_llama/abilities.js — Clear Llama's abilities (PURE) ====
    Plain data manipulation only (entities / emitters / cutscene): no meshes, no DOM, no Math.random (seeded m.rng).
      extremely_particular  passive: the OPTIMIZATION METER (levels, gains with per-source gaps, decay, cooldown recovery), crit messages, cosmetic fidgets, voice, the rivalry hook
      spreadsheet_warfare   Q  laptop opens, a ROW of spreadsheet cells is launched (more cells / knockback when optimized)

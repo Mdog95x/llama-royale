@@ -78,7 +78,7 @@
         switch (ev.type) {
           case 'shake':
             if (ev.scope === 'involved' && ev.ids.indexOf(localId) < 0) break;
-            shock.v = Math.max(shock.v, ev.amount); break;
+            { const a = typeof ev.amount === 'number' ? ev.amount : ev.amount && typeof ev.amount.amount === 'number' ? ev.amount.amount : 0; if (isFinite(a)) shock.v = Math.max(shock.v, a); } break;   // never let a bad amount poison the camera
           case 'vfx':
             if (ev.kind === 'ring') fx.ring('sphere', ev.x, ev.y, ev.z, ev.color, 1, 1 + ev.grow, ev.frames / 60, ev.opacity);
             break;
@@ -129,7 +129,7 @@
           case 'respawn': { fx.ring('ground', ev.x, ev.y - .5, ev.z, 0xffffff, 1, 3, .6, .6); break; }
         }
         const L = LR.render.eventListeners[ev.type];
-        if (L) for (const fn of L) fn(ev, { m, fx, rigs, scene, colorOf, shock, localId });
+        if (L) for (const fn of L) guard('event ' + ev.type, () => fn(ev, { m, fx, rigs, scene, colorOf, shock, localId }));
       }
     }
 
@@ -221,7 +221,7 @@
         rig.arrow.position.set(x, y + 2.55 * def.appearance.scale + Math.sin(m.frame * .1) * .08, z); rig.arrow.rotation.y = m.frame * .05;
 
         /* character-specific per-frame extras (flames, props in the world, status meshes) */
-        if (rig.fxState) LR.render.charFx.get(f.character).frame({ rig, state: rig.fxState, def, f, m, fx, scene, dt, x, y, z, ang, scl, c, cut, alive, localId, evs });
+        if (rig.fxState) guard('fighter ' + f.character, () => LR.render.charFx.get(f.character).frame({ rig, state: rig.fxState, def, f, m, fx, scene, dt, x, y, z, ang, scl, c, cut, alive, localId, evs }));
 
         /* continuous trails */
         const speed = Math.hypot(f.kx, f.kz) + Math.abs(f.vy);
@@ -234,6 +234,11 @@
       }
     }
 
+    /* one broken effect must never stop the frame: before this, an exception in any character/entity visual skipped
+       renderer.render(), freezing the 3D view while the HTML name tags kept moving ("invisible players"). Logged once per source. */
+    const guardSeen = new Set();
+    function guard(src, fn) { try { fn(); } catch (e) { if (!guardSeen.has(src)) { guardSeen.add(src); console.error('[render] ' + src + ' failed:', e); } if (LR.render.onGuardError) LR.render.onGuardError(src, e); } }
+    LR.render.guardErrors = guardSeen;
     function drawEntities(m, dt) {
       const seen = new Set();
       for (const e of m.entities) {
@@ -241,7 +246,7 @@
         let mesh = ents.get(e.id);
         if (!mesh) { mesh = LR.render.visuals.get(e.visual.id)(e); scene.add(mesh); ents.set(e.id, mesh); }
         mesh.position.set(e.x, e.y, e.z);
-        if (mesh.userData.update) mesh.userData.update(e, { m, fx, dt, frame: m.frame });
+        if (mesh.userData.update) guard('entity ' + e.visual.id, () => mesh.userData.update(e, { m, fx, dt, frame: m.frame }));
         else if (e.visual.spin) { mesh.rotation.x = e.age * e.visual.spin.x; mesh.rotation.z = e.age * e.visual.spin.z; }
         else mesh.rotation.y = e.yaw;
       }
@@ -254,6 +259,7 @@
       handleEvents(m, events); if (farm) { farm.handleEvents(events, m, fx); if (!farmDirty) for (const e of events) if (e.type === 'prop_break' || e.type === 'farm_warn') { farmDirty = true; break; } }
       drawFighters(m, alpha, dt, events); drawEntities(m, dt); fx.update(dt);
 
+      if (!isFinite(shock.v)) shock.v = 0;
       const amt = shock.v * S.shake; shock.v *= Math.pow(.85, dt * 60); if (shock.v < .01) shock.v = 0;
       let cut = null;
       if (m.cutscene) { const f = m.fighters[m.cutscene.owner]; cut = { f, t: m.cutscene.t, cfg: LR.characters.get(f.character).ultimate.cutscene }; }
@@ -280,6 +286,6 @@
     const pv = new THREE.Vector3();
     function project(x, y, z) { pv.set(x, y, z); pv.project(cam); return { x: (pv.x + 1) / 2, y: (1 - pv.y) / 2, front: pv.z < 1 }; }
 
-    return { canvas: renderer.domElement, reset, draw, resize, project, applySettings, scene, fx };
+    return { canvas: renderer.domElement, reset, draw, resize, project, applySettings, scene, fx, rigs, cam };
   };
 })();

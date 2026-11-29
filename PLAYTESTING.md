@@ -21,8 +21,8 @@ The most useful reports say **which characters were in the match, exactly when i
 A screenshot or short screen recording helps a lot.
 
 ### Known open issues (please add details if you hit them)
-- Blue Llama's ultimate ("Beans of Mass Destruction") can turn the screen light blue so nothing is visible. Tell us *when*: the cutscene, the cannon firing, the final blast, or after it ends.
 - Orange Llama's camera may not refocus after his ultimate.
+- New: barn, shed, tractor, hay bales, crates, barrels and fences are now solid. Tell us if you ever get stuck on or inside something.
 
 ## For contributors
 - `npm test` runs every test suite (all must pass before merging).

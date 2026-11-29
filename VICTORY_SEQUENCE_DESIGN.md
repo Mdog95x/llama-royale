@@ -110,14 +110,14 @@ Four per character: **first**, **second**, **respectable** (3rd to second-to-las
 | 1st | Runs rapid victory laps around the podium, cracks a beer, raises the trophy and launches into the air on fart propulsion to a short metal breakdown. | `ult` | `AS_Green_Win_Laps` `AS_Green_Win_FartLaunch` `SM_BeerCan` `NS_GreenTrail` `NS_GasCloud` `sfx_cine_fart_boost` `mus_vic_metal_breakdown` |
 | 2nd | Drinks a beer and gives the winner a friendly nod. | `taunt` | `AS_Green_Second_Cheers` |
 | Respectable | Relaxed, drinking beer. | `idle` | `AS_Green_Resp_Drink` `SM_BeerCan` |
-| Last | Finds his beer empty; his hands shake; a short, disappointed fart. | `dazed` | `AS_Green_Last_EmptyCan` `AS_Green_Last_Shake` `SM_BeerCan` `sfx_vic_sad_fart` |
+| Last | Finds his beer empty, sighs; a short, disappointed fart. | `dazed` | `AS_Green_Last_EmptyCan` `AS_Green_Last_Sigh` `SM_BeerCan` `sfx_vic_sad_fart` |
 
 ### White Llama (stinger: smash)
 
 | Placement | Production reaction | Browser stand-in | Assets |
 |---|---|---|---|
-| 1st | Chugs a triple IPA, smashes a celebratory wooden table and raises the trophy with his notoriously dirty fingers. | `ult` | `AS_White_Win_Chug` `AS_White_Win_TableSmash` `AS_White_Win_TrophyRaise` `SM_IPACan` `SM_WoodTable` `NS_WoodDebris` `sfx_cine_table_smash` |
-| 2nd | Glares at the winner, then smashes a smaller table. | `taunt` | `AS_White_Second_SmallSmash` `SM_WoodTable_Small` `sfx_vic_small_smash` |
+| 1st | Chugs a triple IPA, smashes a celebratory glass table and raises the trophy with his notoriously dirty fingers. | `ult` | `AS_White_Win_Chug` `AS_White_Win_TableSmash` `AS_White_Win_TrophyRaise` `SM_IPACan` `SM_WoodTable` `NS_WoodDebris` `sfx_cine_table_smash` |
+| 2nd | Glares at the winner, then smashes a smaller glass table. | `taunt` | `AS_White_Second_SmallSmash` `SM_GlassTable_Small` `sfx_vic_small_smash` |
 | Respectable | Drinks a triple IPA beside the podium. | `idle` | `AS_White_Resp_Drink` `SM_IPACan` |
 | Last | Furious, destroys his own placement platform (cosmetic only - nobody else is affected). | `smash` | `AS_White_Last_PlatformSmash` `SM_PlacementBlock_Breakable` `NS_WoodDebris` `sfx_cine_table_smash` |
 
@@ -148,14 +148,14 @@ Four per character: **first**, **second**, **respectable** (3rd to second-to-las
 | Respectable | Quietly drinks milk. | `taunt` | `AS_Grey_Resp_Milk` `SM_MilkGlass` |
 | Last | Sits down, pulls his socks halfway off and says the line. *Voice: “I’m tired.”* | `sleep` | `AS_Grey_Last_SitSocks` |
 
-### Blank Llama (stinger: office)
+### Clear Llama (stinger: office)
 
 | Placement | Production reaction | Browser stand-in | Assets |
 |---|---|---|---|
-| 1st | Opens a laptop: a spreadsheet of the final results, every cell green; opens a Heineken and centres the trophy perfectly. | `ult` | `AS_Blank_Win_Laptop` `AS_Blank_Win_CentreTrophy` `SM_Laptop` `SM_BeerBottle_Green` `NS_SpreadsheetCells_Green` `sfx_cine_keyboard` `sfx_vic_success_ding` |
-| 2nd | Reviews his spreadsheet to find where it went wrong. | `taunt` | `AS_Blank_Second_Review` `SM_Laptop` |
-| Respectable | Updates his match statistics, drinks a Heineken. | `idle` | `AS_Blank_Resp_Update` `SM_Laptop` `SM_BeerBottle_Green` |
-| Last | His spreadsheet fills with errors; furious, he tears a floating shelf off a temporary bathroom display. | `ult` | `AS_Blank_Last_ErrorRage` `AS_Blank_Last_ShelfRip` `SM_FloatingShelf` `SM_BathroomDisplay` `NS_SpreadsheetErrors` `sfx_cine_error_beep` `sfx_cine_shelf_rip` |
+| 1st | Opens a laptop: a spreadsheet of the final results, every cell green; opens a Heineken and centres the trophy perfectly. | `ult` | `AS_Clear_Win_Laptop` `AS_Clear_Win_CentreTrophy` `SM_Laptop` `SM_BeerBottle_Green` `NS_SpreadsheetCells_Green` `sfx_cine_keyboard` `sfx_vic_success_ding` |
+| 2nd | Reviews his spreadsheet to find where it went wrong. | `taunt` | `AS_Clear_Second_Review` `SM_Laptop` |
+| Respectable | Updates his match statistics, drinks a Heineken. | `idle` | `AS_Clear_Resp_Update` `SM_Laptop` `SM_BeerBottle_Green` |
+| Last | His spreadsheet fills with errors; furious, he tears a floating shelf off a temporary bathroom display. | `ult` | `AS_Clear_Last_ErrorRage` `AS_Clear_Last_ShelfRip` `SM_FloatingShelf` `SM_BathroomDisplay` `NS_SpreadsheetErrors` `sfx_cine_error_beep` `sfx_cine_shelf_rip` |
 
 ### Fall Llama (stinger: march)
 

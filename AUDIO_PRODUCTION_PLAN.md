@@ -66,7 +66,7 @@ Ids and the shots using them are listed in `AUDIO_ASSET_MANIFEST.json` (`cinemat
 | Aqua | stunt-show hype |
 | Ice | apologetic, rushed |
 | Grey | flat monotone → roar |
-| Blank | exasperated |
+| Clear | exasperated |
 | Fall | megaphone-distorted rage |
 
 AI voice placeholders (only with the real person's consent if cloning a voice): "Short game voice line, {DELIVERY}, adult male, close mic, no music, line: '{LINE}'."
@@ -78,7 +78,7 @@ As of v32 **no spoken line is shown as text** anywhere (battle captions, ultimat
 ## 6b. Victory audio
 Ids in `AUDIO_ASSET_MANIFEST.json` (`music` mus_victory_fanfare, `victory` stingers + cues, `victorySfx`, `victoryVoice`).
 - **Championship fanfare** prompt: "Original 6-second triumphant instrumental for a fighting-game victory ceremony, 138 BPM, E minor resolving to E major, soaring lead electric guitar playing the motif E-G-A-B / A-G-E-D, big drums, cinematic hits, a touch of country-rock slide guitar, ends on a ringing power chord. No vocals."
-- **Character stingers** (13, 2–3 s each), prompt template: "Original 2-second victory stinger for {CHARACTER}, {FEEL}, electric guitar led, ends on a hit, no vocals." Feels: Neon shred, Black doom, Blue siren, Orange party, Gold swagger, Red stadium, Green metal, White smash, Aqua stunt, Ice sparkle, Grey metal, Blank office, Fall march.
+- **Character stingers** (13, 2–3 s each), prompt template: "Original 2-second victory stinger for {CHARACTER}, {FEEL}, electric guitar led, ends on a hit, no vocals." Feels: Neon shred, Black doom, Blue siren, Orange party, Gold swagger, Red stadium, Green metal, White smash, Aqua stunt, Ice sparkle, Grey metal, Clear office, Fall march.
 - **Cues**: GAME! impact, TIME! buzzer, crowd cheer, podium / placement reveal whoosh, trophy shimmer, confetti pops, fireworks, last-place sad trombone, teleport, platform smash. Template: "Short game sound effect: {DESCRIPTION}, punchy, 48 kHz, no music."
 - **Voice** (audio only): Grey "Cool." / "Nice." / "I'm tired.", Red "I'm gonna yarn your turnips!", Fall "I told you I was right!"; listed in VOICE_LINES.json.
 

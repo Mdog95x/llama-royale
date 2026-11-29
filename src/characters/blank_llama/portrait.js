@@ -1,5 +1,5 @@
-/* ==== characters/blank_llama/portrait.js — Blank Llama's animated select-card portrait (BROWSER) ====
-   A desk scene: a spreadsheet on the monitor and an RPG-stats window, a green bottle on the desk, floating cells; the preview loops: Blank types, a cell turns green, a formula floats up, he takes a sip.
+/* ==== characters/blank_llama/portrait.js — Clear Llama's animated select-card portrait (BROWSER) ====
+   A desk scene: a spreadsheet on the monitor and an RPG-stats window, a green bottle on the desk, floating cells; the preview loops: Clear types, a cell turns green, a formula floats up, he takes a sip.
    A neutral grey llama (placeholder colour). Pure SVG + CSS, no extra assets. Visual look is UNVERIFIED by execution (no browser in the build environment). */
 (function () {
   const LR = globalThis.LR;

@@ -1,4 +1,4 @@
-/* ==== characters/blank_llama/music.js — the ORIGINAL placeholder track for Blank's ultimate music slot "blank_ult" (BROWSER) ====
+/* ==== characters/blank_llama/music.js — the ORIGINAL placeholder track for Clear's ultimate music slot "blank_ult" (BROWSER) ====
    NOT a recording and NOT derived from any existing song or game soundtrack (nothing from RuneScape): an original piece written for this game, 150 bpm (the sim's beat = 24 frames).
    It travels through the cutscene's moods, driven by `stage` cues from the simulation:
      rpg     (start)   relaxed, medieval-fantasy-RPG flavoured: a plucked lute-like line in D dorian over a soft drone and a hand-drum, half-time

@@ -5,7 +5,7 @@
   "description": "The Llama Games: Llama Royale \u2014 3D platform fighter by Schneeburg Gaming (browser prototype)",
   "scripts": {
     "build": "node tools/build.js",
-    "test": "node tests/sim.test.js && node tests/black.test.js && node tests/blue.test.js && node tests/orange.test.js && node tests/gold.test.js && node tests/red.test.js && node tests/green.test.js && node tests/white.test.js && node tests/aqua.test.js && node tests/ice.test.js && node tests/grey.test.js && node tests/neon.test.js && node tests/blank.test.js && node tests/fall.test.js && node tools/roster-audit.js && node tests/pacing.test.js && node tests/hud.test.js && node tests/kahler.test.js && node tests/menu.test.js && node tests/victory.test.js && node tests/music.test.js && node tools/measure-ults.js --check && node tests/smoke-browser.js",
+    "test": "node tests/sim.test.js && node tests/black.test.js && node tests/blue.test.js && node tests/orange.test.js && node tests/gold.test.js && node tests/red.test.js && node tests/green.test.js && node tests/white.test.js && node tests/aqua.test.js && node tests/ice.test.js && node tests/grey.test.js && node tests/neon.test.js && node tests/blank.test.js && node tests/fall.test.js && node tools/roster-audit.js && node tests/pacing.test.js && node tests/hud.test.js && node tests/kahler.test.js && node tests/menu.test.js && node tests/victory.test.js && node tests/music.test.js && node tests/events.test.js && node tools/measure-ults.js --check && node tests/smoke-browser.js",
     "pacing": "node tools/pacing-sim.js",
     "export-arena": "node tools/export-arena.js",
     "export-menu": "node tools/export-menu.js",

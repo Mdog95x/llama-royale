@@ -1,6 +1,6 @@
 /* ==== characters/white_llama/character.js — White Llama (PURE data) ====
-   A filthy, technology-rejecting triple-IPA enthusiast with a personal vendetta against wooden furniture. A destructive HEAVYWEIGHT BRUISER.
-   Signature beverage: triple IPAs.  Weapons: wooden furniture, beer cans, bare hands (his infamous "Poopy Fingers").  NO modern technology anywhere in his kit.
+   A filthy, technology-rejecting triple-IPA enthusiast with a personal vendetta against glass tables. A destructive HEAVYWEIGHT BRUISER.
+   Signature beverage: triple IPAs.  Weapons: glass tables (and other furniture), beer cans, bare hands (his infamous "Poopy Fingers").  NO modern technology anywhere in his kit.
    Ratings (1..10): speed 7, attack power 9, attack speed 6, defense 9, range 6, recovery 7, crowd control 9, unpredictability 8, difficulty 5.
    Relative to Neon Llama: speed 103% (about 97% of the roster average: competitive mobility despite the heavyweight style), weight 122%, knockback resistance +12%.
    DESIGN RULES
@@ -21,7 +21,7 @@
     id: 'white_llama',
     name: 'White Llama',
     title: 'The Triple IPA Meltdown',
-    description: 'A filthy, technology-rejecting triple IPA enthusiast with a personal vendetta against wooden furniture. His infamous Poopy Fingers are disgusting enough, but when the tables start breaking, nobody is safe.',
+    description: 'A filthy, technology-rejecting triple IPA enthusiast with a personal vendetta against glass tables. His infamous Poopy Fingers are disgusting enough, but when the tables start breaking, nobody is safe.',
     archetype: 'Destructive heavyweight bruiser',
     color: WHITE,
     accent: 0x8a5a2a,
@@ -40,10 +40,10 @@
     ratings: { speed: 7, power: 9, attackSpeed: 6, defense: 9, range: 6, recovery: 7, crowdControl: 9, unpredictability: 8, difficulty: 5 },
     abilityText: [
       { name: 'Poopy Fingers (click)', text: 'A three-hit combo: a disgusting finger poke, an open-handed slap, then a powerful two-handed shove that launches. Hits leave cartoon brown puffs and the occasional fly. Also running and airborne attacks.' },
-      { name: 'Table Smasher (hold)', text: 'He summons a wooden table, raises both fists and smashes it to pieces: a ground shockwave that launches nearby opponents and sends wooden debris flying. Generates Table Rage and gets stronger with it. Readable windup, and a long recovery if it hits nothing.' },
+      { name: 'Table Smasher (hold)', text: 'He summons a glass table, raises both fists and smashes it to pieces: a ground shockwave that launches nearby opponents and sends shattered glass flying. Generates Table Rage and gets stronger with it. Readable windup, and a long recovery if it hits nothing.' },
       { name: 'Triple IPA (G)', text: 'Pulls out an oversized triple IPA, cracks it open and chugs it. About +25 Table Rage, temporary knockback resistance, and the empty can is thrown. Interruptible by strong attacks. He sometimes inspects the can and nods.' },
       { name: 'Poopy Finger Flick (Q)', text: 'Flicks disgusting cartoon brown glops from his fingers: a dodgeable short-to-medium range projectile with moderate damage. A hit applies Disgusted: a small temporary attack-power reduction that cannot stack.' },
-      { name: 'Furniture Throw (V)', text: 'Pulls a random piece of wooden furniture out of nowhere and throws it: a chair, coffee table, dining table, bar stool, bench or nightstand. Each flies differently; all break apart on impact. Empowered at 75+ Rage.' },
+      { name: 'Furniture Throw (V)', text: 'Pulls a random piece of furniture out of nowhere and throws it: a chair, glass coffee table, glass dining table, bar stool, bench or nightstand. Each flies differently; all break apart on impact. Empowered at 75+ Rage.' },
       { name: 'Table Tackle (E)', text: 'Grabs a table and charges behind it: rapid movement, damage and knockback in his path, light frontal protection, and the table breaks at the end. Usable in midair as a recovery. Leaves him open if it misses.' },
       { name: 'Don’t Touch Me (tap shield)', text: 'He raises his hands. If an opponent attacks in the window he grabs them with his Poopy Fingers and throws them away (and they are Disgusted). If nobody does, he looks at his hands and shrugs.' },
       { name: 'Questionable Hygiene (passive)', text: 'He leaks cartoon dirt and attracts flies. Opponents who stay too close for too long become Disgusted: they should reposition. It never immobilises anyone and never does passive damage. He is immune to his own hygiene.' }

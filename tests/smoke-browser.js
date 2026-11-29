@@ -505,7 +505,7 @@ t('White: defeat (collapses onto a table) + victory (sits on the wreckage) + 30 
 t('White: no audio handler threw during any of the above', () => { ok(audioErrs.length === 0, audioErrs.slice(0, 5).join(' | ')); });
 t('White: select card has a unique animated portrait, ratings, and the spec description; no other main shares his portrait', () => {
   const def = LR.characters.get('white_llama'), html = LR.ui.portraits.get('white_llama')(def); ok(/<svg/.test(html) && /wpTable/.test(html) && /wpFly/.test(html), 'animated portrait');
-  ok(/personal vendetta against wooden furniture/.test(def.description), 'description'); ok(def.ratings.unpredictability === 8 && def.ratings.power === 9 && def.ratings.crowdControl === 9, 'ratings');
+  ok(/personal vendetta against glass tables/.test(def.description), 'description'); ok(def.ratings.unpredictability === 8 && def.ratings.power === 9 && def.ratings.crowdControl === 9, 'ratings');
   ok(LR.ui.portraits.get('green_llama')(LR.characters.get('green_llama')) !== html, 'distinct from Green');
 });
 
@@ -706,9 +706,9 @@ t('Neon: select card has the animated portrait, ratings, the spec description; t
   for (const c of ['phase2', 'overload', 'finale', 'crash']) ok(LR.audio.ultMusic.cue && (LR.audio.ultMusic.cue(c), true), 'cue ' + c + ' is safe with nothing playing');
 });
 
-/* ================= Blank Llama (browser layers, stub THREE) ================= */
-t('Blank: select, combo, Q cells, G item, V drink, E tablet, taunt render; HUD shows the spreadsheet-style Optimization meter', () => {
-  releaseAll(); startAs('blank_llama'); const m = M(); ok(m.fighters[0].character === 'blank_llama' && m.fighters[0].controller === 'human', 'human is Blank');
+/* ================= Clear Llama (browser layers, stub THREE) ================= */
+t('Clear: select, combo, Q cells, G item, V drink, E tablet, taunt render; HUD shows the spreadsheet-style Optimization meter', () => {
+  releaseAll(); startAs('blank_llama'); const m = M(); ok(m.fighters[0].character === 'blank_llama' && m.fighters[0].controller === 'human', 'human is Clear');
   freezeBots(); frames(40); calm(); frames(3); const before = counts.meshes; SEEN.clear();
   ok(!els.buzz.classList.contains('off'), 'optimization meter visible'); ok(/OPTIMIZATION/.test(els.bzt.textContent), els.bzt.textContent); ok(els.buzz.dataset.th === 'sheet', 'sheet theme: ' + els.buzz.dataset.th);
   P().p.opt = 10; frames(3); const w0 = parseFloat(els.bzf.style.width); P().p.opt = 90; P().p.quiet = 0; P().p.lvl = 3; frames(3); const w1 = parseFloat(els.bzf.style.width); ok(w1 > w0, 'the meter fills: ' + w0 + ' -> ' + w1);
@@ -722,7 +722,7 @@ t('Blank: select, combo, Q cells, G item, V drink, E tablet, taunt render; HUD s
   for (let a of [0, 30, 60, 90]) { P().p.opt = a; P().p.quiet = 0; frames(30); }
   P().meter = 100; frames(40); for (let i = 0; i < 300; i++) frames(1); ok(counts.meshes > before, 'meshes built');
 });
-t('Blank: The Shelving Incident — cutscene, the exact line spoken loudly, drunk form, 3 phases, warned collapse, restore, nothing left running; cleanup on KO', () => {
+t('Clear: The Shelving Incident — cutscene, the exact line spoken loudly, drunk form, 3 phases, warned collapse, restore, nothing left running; cleanup on KO', () => {
   releaseAll(); const spoken = []; ctx.SpeechSynthesisUtterance = function (tx) { this.text = tx; }; ctx.speechSynthesis = { speak(u) { spoken.push({ text: u.text, volume: u.volume }); }, cancel() {} };
   const wasVoice = LR.settings.voice; LR.settings.voice = false; SEEN.clear();
   try {
@@ -736,19 +736,19 @@ t('Blank: The Shelving Incident — cutscene, the exact line spoken loudly, drun
     SEEN.clear(); f.stocks = 3; f.meter = 100; f.ultCd = 0; frames(900); tap('KeyF', 2); for (let i = 0; i < 700; i++) frames(1); f.dmg = 999; f.y = -40; frames(160); ok(!m.entities.some(e => e.ultOf === 0), 'knockout mid-ultimate cleans up the bathroom'); ok(f.form == null, 'form cleared');
   } finally { LR.settings.voice = wasVoice; delete ctx.speechSynthesis; delete ctx.SpeechSynthesisUtterance; }
 });
-t('Blank: Red Llama in the match shouts the bathroom lines and the Property Damage popup renders', () => {
+t('Clear: Red Llama in the match shouts the bathroom lines and the Property Damage popup renders', () => {
   releaseAll(); SEEN.clear(); startAs('blank_llama'); freezeBots(); frames(40); const m = M(), f = m.fighters[0]; ok(m.fighters.some(x => x.character === 'red_llama') || true);
   f.meter = 100; frames(2); tap('KeyF', 2); let n = 0; while ((m.cutscene || f.ultActive) && n++ < 4000) watch(1); frames(30); ok(n < 4000, 'ult ended'); ok(true, 'rivalry events: ' + (SEEN.has('rivalry_line') ? 'seen' : 'Red not in this roster'));
 });
-t('Blank: defeat (#ERROR!) + victory + 30 s soak with random mashing (all ability keys)', () => {
+t('Clear: defeat (#ERROR!) + victory + 30 s soak with random mashing (all ability keys)', () => {
   releaseAll(); startAs('blank_llama'); const m = M(); let s = 77; const r = () => (s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
   const keys = ['KeyQ', 'KeyG', 'KeyV', 'KeyE', 'KeyF', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'ShiftLeft', 'KeyT']; const up = k => key('keyup', k);
   for (let i = 0; i < 1800; i++) { if (r() < .12) { const k = keys[Math.floor(r() * keys.length)]; key('keydown', k); frames(1 + Math.floor(r() * 4)); up(k); } else if (r() < .2) { mouse(Math.floor(r() * 3), 1 + Math.floor(r() * 3)); } if (r() < .01) m.fighters[0].meter = 100; frames(1); }
   keys.forEach(up); releaseAll(); startAs('blank_llama'); freezeBots(); thawBots(); const m2 = M(); for (let k = 0; k < 4; k++) { m2.fighters.forEach((f, i) => { if (i && f.stocks > 0) f.y = -40; }); frames(125); }
-  ok(m2.over && m2.result.winnerId === 0, 'Blank won'); frames(240);
+  ok(m2.over && m2.result.winnerId === 0, 'Clear won'); frames(240);
   startAs('blank_llama'); freezeBots(); const m3 = M(); m3.fighters[0].y = -40; for (let k = 0; k < 3; k++) { frames(200); m3.fighters[0].y = m3.fighters[0].stocks > 0 ? -40 : 0; } frames(300); ok(true, 'eliminated pose rendered');
 });
-t('Blank: no audio handler threw; select card portrait, ratings, spec description; fictional-beer setting swaps the name; music cues are safe', () => {
+t('Clear: no audio handler threw; select card portrait, ratings, spec description; fictional-beer setting swaps the name; music cues are safe', () => {
   ok(audioErrs.length === 0, audioErrs.slice(0, 5).join(' | '));
   const def = LR.characters.get('blank_llama'), html = LR.ui.portraits.get('blank_llama')(def); ok(/<svg/.test(html) && /blSip/.test(html), 'animated portrait'); ok(/poorly installed floating shelf/.test(def.description), 'description'); ok(def.ratings.unpredictability === 9, 'ratings');
   ok(LR.ui.portraits.get('neon_llama')(LR.characters.get('neon_llama')) !== html, 'distinct from Neon');
@@ -800,7 +800,7 @@ t('Fall: defeat + victory + 30 s soak with random mashing (all ability keys)', (
 t('Fall: no audio handler threw; select card portrait, ratings, spec description; music cues are safe', () => {
   ok(audioErrs.length === 0, audioErrs.slice(0, 5).join(' | '));
   const def = LR.characters.get('fall_llama'), html = LR.ui.portraits.get('fall_llama')(def); ok(/<svg/.test(html) && /flPoint/.test(html), 'animated portrait'); ok(/never been wrong in his entire life/.test(def.description), 'description'); ok(def.ratings.crowdControl === 10 && def.ratings.battlefieldControl === 10, 'ratings');
-  ok(LR.ui.portraits.get('blank_llama')(LR.characters.get('blank_llama')) !== html, 'distinct from Blank');
+  ok(LR.ui.portraits.get('blank_llama')(LR.characters.get('blank_llama')) !== html, 'distinct from Clear');
   for (const c of ['stage3', 'stage4', 'stage5', 'stage6', 'impact']) ok(LR.audio.ultMusic.cue && (LR.audio.ultMusic.cue(c), true), 'cue ' + c + ' is safe with nothing playing');
 });
 

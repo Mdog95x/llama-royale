@@ -1,4 +1,4 @@
-/* ==== characters/blank_llama/kit.js — shared look-and-feel helpers for Blank Llama (BROWSER) ====
+/* ==== characters/blank_llama/kit.js — shared look-and-feel helpers for Clear Llama (BROWSER) ====
    Palette, cached geometry/materials, canvas text sprites (spreadsheet cells, formulas, damage numbers, messages), and original cartoon props:
    laptop, calculator, oversized fantasy sword, green beer bottle (branding is a settings flag), RPG item set, teleport tablet, and the bathroom set
    (floating shelf, mirror, vanity + sink, toilet, towels, accessories). Nothing here reads or changes the simulation.

@@ -15,7 +15,19 @@
   const GROUND = { id: 'ground', top: 0, ground: true };
 
   /* can a fighter standing on `a` get onto `b`?  returns 'walk' | 'jump' | 'double' | null */
+  /* does a solid wall (barn / shed) stand between two platforms at the height of the jump? */
+  function walled(A, a, b) {
+    if (!A.walls || !A.walls.length) return false;
+    const cl = (v, c, h) => Math.max(c - h, Math.min(c + h, v));
+    const ax = cl(b.x, a.x, a.hw), az = cl(b.z, a.z, a.hd), bx = cl(ax, b.x, b.hw), bz = cl(az, b.z, b.hd), hi = Math.max(a.top, b.top);
+    for (const w of A.walls) {
+      if (w.y1 <= hi + .1 || w.y0 >= hi + 2.0) continue;                       // the jump arc clears it (over) or passes under it (lintel)
+      for (let k = 0; k <= 12; k++) { const x = ax + (bx - ax) * k / 12, z = az + (bz - az) * k / 12; if (Math.abs(x - w.x) < w.hw + .05 && Math.abs(z - w.z) < w.hd + .05) return true; }
+    }
+    return false;
+  }
   function edge(A, a, b) {
+    if (!a.ground && walled(A, a, b)) return null;
     if (a.ground) {                                    // from the ground: the platform footprint must touch the ground region
       if (b.top <= (A.stepUp || 0) + 1e-6) return 'walk';
       return b.top <= REACH.single ? 'jump' : b.top <= REACH.double ? 'double' : null;

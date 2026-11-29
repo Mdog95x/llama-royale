@@ -427,11 +427,11 @@
         ]
       },
       "last": {
-        "final": "Finds his beer empty; his hands shake; a short, disappointed fart.",
+        "final": "Finds his beer empty, sighs; a short, disappointed fart.",
         "proto": "dazed",
         "anims": [
           "AS_Green_Last_EmptyCan",
-          "AS_Green_Last_Shake"
+          "AS_Green_Last_Sigh"
         ],
         "props": [
           "SM_BeerCan"
@@ -451,7 +451,7 @@
       },
       "fx": 15262940,
       "first": {
-        "final": "Chugs a triple IPA, smashes a celebratory wooden table and raises the trophy with his notoriously dirty fingers.",
+        "final": "Chugs a triple IPA, smashes a celebratory glass table and raises the trophy with his notoriously dirty fingers.",
         "proto": "ult",
         "anims": [
           "AS_White_Win_Chug",
@@ -470,13 +470,13 @@
         ]
       },
       "second": {
-        "final": "Glares at the winner, then smashes a smaller table.",
+        "final": "Glares at the winner, then smashes a smaller glass table.",
         "proto": "taunt",
         "anims": [
           "AS_White_Second_SmallSmash"
         ],
         "props": [
-          "SM_WoodTable_Small"
+          "SM_GlassTable_Small"
         ],
         "sfx": [
           "sfx_vic_small_smash"
@@ -690,8 +690,8 @@
     },
     {
       "id": "blank_llama",
-      "name": "Blank Llama",
-      "asset": "DA_CharacterVictoryProfile_BlankLlama",
+      "name": "Clear Llama",
+      "asset": "DA_CharacterVictoryProfile_ClearLlama",
       "stinger": {
         "root": 45,
         "feel": "office"
@@ -701,8 +701,8 @@
         "final": "Opens a laptop: a spreadsheet of the final results, every cell green; opens a Heineken and centres the trophy perfectly.",
         "proto": "ult",
         "anims": [
-          "AS_Blank_Win_Laptop",
-          "AS_Blank_Win_CentreTrophy"
+          "AS_Clear_Win_Laptop",
+          "AS_Clear_Win_CentreTrophy"
         ],
         "props": [
           "SM_Laptop",
@@ -720,7 +720,7 @@
         "final": "Reviews his spreadsheet to find where it went wrong.",
         "proto": "taunt",
         "anims": [
-          "AS_Blank_Second_Review"
+          "AS_Clear_Second_Review"
         ],
         "props": [
           "SM_Laptop"
@@ -730,7 +730,7 @@
         "final": "Updates his match statistics, drinks a Heineken.",
         "proto": "idle",
         "anims": [
-          "AS_Blank_Resp_Update"
+          "AS_Clear_Resp_Update"
         ],
         "props": [
           "SM_Laptop",
@@ -741,8 +741,8 @@
         "final": "His spreadsheet fills with errors; furious, he tears a floating shelf off a temporary bathroom display.",
         "proto": "ult",
         "anims": [
-          "AS_Blank_Last_ErrorRage",
-          "AS_Blank_Last_ShelfRip"
+          "AS_Clear_Last_ErrorRage",
+          "AS_Clear_Last_ShelfRip"
         ],
         "props": [
           "SM_FloatingShelf",

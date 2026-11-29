@@ -25,7 +25,17 @@
       run(n, t, p, f, tg, d) { if (f.sprinting && d < P.runRange[1] && d > 1.8) click(n, t > 4); }
     };
 
-    return {
+    /* obstacle handling (walls, hay bales, the tractor...): sim.pushOutSolids sets f.blockedT while the bot is pressing into something
+       solid. Low things are hopped onto; if it is still stuck (a tall wall), it slides sideways around it for a moment. Deterministic. */
+    function unstick(m, f, n) {
+      if (!(f.blockedT > 0) || f.state !== 'neutral' || !(n.mx || n.mz)) { mem.stuck = 0; return n; }
+      mem.stuck = (mem.stuck || 0) + 1;
+      if (f.ground && mem.stuck % 20 === 1) n.jump = true;
+      if (mem.stuck > 24) { if (!mem.side) mem.side = rng() < .5 ? 1 : -1; const mx = n.mx, mz = n.mz; n.mx = -mz * mem.side + mx * .2; n.mz = mx * mem.side + mz * .2; }
+      if (mem.stuck > 110) { mem.stuck = 0; mem.side = -(mem.side || 1); }
+      return n;
+    }
+    const core = {
       think(m, f) {
         const n = sim.neutralIntent(), def = sim.defOf(f), R = m.arena.radius;
         if (P.idle) return n;                                                          // training: stationary opponent
@@ -125,5 +135,6 @@
         return n;
       }
     };
+    return Object.assign({}, core, { think(m, f) { return unstick(m, f, core.think(m, f)); } });
   };
 })();

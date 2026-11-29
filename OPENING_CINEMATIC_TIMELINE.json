@@ -35,7 +35,7 @@
     "sand": "Gold sand sweep",
     "yarn": "A ball of yarn flies at the lens",
     "cloud": "Green gas cloud fills the screen",
-    "debris": "A plank flies at the lens",
+    "debris": "Glass shards fly at the lens",
     "smoke": "White tire smoke",
     "teleport": "Ice-blue sparkle iris",
     "quake": "White flash + screen crack",
@@ -548,11 +548,10 @@
       ],
       "transition": "cloud",
       "set": "Farmyard",
-      "storyboard": "Green Llama finishes a beer, finds the can empty, his hands shake; crash zoom to his face; he launches forward on fart propulsion leaving a green trail across the farm. Heavy-metal breakdown.",
+      "storyboard": "Green Llama finishes a beer, finds the can empty; crash zoom to his face; he launches forward on fart propulsion leaving a green trail across the farm. Heavy-metal breakdown.",
       "prototype": "Green with his real ultimate animation (the Goy Blast), crash zoom, green-cloud wipe. Score drops into the first breakdown.",
       "anims": [
         "AS_Green_Drink",
-        "AS_Green_Shake",
         "AS_Green_Propulsion"
       ],
       "props": [
@@ -614,20 +613,20 @@
         0.2
       ],
       "transition": "debris",
-      "set": "Wooden table with empty triple IPA cans",
-      "storyboard": "White Llama sits among empty triple IPA cans, drinks, notices something, stands and smashes the table; wood flies at the camera in slow motion; a close-up of his dirty fingers as he readies to fight.",
-      "prototype": "White with his real ultimate animation (the table smash), slow-motion freeze, flying-plank wipe.",
+      "set": "Glass table with empty triple IPA cans",
+      "storyboard": "White Llama sits among empty triple IPA cans, drinks, notices something, stands and smashes the glass table; shards of glass fly at the camera in slow motion; a close-up of his dirty fingers as he readies to fight.",
+      "prototype": "White with his real ultimate animation (the table smash), slow-motion freeze, flying-glass wipe.",
       "anims": [
         "AS_White_Drink",
         "AS_White_TableSmash",
         "AS_White_FingerCloseup"
       ],
       "props": [
-        "SM_WoodTable",
+        "SM_GlassTable",
         "SM_IPACan"
       ],
       "vfx": [
-        "NS_WoodDebris",
+        "NS_GlassShatter",
         "NS_ImpactWhite"
       ],
       "sfx": [
@@ -886,7 +885,7 @@
       "freezeAt": 0.45,
       "freezeMs": 320,
       "character": "blank_llama",
-      "seq": "LS_Intro_BlankLlama",
+      "seq": "LS_Intro_ClearLlama",
       "spot": [
         -4,
         4,
@@ -894,12 +893,12 @@
       ],
       "transition": "error",
       "set": "Desk of spreadsheets, RPG gear, green bottles -> a bathroom with a crooked floating shelf",
-      "storyboard": "Blank Llama tunes a spreadsheet among RPG gear and beer bottles; a calculation error pops; smash-cut to a bathroom where a floating shelf is slightly crooked; he rips it off the wall and toiletries fly.",
-      "prototype": "Blank with his real ultimate animation (The Shelving Incident), floating-cell overlay and an expanding #ERROR wipe.",
+      "storyboard": "Clear Llama tunes a spreadsheet among RPG gear and beer bottles; a calculation error pops; smash-cut to a bathroom where a floating shelf is slightly crooked; he rips it off the wall and toiletries fly.",
+      "prototype": "Clear with his real ultimate animation (The Shelving Incident), floating-cell overlay and an expanding #ERROR wipe.",
       "anims": [
-        "AS_Blank_Typing",
-        "AS_Blank_ErrorReact",
-        "AS_Blank_ShelfRip"
+        "AS_Clear_Typing",
+        "AS_Clear_ErrorReact",
+        "AS_Clear_ShelfRip"
       ],
       "props": [
         "SM_Desk",
@@ -919,7 +918,7 @@
       "musicCue": "drive",
       "start": 29900,
       "end": 32150,
-      "name": "Blank Llama",
+      "name": "Clear Llama",
       "accent": "#e8ecef",
       "nameRevealAtMs": 675,
       "freezeAtMs": 1013,
@@ -1029,7 +1028,7 @@
       "ms": 4400,
       "transition": "flash",
       "cut": 330,
-      "storyboard": "All thirteen converge on the central farmyard. Rapid cuts: guitar, flaming sword, beans, Orange variants, sandstorm, yarn, Green rocketing past, White hurling furniture, Aqua car stunt, Ice teleporting between fighters, Grey transforming, Blank hurling a shelf, Fall commanding followers. Near-misses and rivalry beats, brief slow motion.",
+      "storyboard": "All thirteen converge on the central farmyard. Rapid cuts: guitar, flaming sword, beans, Orange variants, sandstorm, yarn, Green rocketing past, White hurling furniture, Aqua car stunt, Ice teleporting between fighters, Grey transforming, Clear hurling a shelf, Fall commanding followers. Near-misses and rivalry beats, brief slow motion.",
       "prototype": "All thirteen fighters in the farmyard; a 0.33 s cut to each in turn as they fire a real ability (ability, ranged or special), then everyone brawls.",
       "sfx": [
         "sfx_cine_whoosh_cut"

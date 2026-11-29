@@ -9,7 +9,7 @@
 (function () {
   const LR = globalThis.LR, sim = LR.sim;
   const STRONG = { heavy: 1, finisher: 1, slam: 1, throw: 1, ultimate: 2 };
-  const CRASH_SPEED = .55;                       // launched-fighter speed (m/frame) that breaks scenery
+  const CRASH_SPEED = sim.CRASH_SPEED || .55;   // launched-fighter speed (m/frame) that breaks scenery (shared with sim.pushOutSolids)
   const PROP_R = p => Math.max(p.hw, p.hd);
 
   sim.initProps = function (m) {

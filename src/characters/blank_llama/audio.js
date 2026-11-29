@@ -1,4 +1,4 @@
-/* ==== characters/blank_llama/audio.js — Blank's sound cues, voice lines and ultimate sounds (BROWSER) ====
+/* ==== characters/blank_llama/audio.js — Clear's sound cues, voice lines and ultimate sounds (BROWSER) ====
    SFX are synthesised (typing, spreadsheet notifications, formula errors, bottle opening, drinking, shelves cracking, screws falling, accessories breaking, water spray, cartoon impacts, angry vocalisations).
    NO RuneScape audio. The beverage name in spoken / captioned lines honours the `fictionalBeer` setting ({beer} token).
    ULTIMATE "The Shelving Incident": `ult_duck` fades the battlefield music; `ult_line` speaks the mandatory line LOUDLY (regardless of the Voice toggle; only master Volume 0 silences it);
@@ -139,7 +139,7 @@
       growl(s, .16, .7); if (!ok) thud(s, .3, .5);
     } catch (e) { /* never let audio break the game */ }
   });
-  A.onEvent('rivalry_line', (ev, s) => {                                                                       // the rival's shout (Red Llama): cosmetic, captioned, cooldown-limited; Blank ignores it
+  A.onEvent('rivalry_line', (ev, s) => {                                                                       // the rival's shout (Red Llama): cosmetic, captioned, cooldown-limited; Clear ignores it
     if (/^(blue_clothes|blank_shelves|ice_noshow)$/.test(ev.rivalry)) return;                                                                  // Fall Llama's rivalries are voiced by his own audio file
     try {
       const t = now(); if (t - V.rival < 4000) return; V.rival = t; caption(ev.text, 2200, '#e0313a');

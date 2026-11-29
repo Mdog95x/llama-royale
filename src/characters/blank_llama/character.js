@@ -1,4 +1,4 @@
-/* ==== characters/blank_llama/character.js — Blank Llama, the 12th main (PURE data) ====
+/* ==== characters/blank_llama/character.js — Clear Llama, the 12th main (PURE data) ====
    A precision-based tactical fighter who has calculated every outcome... until the Heineken and a crooked floating shelf.  Provisional numbers (the first real playtest is after the Unreal migration).
      * OPTIMIZATION METER (f.p.opt, 0-100, separate from the ultimate meter): gained by consecutive hits, defensive counters, projectiles that land, mixing abilities in a combination, dodging
        and finishing spreadsheet casts.  Levels: Unorganized / Spreadsheet Created (+5% attack) / Formulas Applied (+10%, 5% faster cooldowns, aim indicators) / Fully Optimized (+15%, 10% faster
@@ -47,7 +47,7 @@
 
   LR.defineCharacter({
     id: 'blank_llama',
-    name: 'Blank Llama',
+    name: 'Clear Llama',
     title: 'The Shelving Incident',
     description: 'A meticulous spreadsheet enthusiast and RuneScape fanatic who calculates every possible outcome. Give him enough Heineken and a poorly installed floating shelf, however, and all calculations go out the bathroom window.',
     archetype: 'Precision-based tactical fighter',
@@ -246,7 +246,7 @@
       line: 'WHO PUT THESE FUCKING SHELVES HERE?',
       music: { beat: 24, bpm: 150 },
       cutscene: {
-        frames: 330, title: 'BLANK LLAMA', accent: '#cfd8dc', lights: true, lightsFrom: 200, lightsTheme: 'blank',
+        frames: 330, title: 'CLEAR LLAMA', accent: '#cfd8dc', lights: true, lightsFrom: 200, lightsTheme: 'blank',
         dialogue: 'WHO PUT THESE FUCKING SHELVES HERE?', typeStart: 264, typeFrames: 40,
         animation: 'blank_ult', deskAt: 4, sheetAt: 22, satisfiedAt: 62, bottlesAt: 84, drinks: [110, 138, 166, 194], errorsAt: 214, slamAt: 250, rageAt: 258, bathAt: 268, stareAt: 292, ripAt: 320,
         camera: { startDist: 6.2, endDist: 4.2, lateral: .35, height: 1.6, zoomFrames: 320, fovFrom: 54, fovTo: 44 }

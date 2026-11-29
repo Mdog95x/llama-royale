@@ -60,7 +60,7 @@
     reducedChewing: { value: false, label: 'Reduced chewing sounds (soft cartoon blips instead; sequence and warnings unchanged)' },
     invertY: { value: false, label: 'Invert vertical look' },
     voice: { value: true, label: 'Character voice lines (speech)' },
-    fictionalBeer: { value: false, label: 'Blank Llama: use the fictional green-bottle beer ("Green Lager") instead of the real brand' }
+    fictionalBeer: { value: false, label: 'Clear Llama: use the fictional green-bottle beer ("Green Lager") instead of the real brand' }
   };
   Object.assign(settings, LR.hudConfig.settings);                          // battle-HUD settings (config/hud.js) share the same store and pause-menu renderer
 

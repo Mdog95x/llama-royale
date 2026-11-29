@@ -72,7 +72,7 @@ t('resource meter: exists exactly for characters whose config defines hudMeter (
   }
   ok(!LR.characters.get('black_llama').hudMeter && !LR.characters.get('blue_llama').hudMeter, 'Black and Blue define no resource');
 });
-t('resource meter: alternate form (Grey rage / Blank drunk / Fall reich) switches label and marks transformed', () => {
+t('resource meter: alternate form (Grey rage / Clear drunk / Fall reich) switches label and marks transformed', () => {
   for (const [id, key] of [['grey_llama', 'rage'], ['blank_llama', 'drunk'], ['fall_llama', 'reich']]) {
     const g = rig([id, 'training_dummy'], 3), hm = LR.characters.get(id).hudMeter; g.calm(); g.m.fighters[0].p[key] = true; g.m.fighters[0].p[hm.alt.key] = 55; H.sync(g.h, g.m);
     eq(P(g).resource.label, hm.alt.label, id + ' alt label'); eq(P(g).resource.transformed, true); eq(Math.round(P(g).resource.value), 55);
