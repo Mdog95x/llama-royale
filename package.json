@@ -11,7 +11,8 @@
     "export-menu": "node tools/export-menu.js",
     "export-cinematic": "node tools/export-cinematic.js && node tools/export-audio.js",
     "export-quotes": "node tools/export-quotes.js",
-    "export-victory": "node tools/export-victory.js"
+    "export-victory": "node tools/export-victory.js",
+    "export-core": "node tools/export-core.js && node tools/golden-trace.js"
   },
   "author": "Schneeburg Gaming"
 }

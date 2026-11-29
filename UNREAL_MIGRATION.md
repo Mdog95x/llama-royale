@@ -4,6 +4,11 @@ Publisher / developer: Schneeburg Gaming (a division of Schneeburg Industries). 
 
 The browser build is a **reference implementation**. The simulation (`src/sim`, `src/characters/*/{character,abilities}.js`, `src/ai`) is pure, deterministic (fixed 60 Hz, seeded RNG, no DOM / THREE / `Math.random`) and tested headlessly, so it ports as *rules*, not as code. This document says what to build in UE5, how the shared systems map, and what each new system needs from the engine, with the Ice Llama additions in detail. Everything below describes a plan: **nothing here has been built or run in Unreal.**
 
+## 0. The port is under way: llama-royale-unreal
+The Unreal project lives in its own repo, **llama-royale-unreal**. Its rules engine (LlamaCore) is plain C++ checked against this build with **golden traces**:
+`node tools/export-core.js` writes the game data (`dist/core/core-data.json`), `node tools/golden-trace.js` records reference matches (`dist/core/traces/`), and the
+Unreal repo's `tools/sync-from-browser.sh` copies both over. Port status: that repo's `docs/PORTING.md`. When a system is ported, add golden-trace scenarios here first.
+
 ## 1. General principles
 - **Tick:** run gameplay on a fixed 60 Hz step (a sub-stepped `FixedUpdate`-style tick driven from `Tick` with an accumulator). All timings in the data are **frames at 60 Hz**; convert once at import (`seconds = frames / 60`).
 - **Data:** every `character.js` is a plain table. Import it with `tools/export-config.js` (JSON) into a `UDataAsset` / `DataTable` per character plus one shared tactics table. Do not hand-copy numbers.
