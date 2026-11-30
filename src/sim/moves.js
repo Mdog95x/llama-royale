@@ -31,10 +31,11 @@
   sim.beginMove = begin;                      // abilities (e.g. a tackle) start a data-driven move through this
   /* Charged heavies. dir: 'forward' (default), 'up' (hold JUMP while releasing), 'down' (hold the slam key), 'air' (charged in the air).
      Characters may define moves.heavyUp / heavyDown / airHeavy; missing ones fall back to the forward heavy. */
-  const DIRS = {};                                                            // generated directional heavies, per character id (config objects are frozen)
+  const DIRS = new Map();                                                     // generated directional heavies, per DEFINITION object (a form shares its base's id, not its moves)
   sim.directionalMoves = function (def) {
-    if (!DIRS[def.id]) { const g = LR.moveset.directional(def.moves.heavy), M = def.moves; DIRS[def.id] = { heavyUp: M.heavyUp || g.heavyUp, heavyDown: M.heavyDown || g.heavyDown, airHeavy: M.airHeavy === false ? null : (M.airHeavy || g.airHeavy) }; }
-    return DIRS[def.id];
+    let d = DIRS.get(def);
+    if (!d) { const g = LR.moveset.directional(def.moves.heavy), M = def.moves; d = { heavyUp: M.heavyUp || g.heavyUp, heavyDown: M.heavyDown || g.heavyDown, airHeavy: M.airHeavy === false ? null : (M.airHeavy || g.airHeavy) }; DIRS.set(def, d); }
+    return d;
   };
   sim.heavyFor = function (def, dir) {
     const D = sim.directionalMoves(def);
@@ -56,10 +57,11 @@
   };
   /* charge settings for a character: the balance table, shaped by weight (heavier llamas charge slower and hit harder, light ones are
      quicker with a lower cap), then any per-move override (move.charge = { max, kb, damageBonus, holdMax, ... }) */
-  const CCACHE = {};
+  const CCACHE = new Map();                                                   // per DEFINITION object: a form (sim.formDef) has the base id but its own heavy
   sim.chargeCfg = function (def, air) {
-    const key = def.id + (air ? ':air' : '');
-    if (CCACHE[key]) return CCACHE[key];
+    let slot = CCACHE.get(def); if (!slot) CCACHE.set(def, slot = {});
+    const key = air ? 'air' : 'ground';
+    if (slot[key]) return slot[key];
     const C = B.charge, base = Object.assign({}, C, air ? C.air : {});
     const wf = Math.max(-.15, Math.min(.2, ((def.stats.weight || 1) - 1) * 1.4));
     base.max = base.threshold + Math.round((base.max - base.threshold) * (1 + wf));
@@ -67,7 +69,7 @@
     const mv = air ? sim.directionalMoves(def).airHeavy : def.moves.heavy;
     if (def.combat && def.combat.charge === false) { base.none = true; base.max = base.threshold + 1; }   // no charging: holding attack fires the heavy as soon as it is a hold
     else if (def.combat && def.combat.charge && !air) Object.assign(base, def.combat.charge);
-    return (CCACHE[key] = mv && mv.charge ? Object.assign(base, mv.charge) : base);
+    return (slot[key] = mv && mv.charge ? Object.assign(base, mv.charge) : base);
   };
 
   sim.endAttack = function (m, f, def) {
