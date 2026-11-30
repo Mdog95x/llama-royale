@@ -11,8 +11,11 @@ const LR = load(), sim = LR.sim;
 
 const r6 = v => (typeof v === 'number' ? (Math.round(v * 1e9) / 1e9) + 0 : v);           // + 0 turns -0 into 0: JSON cannot carry -0, so the inputs fed in must not contain it
 const FIELDS = ['x', 'y', 'z', 'vx', 'vy', 'vz', 'kx', 'kz', 'ang', 'faceWant', 'atkAng', 'state', 'ground', 'jumps', 'coyote', 'sprinting', 'runT', 'stocks', 'dmg', 'inv', 'blink', 'down', 'meter', 'idleT', 'djT',
-  'stun', 'sh', 'hitstop', 'chain', 'launched', 'comboIdx', 'comboWindow', 'chargeT', 'shieldT', 'dodgeCd', 'holdTarget', 'heldBy'];
-const snap = f => { const o = {}; for (const k of FIELDS) o[k] = r6(f[k]); return o; };
+  'stun', 'sh', 'hitstop', 'chain', 'launched', 'comboIdx', 'comboWindow', 'chargeT', 'shieldT', 'dodgeCd', 'holdTarget', 'heldBy',
+  'ult', 'ultActive', 'splashT', 'airAbil', 'mhitT'];
+const snap = f => { const o = {}; for (const k of FIELDS) o[k] = r6(f[k]); o.cdR = f.cd.ranged; o.cdS = f.cd.special; o.cdP = f.cd.splash; o.heat = f.p.heat == null ? null : r6(f.p.heat); return o; };
+/* phase 2b: entities (id, position, life) and emitters / cutscene progress */
+const ents = m => m.entities.map(e => [e.id, r6(e.x), r6(e.y), r6(e.z), e.life == null ? null : e.life]);
 
 /* --- input scripts (movement / jumping only for the foundation phase) --- */
 const circle = (fr, f) => fr < 20 ? null : { mx: Math.sin(fr * .03), mz: Math.cos(fr * .03) };
@@ -56,6 +59,19 @@ function brawler(fr, f, rnd, st, m) {                 // random combat fuzz (no 
   return n;
 }
 
+/* --- ability scripts (phase 2b / 3): random fuzz that also presses Q / E / G / V / F --- */
+function caster(fr, f, rnd, st, m) {
+  if (!st.t || fr >= st.t) {
+    st.t = fr + 4 + Math.floor(rnd() * 26); const r = rnd(); const tgt = m.fighters[(f.id + 1 + Math.floor(rnd() * (m.fighters.length - 1))) % m.fighters.length], t = toward(f, m, tgt.id);
+    st.n = r < .28 ? { mx: t.mx, mz: t.mz } : r < .4 ? { attackPress: true, attackDown: true } : r < .48 ? { ranged: true, aim: { x: r6(t.mx), y: 0, z: r6(t.mz) } } : r < .56 ? { splash: true } : r < .63 ? { special: true, mx: t.mx, mz: t.mz }
+      : r < .67 ? { special2: true } : r < .71 ? { ultimate: true } : r < .76 ? { shield: true } : r < .8 ? { dodge: true, mx: rnd() - .5, mz: rnd() - .5 } : r < .85 ? { jump: true, mx: t.mx, mz: t.mz } : r < .9 ? { attackDown: true, hold: 1 } : r < .94 ? { grab: true } : { mx: rnd() * 2 - 1, mz: rnd() * 2 - 1 };
+    st.first = true;
+  }
+  const n = Object.assign({}, st.n); if (!st.first) for (const k of ['attackPress', 'jump', 'dodge', 'grab', 'slam', 'ranged', 'splash', 'special', 'special2', 'ultimate']) delete n[k]; st.first = false; delete n.hold;
+  if (st.n.hold) n.attackPress = false;
+  return n;
+}
+
 const SCENARIOS = [
   { name: 'walk_circle', arena: 'default', seed: 7, roster: ['training_dummy', 'training_dummy'], frames: 360, scripts: [circle, null] },
   { name: 'jump_platforms', arena: 'default', seed: 11, roster: ['training_dummy', 'training_dummy'], frames: 600, scripts: [hopper, null] },
@@ -69,21 +85,26 @@ const SCENARIOS = [
   { name: 'combat_grab', arena: 'default', seed: 10, roster: ['training_dummy', 'training_dummy'], frames: 900, scripts: [grabber, null] },
   { name: 'combat_aerial', arena: 'default', seed: 12, roster: ['training_dummy', 'training_dummy'], frames: 1200, scripts: [aerial, null] },
   { name: 'combat_brawl_4', arena: 'default', seed: 31, roster: ['training_dummy', 'training_dummy', 'training_dummy', 'training_dummy'], frames: 5000, scripts: [brawler, brawler, brawler, brawler] },
-  { name: 'combat_brawl_crit', arena: 'default', seed: 44, crit: true, roster: ['training_dummy', 'training_dummy', 'training_dummy'], frames: 5000, scripts: [brawler, brawler, brawler] }
+  { name: 'combat_brawl_crit', arena: 'default', seed: 44, crit: true, roster: ['training_dummy', 'training_dummy', 'training_dummy'], frames: 5000, scripts: [brawler, brawler, brawler] },
+  /* phase 3: Black Llama (projectile, ladder, reactor vent, heat, NKJ tornado ultimate). instantUlt keeps the meter full for humans. */
+  { name: 'black_kit', arena: 'default', seed: 51, roster: ['black_llama', 'training_dummy'], frames: 3000, scripts: [caster, null] },
+  { name: 'black_ult', arena: 'default', seed: 52, cfg: { instantUlt: true }, roster: ['black_llama', 'training_dummy', 'training_dummy'], frames: 2400, scripts: [caster, wander, wander] },
+  { name: 'black_brawl', arena: 'default', seed: 53, cfg: { instantUlt: true }, roster: ['black_llama', 'black_llama', 'training_dummy', 'training_dummy'], frames: 6000, scripts: [caster, caster, brawler, brawler] }
 ];
 
 function record(sc) {
   const m = fresh(LR, sc.roster.map(c => ({ character: c, controller: 'human' })), sc.seed);
   if (sc.crit) m.critAt = null;                                        // finishing blows ON (tests/harness.js turns them off)
+  if (sc.cfg) m.cfg = Object.assign({}, m.cfg, sc.cfg);
   let st = sc.seed * 7919 + 1; const rnd = () => (st = (st * 1103515245 + 12345) % 2147483648) / 2147483648;
   const mem = sc.roster.map(() => ({}));
-  const out = { name: sc.name, arena: sc.arena, seed: sc.seed, cfg: 'test', crit: !!sc.crit, roster: sc.roster, frames: [], start: m.fighters.map(snap) };
+  const out = { name: sc.name, arena: sc.arena, seed: sc.seed, cfg: 'test', cfgPatch: sc.cfg || null, crit: !!sc.crit, roster: sc.roster, frames: [], start: m.fighters.map(snap) };
   for (let fr = 0; fr < sc.frames && !m.over; fr++) {
     const intents = {};
     m.fighters.forEach((f, i) => { const s = sc.scripts[i]; const n = s && sim.alive(f) ? s(fr, f, rnd, mem[i], m) : null; if (n) intents[f.id] = Object.fromEntries(Object.entries(n).map(([k, v]) => [k, r6(v)])); });
     m.events.length = 0;
     sim.step(m, intents);
-    out.frames.push({ in: intents, f: m.fighters.map(snap), ev: m.events.map(e => e.type), rng: m.rng.getState() });
+    out.frames.push({ in: intents, f: m.fighters.map(snap), ev: m.events.map(e => e.type), rng: m.rng.getState(), ents: ents(m), em: m.emitters.length, cs: m.cutscene ? m.cutscene.t : null });
   }
   return out;
 }
