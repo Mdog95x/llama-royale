@@ -89,7 +89,11 @@ const SCENARIOS = [
   /* phase 3: Black Llama (projectile, ladder, reactor vent, heat, NKJ tornado ultimate). instantUlt keeps the meter full for humans. */
   { name: 'black_kit', arena: 'default', seed: 51, roster: ['black_llama', 'training_dummy'], frames: 3000, scripts: [caster, null] },
   { name: 'black_ult', arena: 'default', seed: 52, cfg: { instantUlt: true }, roster: ['black_llama', 'training_dummy', 'training_dummy'], frames: 2400, scripts: [caster, wander, wander] },
-  { name: 'black_brawl', arena: 'default', seed: 53, cfg: { instantUlt: true }, roster: ['black_llama', 'black_llama', 'training_dummy', 'training_dummy'], frames: 6000, scripts: [caster, caster, brawler, brawler] }
+  { name: 'black_brawl', arena: 'default', seed: 53, cfg: { instantUlt: true }, roster: ['black_llama', 'black_llama', 'training_dummy', 'training_dummy'], frames: 6000, scripts: [caster, caster, brawler, brawler] },
+  /* Blue Llama (bean grenade + puddles, officer down tackle, indecent exposure passive, bean cannon ultimate) */
+  { name: 'blue_kit', arena: 'default', seed: 61, roster: ['blue_llama', 'training_dummy'], frames: 3000, scripts: [caster, brawler] },
+  { name: 'blue_ult', arena: 'default', seed: 62, cfg: { instantUlt: true }, roster: ['blue_llama', 'training_dummy', 'training_dummy'], frames: 2400, scripts: [caster, wander, wander] },
+  { name: 'blue_brawl', arena: 'default', seed: 63, cfg: { instantUlt: true }, roster: ['blue_llama', 'black_llama', 'blue_llama', 'training_dummy'], frames: 6000, scripts: [caster, caster, caster, brawler] }
 ];
 
 function record(sc) {
