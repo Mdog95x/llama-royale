@@ -174,13 +174,15 @@ function record(sc) {
   const bots = (sc.brains || []).map((b, i) => b ? { ai: LR.characters.get(sc.roster[i]).ai, seed: sc.seed + i * 977, difficulty: b.difficulty || 'normal', behavior: b.behavior || null } : null);
   const brains = bots.map(b => b ? LR.ai.createBrain(b.ai, b.seed, b.difficulty, b.behavior || undefined) : null);
   const out = { name: sc.name, arena: sc.size ? sc.arena + ':' + sc.size : sc.arena, seed: sc.seed, cfg: 'test', cfgPatch: sc.cfg || null, farmChaos: sc.farmChaos || null, crit: !!sc.crit, roster: sc.roster, brains: bots.length ? bots : null, frames: [], start: m.fighters.map(snap) };
+  const hudM = LR.hud.create(m, 0, { skipIntro: true });             // the HUD's per-character resource meter (hud/model.js), sampled with net.hash
+  const hudRes = () => { LR.hud.sync(hudM, m); return hudM.players.map(p => p.resource ? [r6(p.resource.value), p.resource.max, r6(p.resource.pct), p.resource.level, p.resource.empowered ? 1 : 0, p.resource.transformed ? 1 : 0, p.resource.ammo ? p.resource.ammo.left : -1, p.resource.ammo && p.resource.ammo.reloading ? 1 : 0, p.resource.label, p.resource.levelName] : null); };
   for (let fr = 0; fr < sc.frames && !m.over; fr++) {
     const intents = {};
     m.fighters.forEach((f, i) => { if (brains[i] && sim.alive(f)) intents[f.id] = JSON.parse(JSON.stringify(brains[i].think(m, f))); });
     if (sc.scripts) m.fighters.forEach((f, i) => { const s = sc.scripts[i]; const n = s && sim.alive(f) ? s(fr, f, rnd, mem[i], m) : null; if (n) intents[f.id] = Object.fromEntries(Object.entries(n).map(([k, v]) => [k, r6(v)])); });
     m.events.length = 0;
     sim.step(m, intents);
-    out.frames.push({ in: intents, f: m.fighters.map(snap), ev: m.events.map(e => e.type), rng: m.rng.getState(), ents: ents(m), em: m.emitters.length, cs: m.cutscene ? m.cutscene.t : null, hash: m.frame % 60 === 0 ? parseInt(LR.net.hash(m), 36) : undefined });   // net.hash: the online desync checksum
+    out.frames.push({ in: intents, f: m.fighters.map(snap), ev: m.events.map(e => e.type), rng: m.rng.getState(), ents: ents(m), em: m.emitters.length, cs: m.cutscene ? m.cutscene.t : null, hash: m.frame % 60 === 0 ? parseInt(LR.net.hash(m), 36) : undefined, hud: m.frame % 60 === 0 ? hudRes() : undefined });   // net.hash: the online desync checksum
   }
   out.teams = sc.teams || null;
   out.final = m.final ? JSON.parse(JSON.stringify(m.final)) : null;
