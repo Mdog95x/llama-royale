@@ -196,12 +196,12 @@ function hunt(s) {
     brains: roster.map((c, i) => mode === 0 || (mode === 2 && i > 0) ? { difficulty: ['hard', 'expert'][i % 2], behavior: i % 2 ? 'aggressive' : undefined } : null),
     scripts: roster.map((c, i) => mode === 1 || (mode === 3 && i > 0) ? caster : mode === 2 && i === 0 ? idleScript : mode === 3 && i === 0 ? taunter : null) };
 }
-function kit(s) {
-  const modes = [dodger, techer, fullCharger, rangedHolder, spammer, null], mode = modes[Math.floor(s / 13) % 6], c = SWEEP_CHARS[s % 13], opp = SWEEP_CHARS[(s * 7 + 3) % 13];
+function kit(s, shift) {
+  const modes = [dodger, techer, fullCharger, rangedHolder, spammer, null], mode = modes[Math.floor(s / 13) % 6], c = SWEEP_CHARS[s % 13], opp = SWEEP_CHARS[(s * 7 + 3 + (shift || 0)) % 13];
   return { name: 'kit_' + s, arena: 'default', seed: 9000 + s, cfg: { instantUlt: false }, roster: [c, opp], frames: 6000, crit: true,
     brains: [null, mode ? { difficulty: 'expert', behavior: 'aggressive' } : null], scripts: [mode, null] };
 }
-SCENARIOS.push(...[3, 11, 29, 31, 34, 35, 58, 63, 103, 111, 113].map(hunt), ...[5, 6, 10, 37, 51, 57, 70, 71, 73, 94].map(kit));
+SCENARIOS.push(...[3, 11, 29, 31, 34, 35, 58, 63, 103, 111, 113].map(hunt), ...[5, 6, 10, 37, 51, 57, 70, 71, 73, 94].map(s => kit(s)), kit(345, 4));
 SCENARIOS.push(fuzz(8, 'default'), fuzz(16, 'default'), fuzz(38, 'default'), fuzz(42, 'kahler_farms'), fuzz(53, 'kahler_farms'));
 
 function record(sc) {
