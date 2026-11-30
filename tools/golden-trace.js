@@ -115,7 +115,11 @@ const SCENARIOS = [
   { name: 'gold_brawl', arena: 'default', seed: 123, cfg: { instantUlt: true }, roster: ['gold_llama', 'red_llama', 'gold_llama', 'white_llama'], frames: 6000, scripts: [caster, caster, caster, caster] },
   { name: 'grey_kit', arena: 'default', seed: 131, roster: ['grey_llama', 'training_dummy'], frames: 3600, scripts: [caster, brawler] },
   { name: 'grey_ult', arena: 'default', seed: 132, cfg: { instantUlt: true }, roster: ['grey_llama', 'training_dummy', 'training_dummy'], frames: 3600, scripts: [caster, wander, brawler] },
-  { name: 'grey_brawl', arena: 'default', seed: 133, cfg: { instantUlt: true }, roster: ['grey_llama', 'gold_llama', 'grey_llama', 'red_llama'], frames: 6000, scripts: [caster, caster, caster, caster] }
+  { name: 'grey_brawl', arena: 'default', seed: 133, cfg: { instantUlt: true }, roster: ['grey_llama', 'gold_llama', 'grey_llama', 'red_llama'], frames: 6000, scripts: [caster, caster, caster, caster] },
+  { name: 'clear_kit', arena: 'default', seed: 141, roster: ['blank_llama', 'training_dummy'], frames: 3600, scripts: [caster, brawler] },
+  { name: 'clear_ult', arena: 'default', seed: 142, cfg: { instantUlt: true }, roster: ['blank_llama', 'red_llama', 'training_dummy'], frames: 3600, scripts: [caster, wander, brawler] },
+  { name: 'clear_brawl', arena: 'default', seed: 143, cfg: { instantUlt: true }, roster: ['blank_llama', 'grey_llama', 'blank_llama', 'red_llama'], frames: 6000, scripts: [caster, caster, caster, caster] },
+  { name: 'clear_tick', arena: 'default', seed: 144, roster: ['blank_llama', 'training_dummy'], frames: 1800, scripts: [comboer, wander] }
 ];
 
 function record(sc) {
