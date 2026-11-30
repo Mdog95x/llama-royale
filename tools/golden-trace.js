@@ -204,19 +204,31 @@ function kit(s, shift) {
 SCENARIOS.push(...[3, 11, 29, 31, 34, 35, 58, 63, 103, 111, 113].map(hunt), ...[5, 6, 10, 37, 51, 57, 70, 71, 73, 94].map(s => kit(s)), kit(345, 4));
 /* online: the inputs travel in the lockstep wire format (6 integers per fighter); bots on the host are packed too */
 SCENARIOS.push(Object.assign(fuzz(60, 'kahler_farms'), { name: 'online_bots', online: true }), Object.assign(fuzz(61, 'default'), { name: 'online_mixed', online: true, scripts: [caster, null, caster], brains: [null, { difficulty: 'hard' }, null] }));
+/* the SHIPPED settings (pacing 'default', what the game and the Unity runner use), both arenas, bots + casters */
+function shipped(s) {
+  const n = 2 + s % 5, roster = [...Array(n)].map((_, i) => SWEEP_CHARS[(s * 3 + i * 5 + (s >> 1)) % 13]), arena = s % 2 ? 'kahler_farms' : 'default';
+  const sc = { name: 'shipped_' + s, shipped: true, arena, size: arena === 'default' ? undefined : 'auto', farmChaos: arena === 'default' ? undefined : ['off', 'low', 'normal', 'high'][s % 4], seed: 20000 + s,
+    cfg: { instantUlt: s % 3 === 0 }, roster, frames: 6000, crit: s % 2 === 0,
+    brains: roster.map((c, i) => (i + s) % 3 !== 0 ? { difficulty: ['easy', 'normal', 'hard', 'expert'][(s + i) % 4] } : null), scripts: roster.map((c, i) => (i + s) % 3 === 0 ? caster : null) };
+  if (arena === 'default') delete sc.size;
+  return sc;
+}
+SCENARIOS.push(shipped(2), shipped(3), shipped(8), shipped(11));
 SCENARIOS.push(fuzz(8, 'default'), fuzz(16, 'default'), fuzz(38, 'default'), fuzz(42, 'kahler_farms'), fuzz(53, 'kahler_farms'));
 
 function record(sc) {
-  const m = sc.farmChaos ? LR.sim.createMatch({ arena: sc.arena, ruleset: 'ffa', seed: sc.seed, roster: sc.roster.map(c => ({ character: c, controller: 'human' })),
+  const m = sc.shipped ? LR.sim.createMatch({ arena: sc.arena, ruleset: 'ffa', seed: sc.seed, roster: sc.roster.map((c, i) => ({ character: c, controller: 'human', team: sc.teams ? sc.teams[i] : 0 })),   // the shipped settings (pacing 'default')
+      match: sc.farmChaos ? { farmChaos: sc.farmChaos, arenaSize: sc.size } : {} })
+    : sc.farmChaos ? LR.sim.createMatch({ arena: sc.arena, ruleset: 'ffa', seed: sc.seed, roster: sc.roster.map(c => ({ character: c, controller: 'human' })),
     match: { preset: 'custom', tuning: { knockbackBase: 1, knockbackGrowth: 1 }, farmChaos: sc.farmChaos, arenaSize: sc.size } }) : fresh(LR, sc.roster.map((c, i) => ({ character: c, controller: 'human', team: sc.teams ? sc.teams[i] : 0 })), sc.seed);
-  if (sc.farmChaos) m.critAt = 1e12;
+  if (sc.farmChaos || sc.shipped) m.critAt = 1e12;
   if (sc.crit) m.critAt = null;                                        // finishing blows ON (tests/harness.js turns them off)
   if (sc.cfg) m.cfg = Object.assign({}, m.cfg, sc.cfg);
   let st = sc.seed * 7919 + 1; const rnd = () => (st = (st * 1103515245 + 12345) % 2147483648) / 2147483648;
   const mem = sc.roster.map(() => ({}));
   const bots = (sc.brains || []).map((b, i) => b ? { ai: LR.characters.get(sc.roster[i]).ai, seed: sc.seed + i * 977, difficulty: b.difficulty || 'normal', behavior: b.behavior || null } : null);
   const brains = bots.map(b => b ? LR.ai.createBrain(b.ai, b.seed, b.difficulty, b.behavior || undefined) : null);
-  const out = { name: sc.name, arena: sc.size ? sc.arena + ':' + sc.size : sc.arena, seed: sc.seed, cfg: 'test', cfgPatch: sc.cfg || null, farmChaos: sc.farmChaos || null, crit: !!sc.crit, online: !!sc.online, roster: sc.roster, brains: bots.length ? bots : null, frames: [], start: m.fighters.map(snap) };
+  const out = { name: sc.name, arena: sc.size ? sc.arena + ':' + (sc.size === 'auto' ? (sc.roster.length <= 3 ? 'compact' : 'standard') : sc.size) : sc.arena, seed: sc.seed, cfg: sc.shipped ? 'default' : 'test', cfgPatch: sc.cfg || null, farmChaos: sc.farmChaos || null, crit: !!sc.crit, online: !!sc.online, roster: sc.roster, brains: bots.length ? bots : null, frames: [], start: m.fighters.map(snap) };
   const hudM = LR.hud.create(m, 0, { skipIntro: true });             // the HUD's per-character resource meter (hud/model.js), sampled with net.hash
   const hudRes = () => { LR.hud.sync(hudM, m); return hudM.players.map(p => p.resource ? [r6(p.resource.value), p.resource.max, r6(p.resource.pct), p.resource.level, p.resource.empowered ? 1 : 0, p.resource.transformed ? 1 : 0, p.resource.ammo ? p.resource.ammo.left : -1, p.resource.ammo && p.resource.ammo.reloading ? 1 : 0, p.resource.label, p.resource.levelName] : null); };
   for (let fr = 0; fr < sc.frames && !m.over; fr++) {
