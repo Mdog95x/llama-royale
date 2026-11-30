@@ -231,7 +231,19 @@ function record(sc) {
   const out = { name: sc.name, arena: sc.size ? sc.arena + ':' + (sc.size === 'auto' ? (sc.roster.length <= 3 ? 'compact' : 'standard') : sc.size) : sc.arena, seed: sc.seed, cfg: sc.shipped ? 'default' : 'test', cfgPatch: sc.cfg || null, farmChaos: sc.farmChaos || null, crit: !!sc.crit, online: !!sc.online, roster: sc.roster, brains: bots.length ? bots : null, frames: [], start: m.fighters.map(snap) };
   const hudM = LR.hud.create(m, 0, { skipIntro: true });             // the HUD's per-character resource meter (hud/model.js), sampled with net.hash
   const hudRes = () => { LR.hud.sync(hudM, m); return hudM.players.map(p => p.resource ? [r6(p.resource.value), p.resource.max, r6(p.resource.pct), p.resource.level, p.resource.empowered ? 1 : 0, p.resource.transformed ? 1 : 0, p.resource.ammo ? p.resource.ammo.left : -1, p.resource.ammo && p.resource.ammo.reloading ? 1 : 0, p.resource.label, p.resource.levelName] : null); };
+  /* the battle-HUD model (hud/model.js) driven like the game: intro step, then events + sync every frame; a digest of integers every 30 frames */
+  const H = LR.hud.create(m, 0, {}), q = v => String(Math.round((v || 0) * 1e4)), b = v => v ? '1' : '0';
+  const hudDigest = () => [
+    H.players.map(p => [p.dmg, p.tier, p.pulseT, p.stocks, p.maxStocks, p.lostT, p.flashT, b(p.finalLife), b(p.eliminated), p.respawn ? p.respawn.frames + '/' + p.respawn.total : '-', p.invuln ? p.invuln.frames : '-', p.invulnKind || '-',
+      p.ult.state, q(p.ult.pct), p.ult.remaining, q(p.ult.pctLeft), p.ult.cooldownSec, p.ult.readyT, p.ult.label, p.status.map(x => x.id + x.frames).join('+'), b(p.sd), p.ultName,
+      p.abilities.map(a => a.slot + ':' + a.cdFrames + ':' + b(a.available) + ':' + a.cdSec + ':' + q(a.cdPct) + ':' + b(a.replaced)).join('+')].join(',')).join(' | '),
+    H.feed.map(f => [f.kind, f.killer, f.victim, f.assists.join('&'), f.t, f.stocksLeft].join(',')).join(' '), H.notices.map(n => n.text + '/' + n.kind + '/' + n.t + '/' + n.color).join(' '),
+    [H.combo.n, H.combo.t, q(H.combo.dmg), H.combo.shown].join(','), H.banners.final ? H.banners.final.id + '/' + H.banners.final.t : '-', H.banners.sudden ? H.banners.sudden.t : '-',
+    H.warnings.map(w => w.type + '/' + b(w.mine) + '/' + w.t + '/' + (w.owner == null ? -1 : w.owner)).join(' '), [H.timer.text, H.timer.frames, H.timer.state, b(H.timer.warn), b(H.timer.last), b(H.timer.sudden), b(H.timer.untimed), H.timer.label].join(','),
+    H.announce.current ? H.announce.current.owner + '/' + H.announce.current.t + '/' + H.announce.queue.length : '-', (H.edge.kind || '-') + '/' + q(H.edge.intensity) + '/' + (H.edgeState || '-'),
+    [H.intro.phase, H.intro.t, H.intro.n, b(H.intro.blocking)].join(','), H.floats.length].join(' ## ');
   for (let fr = 0; fr < sc.frames && !m.over; fr++) {
+    LR.hud.stepIntro(H);
     const intents = {};
     const pk = sc.online ? {} : null;                              // online: every intent goes through the wire format (net.pack -> net.unpack), like lockstep play
     m.fighters.forEach((f, i) => { if (brains[i] && sim.alive(f)) { const n = brains[i].think(m, f); if (pk) { pk[f.id] = LR.net.pack(n); intents[f.id] = JSON.parse(JSON.stringify(LR.net.unpack(pk[f.id]))); } else intents[f.id] = JSON.parse(JSON.stringify(n)); } });
@@ -240,7 +252,8 @@ function record(sc) {
       else if (n) intents[f.id] = Object.fromEntries(Object.entries(n).map(([k, v]) => [k, r6(v)])); });
     m.events.length = 0;
     sim.step(m, intents);
-    out.frames.push({ in: intents, f: m.fighters.map(snap), ev: m.events.map(e => e.type), rng: m.rng.getState(), ents: ents(m), em: m.emitters.length, cs: m.cutscene ? m.cutscene.t : null, hash: m.frame % 60 === 0 ? parseInt(LR.net.hash(m), 36) : undefined, hud: m.frame % 60 === 0 ? hudRes() : undefined, pk: pk || undefined });   // net.hash: the online desync checksum
+    out.frames.push({ in: intents, f: m.fighters.map(snap), ev: m.events.map(e => e.type), rng: m.rng.getState(), ents: ents(m), em: m.emitters.length, cs: m.cutscene ? m.cutscene.t : null, hash: m.frame % 60 === 0 ? parseInt(LR.net.hash(m), 36) : undefined, hud: m.frame % 60 === 0 ? hudRes() : undefined, pk: pk || undefined });
+    { const fr_ = out.frames[out.frames.length - 1]; LR.hud.onEvents(H, m, m.events); LR.hud.sync(H, m); const snd = LR.hud.drain(H); if (snd.length) fr_.snd = snd.join(','); if (m.frame % 30 === 0 || m.over) fr_.hd = hudDigest(); }   // net.hash: the online desync checksum
   }
   out.teams = sc.teams || null;
   out.final = m.final ? JSON.parse(JSON.stringify(m.final)) : null;
