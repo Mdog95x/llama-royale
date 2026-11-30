@@ -9,8 +9,9 @@ const fs = require('fs'), path = require('path');
 const { load, fresh } = require('../tests/harness.js');
 const LR = load(), sim = LR.sim;
 
-const r6 = v => (typeof v === 'number' ? Math.round(v * 1e9) / 1e9 : v);
-const FIELDS = ['x', 'y', 'z', 'vx', 'vy', 'vz', 'kx', 'kz', 'ang', 'faceWant', 'state', 'ground', 'jumps', 'coyote', 'sprinting', 'runT', 'stocks', 'dmg', 'inv', 'blink', 'down', 'meter', 'idleT', 'djT'];
+const r6 = v => (typeof v === 'number' ? (Math.round(v * 1e9) / 1e9) + 0 : v);           // + 0 turns -0 into 0: JSON cannot carry -0, so the inputs fed in must not contain it
+const FIELDS = ['x', 'y', 'z', 'vx', 'vy', 'vz', 'kx', 'kz', 'ang', 'faceWant', 'atkAng', 'state', 'ground', 'jumps', 'coyote', 'sprinting', 'runT', 'stocks', 'dmg', 'inv', 'blink', 'down', 'meter', 'idleT', 'djT',
+  'stun', 'sh', 'hitstop', 'chain', 'launched', 'comboIdx', 'comboWindow', 'chargeT', 'shieldT', 'dodgeCd', 'holdTarget', 'heldBy'];
 const snap = f => { const o = {}; for (const k of FIELDS) o[k] = r6(f[k]); return o; };
 
 /* --- input scripts (movement / jumping only for the foundation phase) --- */
@@ -22,21 +23,64 @@ function wander(fr, f, rnd, st) {
 function hopper(fr, f, rnd, st) { const j = fr % 70 === 10 || fr % 70 === 28; return { mx: fr % 300 < 150 ? -.8 : .7, mz: .2, jump: j }; }
 function walkOff(fr, f) { return { mx: 1, mz: 0, jump: fr % 400 === 380 }; }
 
+/* --- combat scripts (phase 2): every input a human can press except abilities and the ultimate --- */
+const toward = (f, m, id) => { const o = m.fighters[id]; const dx = o.x - f.x, dz = o.z - f.z, l = Math.hypot(dx, dz) || 1; return { mx: dx / l, mz: dz / l, d: l }; };
+function comboer(fr, f, rnd, st, m) { const t = toward(f, m, 1); if (t.d > 2.2) return { mx: t.mx, mz: t.mz }; const p = fr % 7 === 0; return { attackPress: p, attackDown: p }; }
+function charger(fr, f, rnd, st, m) {               // holds attack for 0..110 frames, sometimes latching an up / down heavy
+  const t = toward(f, m, 1);
+  if (!st.hold) { if (t.d > 2.4 && f.state === 'neutral') return { mx: t.mx, mz: t.mz }; if (f.state !== 'neutral') return null; st.hold = 1 + Math.floor(rnd() * 110); st.k = 0; st.latch = rnd(); }
+  st.k++; const n = { attackDown: true, attackPress: st.k === 1 };
+  if (st.k === 20 && st.latch < .25) n.jump = true; else if (st.k === 20 && st.latch < .5) n.slam = true;
+  if (st.k >= st.hold) { st.hold = 0; n.attackDown = false; n.attackPress = false; }
+  return n;
+}
+function shielder(fr, f, rnd, st) { const ph = fr % 240; if (ph < 150) return { shield: true }; if (ph === 170) return { dodge: true, mx: rnd() - .5, mz: rnd() - .5 }; if (ph === 200) return { shield: true }; return null; }
+function grabber(fr, f, rnd, st, m) { const t = toward(f, m, 1); if (t.d > 1.4) return { mx: t.mx, mz: t.mz }; const p = fr % 50; return { grab: p === 0, attackPress: p === 30, mx: p > 25 && p < 35 ? 1 : 0 }; }
+function aerial(fr, f, rnd, st, m) {
+  const p = fr % 120, t = toward(f, m, 1);
+  if (p < 40) return { mx: t.mx * .6, mz: t.mz * .6, jump: p === 2 || p === 18 };
+  if (p === 24) return { attackPress: true, attackDown: true };
+  if (p === 60) return { jump: true }; if (p === 66) return { attackPress: true, attackDown: true, shield: true };
+  if (p > 66 && p < 90) return { attackDown: true, shield: true };
+  if (p === 95) return { jump: true }; if (p === 105) return { slam: true };
+  return null;
+}
+function brawler(fr, f, rnd, st, m) {                 // random combat fuzz (no abilities / ultimate)
+  if (!st.t || fr >= st.t) {
+    st.t = fr + 4 + Math.floor(rnd() * 30); const r = rnd(); const tgt = m.fighters[(f.id + 1 + Math.floor(rnd() * 3)) % m.fighters.length], t = toward(f, m, tgt.id);
+    st.n = r < .3 ? { mx: t.mx, mz: t.mz } : r < .45 ? { attackPress: true, attackDown: true } : r < .55 ? { attackDown: true, hold: 1 } : r < .63 ? { shield: true } : r < .7 ? { dodge: true, mx: rnd() - .5, mz: rnd() - .5 } : r < .77 ? { grab: true } : r < .85 ? { jump: true, mx: t.mx, mz: t.mz } : r < .9 ? { slam: true } : { mx: rnd() * 2 - 1, mz: rnd() * 2 - 1, attackPress: rnd() < .3 };
+    st.first = true;
+  }
+  const n = Object.assign({}, st.n); if (!st.first) { delete n.attackPress; delete n.jump; delete n.dodge; delete n.grab; delete n.slam; } st.first = false; delete n.hold;
+  if (st.n.hold) n.attackPress = false;
+  return n;
+}
+
 const SCENARIOS = [
   { name: 'walk_circle', arena: 'default', seed: 7, roster: ['training_dummy', 'training_dummy'], frames: 360, scripts: [circle, null] },
   { name: 'jump_platforms', arena: 'default', seed: 11, roster: ['training_dummy', 'training_dummy'], frames: 600, scripts: [hopper, null] },
   { name: 'walk_off_respawn', arena: 'default', seed: 3, roster: ['training_dummy', 'training_dummy', 'training_dummy'], frames: 1500, scripts: [walkOff, null, walkOff] },
-  { name: 'wander_4', arena: 'default', seed: 21, roster: ['training_dummy', 'training_dummy', 'training_dummy', 'training_dummy'], frames: 3000, scripts: [wander, wander, wander, wander] }
+  { name: 'wander_4', arena: 'default', seed: 21, roster: ['training_dummy', 'training_dummy', 'training_dummy', 'training_dummy'], frames: 3000, scripts: [wander, wander, wander, wander] },
+  /* phase 2: combat core */
+  { name: 'combat_combo', arena: 'default', seed: 5, roster: ['training_dummy', 'training_dummy'], frames: 900, scripts: [comboer, null] },
+  { name: 'combat_charge', arena: 'default', seed: 6, roster: ['training_dummy', 'training_dummy'], frames: 1500, scripts: [charger, null] },
+  { name: 'combat_shield', arena: 'default', seed: 8, roster: ['training_dummy', 'training_dummy'], frames: 1200, scripts: [comboer, shielder] },
+  { name: 'combat_shield_charge', arena: 'default', seed: 9, roster: ['training_dummy', 'training_dummy'], frames: 1200, scripts: [charger, shielder] },
+  { name: 'combat_grab', arena: 'default', seed: 10, roster: ['training_dummy', 'training_dummy'], frames: 900, scripts: [grabber, null] },
+  { name: 'combat_aerial', arena: 'default', seed: 12, roster: ['training_dummy', 'training_dummy'], frames: 1200, scripts: [aerial, null] },
+  { name: 'combat_brawl_4', arena: 'default', seed: 31, roster: ['training_dummy', 'training_dummy', 'training_dummy', 'training_dummy'], frames: 5000, scripts: [brawler, brawler, brawler, brawler] },
+  { name: 'combat_brawl_crit', arena: 'default', seed: 44, crit: true, roster: ['training_dummy', 'training_dummy', 'training_dummy'], frames: 5000, scripts: [brawler, brawler, brawler] }
 ];
 
 function record(sc) {
   const m = fresh(LR, sc.roster.map(c => ({ character: c, controller: 'human' })), sc.seed);
+  if (sc.crit) m.critAt = null;                                        // finishing blows ON (tests/harness.js turns them off)
   let st = sc.seed * 7919 + 1; const rnd = () => (st = (st * 1103515245 + 12345) % 2147483648) / 2147483648;
   const mem = sc.roster.map(() => ({}));
-  const out = { name: sc.name, arena: sc.arena, seed: sc.seed, cfg: 'test', roster: sc.roster, frames: [], start: m.fighters.map(snap) };
+  const out = { name: sc.name, arena: sc.arena, seed: sc.seed, cfg: 'test', crit: !!sc.crit, roster: sc.roster, frames: [], start: m.fighters.map(snap) };
   for (let fr = 0; fr < sc.frames && !m.over; fr++) {
     const intents = {};
-    m.fighters.forEach((f, i) => { const s = sc.scripts[i]; const n = s ? s(fr, f, rnd, mem[i]) : null; if (n) intents[f.id] = Object.fromEntries(Object.entries(n).map(([k, v]) => [k, r6(v)])); });
+    m.fighters.forEach((f, i) => { const s = sc.scripts[i]; const n = s && sim.alive(f) ? s(fr, f, rnd, mem[i], m) : null; if (n) intents[f.id] = Object.fromEntries(Object.entries(n).map(([k, v]) => [k, r6(v)])); });
     m.events.length = 0;
     sim.step(m, intents);
     out.frames.push({ in: intents, f: m.fighters.map(snap), ev: m.events.map(e => e.type), rng: m.rng.getState() });
