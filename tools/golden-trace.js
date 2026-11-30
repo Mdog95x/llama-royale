@@ -72,6 +72,31 @@ function caster(fr, f, rnd, st, m) {
   return n;
 }
 
+/* --- coverage scripts: reach the rarer branches (perfect dodges, techs, full charges, idle gestures, ability spam) --- */
+function dodger(fr, f, rnd, st, m) {               // perfect-dodges attacks that are about to land, otherwise pokes
+  for (const o of m.fighters) if (o !== f && o.state === 'attack' && o.act && o.act.t >= 2 && o.act.t <= 6 && Math.hypot(o.x - f.x, o.z - f.z) < 3.2) return { dodge: true };
+  const t = toward(f, m, (f.id + 1) % m.fighters.length); if (t.d > 2.4) return { mx: t.mx, mz: t.mz };
+  return fr % 23 === 0 ? { attackPress: true, attackDown: true } : null;
+}
+function techer(fr, f, rnd, st, m) {               // taps shield while launched (ground / wall techs), otherwise casts
+  if (f.state === 'hitstun') return { shield: fr % 4 < 2 };
+  return caster(fr, f, rnd, st, m);
+}
+function fullCharger(fr, f, rnd, st, m) {          // walks in, then holds attack to (past) a full charge
+  const t = toward(f, m, (f.id + 1) % m.fighters.length);
+  if (!st.k) { if (t.d > 2.2 || f.state !== 'neutral') return { mx: t.mx, mz: t.mz }; st.k = 1; }
+  st.k++; if (st.k > 170) { st.k = 0; return null; }
+  return { attackDown: true, attackPress: st.k === 2, mx: t.mx * .01, mz: t.mz * .01 };
+}
+function rangedHolder(fr, f, rnd, st, m) {         // holds ranged (charged shots) toward the next fighter
+  const t = toward(f, m, (f.id + 1) % m.fighters.length), ph = fr % 200;
+  return { rangedDown: ph < 160, ranged: ph === 0, aim: { x: r6(t.mx), y: 0, z: r6(t.mz) }, mx: ph >= 160 ? t.mx : 0, mz: ph >= 160 ? t.mz : 0 };
+}
+function spammer(fr, f, rnd, st, m) {              // special / special2 / splash on cooldown, aimed at the next fighter
+  const t = toward(f, m, (f.id + 1) % m.fighters.length), k = fr % 30;
+  return { special: k === 0, special2: k === 10, splash: k === 20, mx: k > 25 ? t.mx : 0, mz: k > 25 ? t.mz : 0, aim: { x: r6(t.mx), y: 0, z: r6(t.mz) } };
+}
+
 const SCENARIOS = [
   { name: 'walk_circle', arena: 'default', seed: 7, roster: ['training_dummy', 'training_dummy'], frames: 360, scripts: [circle, null] },
   { name: 'jump_platforms', arena: 'default', seed: 11, roster: ['training_dummy', 'training_dummy'], frames: 600, scripts: [hopper, null] },
@@ -161,6 +186,22 @@ function fuzz(s, arena) {
   return { name: 'fuzz_' + s, arena, size: arena === 'default' ? undefined : (s % 2 ? 'standard' : 'compact'), farmChaos: arena === 'default' ? undefined : ['low', 'normal', 'high'][s % 3],
     seed: 1000 + s, cfg: { instantUlt: s % 2 === 0 }, roster, frames: 6000, crit: s % 4 !== 0, brains: roster.map((c, i) => ({ difficulty: ['easy', 'normal', 'hard', 'expert'][(s + i) % 4], behavior: (s + i) % 6 === 0 ? 'aggressive' : undefined })) };
 }
+/* rare branches found by hunting seeds for event types no other trace produces (taunts, gestures, fidgets, sudden death, empowered
+   meters, rivalry hits, Shelf Smash shatter, charged-shot full, Authority spend, techs ...) */
+const idleScript = () => null, taunter = fr => fr % 400 === 50 ? { taunt: true } : null;
+function hunt(s) {
+  const n = 2 + s % 3, roster = [...Array(n)].map((_, i) => SWEEP_CHARS[(s * 5 + i * 7 + (s >> 3)) % 13]), mode = s % 4;
+  const cfg = { instantUlt: s % 2 === 0 }; if (s % 5 === 0) cfg.timeFrames = 1800;
+  return { name: 'hunt_' + s, arena: 'default', seed: 7000 + s, cfg, roster, frames: 7000, crit: true,
+    brains: roster.map((c, i) => mode === 0 || (mode === 2 && i > 0) ? { difficulty: ['hard', 'expert'][i % 2], behavior: i % 2 ? 'aggressive' : undefined } : null),
+    scripts: roster.map((c, i) => mode === 1 || (mode === 3 && i > 0) ? caster : mode === 2 && i === 0 ? idleScript : mode === 3 && i === 0 ? taunter : null) };
+}
+function kit(s) {
+  const modes = [dodger, techer, fullCharger, rangedHolder, spammer, null], mode = modes[Math.floor(s / 13) % 6], c = SWEEP_CHARS[s % 13], opp = SWEEP_CHARS[(s * 7 + 3) % 13];
+  return { name: 'kit_' + s, arena: 'default', seed: 9000 + s, cfg: { instantUlt: false }, roster: [c, opp], frames: 6000, crit: true,
+    brains: [null, mode ? { difficulty: 'expert', behavior: 'aggressive' } : null], scripts: [mode, null] };
+}
+SCENARIOS.push(...[3, 11, 29, 31, 34, 35, 58, 63, 103, 111, 113].map(hunt), ...[37, 51, 57, 70, 71, 73, 94].map(kit));
 SCENARIOS.push(fuzz(8, 'default'), fuzz(16, 'default'), fuzz(38, 'default'), fuzz(42, 'kahler_farms'), fuzz(53, 'kahler_farms'));
 
 function record(sc) {
@@ -188,7 +229,7 @@ function record(sc) {
   out.final = m.final ? JSON.parse(JSON.stringify(m.final)) : null;
   return out;
 }
-module.exports = { SCENARIOS, record, FIELDS, scripts: { caster, brawler, wander, comboer, charger, shielder, grabber, aerial } };
+module.exports = { SCENARIOS, record, FIELDS, scripts: { caster, brawler, wander, comboer, charger, shielder, grabber, aerial, dodger, techer, fullCharger, rangedHolder, spammer } };
 if (require.main === module) {
   const dir = process.argv[2] || path.join(__dirname, '..', 'dist', 'core', 'traces');
   fs.mkdirSync(dir, { recursive: true });
