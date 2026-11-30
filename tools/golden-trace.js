@@ -186,7 +186,7 @@ function record(sc) {
   out.final = m.final ? JSON.parse(JSON.stringify(m.final)) : null;
   return out;
 }
-module.exports = { SCENARIOS, record, FIELDS };
+module.exports = { SCENARIOS, record, FIELDS, scripts: { caster, brawler, wander, comboer, charger, shielder, grabber, aerial } };
 if (require.main === module) {
   const dir = process.argv[2] || path.join(__dirname, '..', 'dist', 'core', 'traces');
   fs.mkdirSync(dir, { recursive: true });
