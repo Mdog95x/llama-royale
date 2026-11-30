@@ -201,7 +201,7 @@ function kit(s) {
   return { name: 'kit_' + s, arena: 'default', seed: 9000 + s, cfg: { instantUlt: false }, roster: [c, opp], frames: 6000, crit: true,
     brains: [null, mode ? { difficulty: 'expert', behavior: 'aggressive' } : null], scripts: [mode, null] };
 }
-SCENARIOS.push(...[3, 11, 29, 31, 34, 35, 58, 63, 103, 111, 113].map(hunt), ...[37, 51, 57, 70, 71, 73, 94].map(kit));
+SCENARIOS.push(...[3, 11, 29, 31, 34, 35, 58, 63, 103, 111, 113].map(hunt), ...[5, 6, 10, 37, 51, 57, 70, 71, 73, 94].map(kit));
 SCENARIOS.push(fuzz(8, 'default'), fuzz(16, 'default'), fuzz(38, 'default'), fuzz(42, 'kahler_farms'), fuzz(53, 'kahler_farms'));
 
 function record(sc) {

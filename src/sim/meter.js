@@ -26,8 +26,8 @@
   };
 
   /* once per simulated frame (not during cutscenes): passive trickle + ultimate completion tracking */
-  sim.tickMeter = function (m) {
-    /* passives may react to this frame's events (chuckle on a dodge / KO ...); each event is offered once (flag `pc`) */
+  /* passives may react to this frame's events (chuckle on a dodge / KO ...); each event is offered once (flag `pc`) */
+  sim.offerEvents = function (m) {
     for (const ev of m.events) {
       if (ev.pc) continue; ev.pc = 1;
       for (const f of m.fighters) {
@@ -35,6 +35,9 @@
         if (pi && pi.onEvent && f.stocks > 0) pi.onEvent(m, f, ev, d.passive);
       }
     }
+  };
+  sim.tickMeter = function (m) {
+    sim.offerEvents(m);
     for (const f of m.fighters) {
       if (f.stocks > 0 && f.down <= 0) { f.stats.aliveFrames = (f.stats.aliveFrames || 0) + 1; if (!f.ground) f.stats.airFrames = (f.stats.airFrames || 0) + 1; }   // results: survival + Frequent Flyer
       if (f.stocks <= 0) continue;

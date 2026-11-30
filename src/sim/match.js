@@ -97,6 +97,8 @@
       sim.tickEntities(m);
       sim.tickMeter(m);
       sim.tickProps(m, ev0); sim.tickFarm(m);
+      sim.offerEvents(m);          // events from the meter tick (perfect_dodge, ultimate_end, form_end), props and farm hazards reach passives THIS frame
+                                   // (offered next frame they were lost whenever the renderer had already taken the events: frame-rate dependent)
     }
     checkEnd(m);
   };

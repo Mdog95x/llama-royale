@@ -235,6 +235,18 @@ t('fuzz: random intents across Red matches never throw an illegal state transiti
 t('character select: Red is playable (6 mains), the roster for him has 3 bots', () => {
   ok(LR.matchSetup.playable.indexOf('red_llama') >= 0 && LR.matchSetup.playable.length >= 6); const r = LR.matchSetup.rosterFor('red_llama'); eq(r.length, 4); eq(r[0].character, 'red_llama'); ok(r.slice(1).every(x => x.controller === 'bot'));
 });
+t('a perfect dodge reaches the passive in the SAME frame (Yarn gain), even when the caller clears events after every step', () => {
+  const m = fresh(LR, [{ character: 'red_llama', controller: 'human' }, { character: 'black_llama', controller: 'bot' }], 21), br = LR.ai.createBrain('swordfighter', 5, 'expert', 'aggressive');
+  let pd = 0, gained = 0;
+  for (let i = 0; i < 60 * 120 && !gained; i++) {
+    const f = m.fighters[0], o = m.fighters[1], near = Math.hypot(o.x - f.x, o.z - f.z) < 3.2;
+    const n = o.state === 'attack' && o.act && o.act.t >= 2 && o.act.t <= 6 && near ? { dodge: true } : { mx: (o.x - f.x) / 10, mz: (o.z - f.z) / 10 };
+    sim.step(m, { 0: n, 1: br.think(m, o) });
+    for (const e of m.events) { if (e.type === 'perfect_dodge' && e.id === 0) pd++; if (e.type === 'yarn_gain' && e.why === 'dodge') gained++; }
+    m.events.length = 0;                                                          // like the game loop: the renderer takes every frame's events
+  }
+  ok(pd > 0, 'no perfect dodge happened'); ok(gained > 0, 'perfect dodges (' + pd + ') never gave Yarn');
+});
 t('Pure layers stay pure: no Math.random (poisoned in the sandbox) and no DOM / THREE use in the Red files', () => {
   const fs = require('fs'), path = require('path'); for (const f of ['abilities.js', 'character.js']) { const s = fs.readFileSync(path.join(__dirname, '..', 'src', 'characters', 'red_llama', f), 'utf8'); const code = s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, ''); ok(!/Math\.random|document\.|window\.|THREE\./.test(code), f + ' is impure'); }
 });

@@ -334,9 +334,10 @@ t('triggered lines: summoning the queue says "Back of the line.", a line cutter 
 
 console.log('Gold Llama — integration');
 t('Neon and the other mains still work against him (a full 4-way free-for-all with every Gold ability runs without errors)', () => {
-  const roster = ['gold_llama', 'neon_llama', 'black_llama', 'orange_llama'].map(c => ({ character: c, controller: 'bot' })); const m = sim.createMatch({ arena: 'default', ruleset: 'ffa', seed: 9, roster, match: { preset: 'competitive' } });
-  const brains = m.fighters.map(f => LR.ai.createBrain(LR.characters.get(f.character).ai, 9 + f.id)); const seen = new Set();
-  for (let i = 0; i < 60 * 200 && !m.over; i++) { const it = {}; m.fighters.forEach(f => { if (sim.alive(f)) it[f.id] = brains[f.id].think(m, f); }); sim.step(m, it); for (const e of m.events) { if (e.type === 'burst_shot') seen.add('burst'); if (e.type === 'ability' && e.character === 'gold_llama') seen.add(e.slot); if (e.type === 'sand_throw') seen.add('sand'); if (e.type === 'reload_start') seen.add('reload'); } m.events.length = 0; }
+  const roster = ['gold_llama', 'neon_llama', 'black_llama', 'orange_llama'].map(c => ({ character: c, controller: 'bot' })); const seen = new Set();
+  for (const seed of [9, 10]) { const m = sim.createMatch({ arena: 'default', ruleset: 'ffa', seed, roster, match: { preset: 'competitive' } });   // two seeded matches: which bot uses what is chance
+  const brains = m.fighters.map(f => LR.ai.createBrain(LR.characters.get(f.character).ai, seed + f.id));
+  for (let i = 0; i < 60 * 200 && !m.over; i++) { const it = {}; m.fighters.forEach(f => { if (sim.alive(f)) it[f.id] = brains[f.id].think(m, f); }); sim.step(m, it); for (const e of m.events) { if (e.type === 'burst_shot') seen.add('burst'); if (e.type === 'ability' && e.character === 'gold_llama') seen.add(e.slot); if (e.type === 'sand_throw') seen.add('sand'); if (e.type === 'reload_start') seen.add('reload'); } m.events.length = 0; } }
   ok(seen.has('burst') && seen.has('reload') && seen.has('ranged') && seen.has('special') && seen.has('splash'), 'abilities used: ' + [...seen].join());
 });
 t('bots play Gold sensibly: they hold a gap, shoot, use sand, and win a fair share against each other main in 1v1s', () => {
