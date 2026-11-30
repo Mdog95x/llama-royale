@@ -125,7 +125,10 @@ const SCENARIOS = [
   { name: 'aqua_brawl', arena: 'default', seed: 153, cfg: { instantUlt: true }, roster: ['aqua_llama', 'blank_llama', 'aqua_llama', 'grey_llama'], frames: 6000, scripts: [caster, caster, caster, caster] },
   { name: 'ice_kit', arena: 'default', seed: 161, roster: ['ice_llama', 'training_dummy'], frames: 3600, scripts: [caster, brawler] },
   { name: 'ice_ult', arena: 'default', seed: 162, cfg: { instantUlt: true }, roster: ['ice_llama', 'training_dummy', 'training_dummy'], frames: 3200, scripts: [caster, wander, brawler] },
-  { name: 'ice_brawl', arena: 'default', seed: 163, cfg: { instantUlt: true }, roster: ['ice_llama', 'aqua_llama', 'ice_llama', 'gold_llama'], frames: 6000, scripts: [caster, caster, caster, caster] }
+  { name: 'ice_brawl', arena: 'default', seed: 163, cfg: { instantUlt: true }, roster: ['ice_llama', 'aqua_llama', 'ice_llama', 'gold_llama'], frames: 6000, scripts: [caster, caster, caster, caster] },
+  { name: 'fall_kit', arena: 'default', seed: 171, roster: ['fall_llama', 'training_dummy'], frames: 3600, scripts: [caster, brawler] },
+  { name: 'fall_ult', arena: 'default', seed: 172, cfg: { instantUlt: true }, roster: ['fall_llama', 'blue_llama', 'training_dummy'], frames: 3400, scripts: [caster, wander, brawler] },
+  { name: 'fall_brawl', arena: 'default', seed: 173, cfg: { instantUlt: true }, roster: ['fall_llama', 'ice_llama', 'fall_llama', 'blank_llama'], frames: 6000, scripts: [caster, caster, caster, caster] }
 ];
 
 function record(sc) {
