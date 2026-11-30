@@ -212,7 +212,7 @@
   function animate(rig, f, def, m, dt, cut) {
     const tg = target(rig, f, def, m, cut);
     if (!rig.cur) rig.cur = Object.assign({}, tg);
-    const k = 1 - Math.pow(1 - tg.rate, dt * 60), c = rig.cur;
+    const k = 1 - Math.pow(1 - Math.min(1, tg.rate), dt * 60), c = rig.cur;   // a rate above 1 (e.g. White's barrage 1.2) would be NaN at any frame rate but 60: cap it
     for (const key of KEYS) c[key] += (tg[key] - c[key]) * k;
     c.spin = tg.spin; c.tumble = tg.tumble; c.prop = tg.prop; c.hideHeld = tg.hideHeld;
     if (f.ground) rig.phase += Math.hypot(f.vx, f.vz) * 60 * dt * (f.sprinting ? 1.35 : 1.75) * 3.1;   // stride advances with speed
