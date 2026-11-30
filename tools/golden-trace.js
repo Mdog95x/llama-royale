@@ -138,12 +138,17 @@ const SCENARIOS = [
   { name: 'kahler_bots_4', arena: 'kahler_farms', size: 'standard', farmChaos: 'high', seed: 191, roster: ['blue_llama', 'gold_llama', 'aqua_llama', 'black_llama'], frames: 6000, crit: true, brains: [{}, { difficulty: 'hard' }, {}, { difficulty: 'expert' }] },
   { name: 'kahler_bots_2', arena: 'kahler_farms', size: 'compact', farmChaos: 'high', seed: 192, roster: ['red_llama', 'ice_llama'], frames: 6000, crit: true, brains: [{ difficulty: 'hard' }, { difficulty: 'hard' }] },
   { name: 'kahler_brawl', arena: 'kahler_farms', size: 'standard', farmChaos: 'normal', seed: 193, cfg: { instantUlt: true }, roster: ['orange_llama', 'neon_llama', 'white_llama', 'green_llama'], frames: 5000, scripts: [caster, caster, caster, caster] },
+  /* sim/results.js: matches that END (stocks, time + sudden death, teams); the trace carries m.final */
+  { name: 'res_stock_ffa', arena: 'default', seed: 201, roster: ['black_llama', 'blue_llama', 'orange_llama'], frames: 20000, crit: true, brains: [{ difficulty: 'expert' }, {}, { difficulty: 'easy' }] },
+  { name: 'res_time_ffa', arena: 'default', seed: 202, cfg: { timeFrames: 1500 }, roster: ['gold_llama', 'red_llama', 'green_llama', 'white_llama'], frames: 9000, crit: true, brains: [{}, {}, {}, {}] },
+  { name: 'res_teams', arena: 'default', seed: 203, teams: [1, 1, 2, 2], roster: ['aqua_llama', 'ice_llama', 'grey_llama', 'neon_llama'], frames: 20000, crit: true, brains: [{ difficulty: 'hard' }, { difficulty: 'hard' }, {}, {}] },
+  { name: 'res_time_teams', arena: 'default', seed: 204, teams: [1, 2, 1, 2], cfg: { timeFrames: 1200, suddenDeath: false }, roster: ['fall_llama', 'blank_llama', 'black_llama', 'blue_llama'], frames: 4000, crit: true, brains: [{}, {}, {}, {}] },
   { name: 'bot_train', arena: 'default', seed: 185, roster: ['training_dummy', 'black_llama', 'blue_llama'], frames: 1800, brains: [{ behavior: 'stationary' }, { behavior: 'aggressive' }, { difficulty: 'expert', behavior: 'defensive' }] }
 ];
 
 function record(sc) {
   const m = sc.farmChaos ? LR.sim.createMatch({ arena: sc.arena, ruleset: 'ffa', seed: sc.seed, roster: sc.roster.map(c => ({ character: c, controller: 'human' })),
-    match: { preset: 'custom', tuning: { knockbackBase: 1, knockbackGrowth: 1 }, farmChaos: sc.farmChaos, arenaSize: sc.size } }) : fresh(LR, sc.roster.map(c => ({ character: c, controller: 'human' })), sc.seed);
+    match: { preset: 'custom', tuning: { knockbackBase: 1, knockbackGrowth: 1 }, farmChaos: sc.farmChaos, arenaSize: sc.size } }) : fresh(LR, sc.roster.map((c, i) => ({ character: c, controller: 'human', team: sc.teams ? sc.teams[i] : 0 })), sc.seed);
   if (sc.farmChaos) m.critAt = 1e12;
   if (sc.crit) m.critAt = null;                                        // finishing blows ON (tests/harness.js turns them off)
   if (sc.cfg) m.cfg = Object.assign({}, m.cfg, sc.cfg);
@@ -160,6 +165,8 @@ function record(sc) {
     sim.step(m, intents);
     out.frames.push({ in: intents, f: m.fighters.map(snap), ev: m.events.map(e => e.type), rng: m.rng.getState(), ents: ents(m), em: m.emitters.length, cs: m.cutscene ? m.cutscene.t : null });
   }
+  out.teams = sc.teams || null;
+  out.final = m.final ? JSON.parse(JSON.stringify(m.final)) : null;
   return out;
 }
 module.exports = { SCENARIOS, record, FIELDS };
