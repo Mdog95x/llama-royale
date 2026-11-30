@@ -31,7 +31,9 @@ function build() {
     physics: clean(LR.physics), balance: clean(LR.balance),
     pacing: { base: clean(LR.pacing.base), meter: clean(LR.pacing.meter), cfgs },
     rulesets: { ffa: clean(LR.rulesets.get('ffa')) },
-    arenas, characters
+    arenas, characters,
+    /* bots: every AI profile (its `*When` predicates are functions, so they are dropped here and hand-ported per profile id), difficulty and training behaviours */
+    ai: { profiles: Object.fromEntries(LR.aiProfiles.ids().map(id => [id, clean(LR.aiProfiles.get(id))])), difficulty: clean(LR.aiDifficulty), behaviors: clean(LR.aiBehaviors) }
   };
 }
 module.exports = { build };

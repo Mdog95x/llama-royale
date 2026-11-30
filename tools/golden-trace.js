@@ -128,7 +128,13 @@ const SCENARIOS = [
   { name: 'ice_brawl', arena: 'default', seed: 163, cfg: { instantUlt: true }, roster: ['ice_llama', 'aqua_llama', 'ice_llama', 'gold_llama'], frames: 6000, scripts: [caster, caster, caster, caster] },
   { name: 'fall_kit', arena: 'default', seed: 171, roster: ['fall_llama', 'training_dummy'], frames: 3600, scripts: [caster, brawler] },
   { name: 'fall_ult', arena: 'default', seed: 172, cfg: { instantUlt: true }, roster: ['fall_llama', 'blue_llama', 'training_dummy'], frames: 3400, scripts: [caster, wander, brawler] },
-  { name: 'fall_brawl', arena: 'default', seed: 173, cfg: { instantUlt: true }, roster: ['fall_llama', 'ice_llama', 'fall_llama', 'blank_llama'], frames: 6000, scripts: [caster, caster, caster, caster] }
+  { name: 'fall_brawl', arena: 'default', seed: 173, cfg: { instantUlt: true }, roster: ['fall_llama', 'ice_llama', 'fall_llama', 'blank_llama'], frames: 6000, scripts: [caster, caster, caster, caster] },
+  /* AI (ai/brain.js): every fighter is a seeded bot. The C++ port recomputes each bot's intent from the match state and must match the recorded one */
+  { name: 'bot_ffa_a', arena: 'default', seed: 181, roster: ['black_llama', 'blue_llama', 'neon_llama', 'orange_llama'], frames: 3600, crit: true, brains: [{}, {}, {}, {}] },
+  { name: 'bot_ffa_b', arena: 'default', seed: 182, roster: ['gold_llama', 'red_llama', 'green_llama', 'white_llama'], frames: 3600, crit: true, brains: [{ difficulty: 'easy' }, {}, { difficulty: 'hard' }, { difficulty: 'expert' }] },
+  { name: 'bot_ffa_c', arena: 'default', seed: 183, roster: ['aqua_llama', 'ice_llama', 'grey_llama', 'blank_llama'], frames: 3600, crit: true, brains: [{ difficulty: 'hard' }, { difficulty: 'hard' }, { difficulty: 'expert' }, {}] },
+  { name: 'bot_ffa_d', arena: 'default', seed: 184, roster: ['fall_llama', 'gold_llama', 'red_llama', 'neon_llama'], frames: 3600, crit: true, brains: [{ difficulty: 'expert' }, { behavior: 'defensive' }, { behavior: 'aggressive' }, { difficulty: 'easy' }] },
+  { name: 'bot_train', arena: 'default', seed: 185, roster: ['training_dummy', 'black_llama', 'blue_llama'], frames: 1800, brains: [{ behavior: 'stationary' }, { behavior: 'aggressive' }, { difficulty: 'expert', behavior: 'defensive' }] }
 ];
 
 function record(sc) {
@@ -137,10 +143,13 @@ function record(sc) {
   if (sc.cfg) m.cfg = Object.assign({}, m.cfg, sc.cfg);
   let st = sc.seed * 7919 + 1; const rnd = () => (st = (st * 1103515245 + 12345) % 2147483648) / 2147483648;
   const mem = sc.roster.map(() => ({}));
-  const out = { name: sc.name, arena: sc.arena, seed: sc.seed, cfg: 'test', cfgPatch: sc.cfg || null, crit: !!sc.crit, roster: sc.roster, frames: [], start: m.fighters.map(snap) };
+  const bots = (sc.brains || []).map((b, i) => b ? { ai: LR.characters.get(sc.roster[i]).ai, seed: sc.seed + i * 977, difficulty: b.difficulty || 'normal', behavior: b.behavior || null } : null);
+  const brains = bots.map(b => b ? LR.ai.createBrain(b.ai, b.seed, b.difficulty, b.behavior || undefined) : null);
+  const out = { name: sc.name, arena: sc.arena, seed: sc.seed, cfg: 'test', cfgPatch: sc.cfg || null, crit: !!sc.crit, roster: sc.roster, brains: bots.length ? bots : null, frames: [], start: m.fighters.map(snap) };
   for (let fr = 0; fr < sc.frames && !m.over; fr++) {
     const intents = {};
-    m.fighters.forEach((f, i) => { const s = sc.scripts[i]; const n = s && sim.alive(f) ? s(fr, f, rnd, mem[i], m) : null; if (n) intents[f.id] = Object.fromEntries(Object.entries(n).map(([k, v]) => [k, r6(v)])); });
+    m.fighters.forEach((f, i) => { if (brains[i] && sim.alive(f)) intents[f.id] = JSON.parse(JSON.stringify(brains[i].think(m, f))); });
+    if (sc.scripts) m.fighters.forEach((f, i) => { const s = sc.scripts[i]; const n = s && sim.alive(f) ? s(fr, f, rnd, mem[i], m) : null; if (n) intents[f.id] = Object.fromEntries(Object.entries(n).map(([k, v]) => [k, r6(v)])); });
     m.events.length = 0;
     sim.step(m, intents);
     out.frames.push({ in: intents, f: m.fighters.map(snap), ev: m.events.map(e => e.type), rng: m.rng.getState(), ents: ents(m), em: m.emitters.length, cs: m.cutscene ? m.cutscene.t : null });
