@@ -134,18 +134,24 @@ const SCENARIOS = [
   { name: 'bot_ffa_b', arena: 'default', seed: 182, roster: ['gold_llama', 'red_llama', 'green_llama', 'white_llama'], frames: 3600, crit: true, brains: [{ difficulty: 'easy' }, {}, { difficulty: 'hard' }, { difficulty: 'expert' }] },
   { name: 'bot_ffa_c', arena: 'default', seed: 183, roster: ['aqua_llama', 'ice_llama', 'grey_llama', 'blank_llama'], frames: 3600, crit: true, brains: [{ difficulty: 'hard' }, { difficulty: 'hard' }, { difficulty: 'expert' }, {}] },
   { name: 'bot_ffa_d', arena: 'default', seed: 184, roster: ['fall_llama', 'gold_llama', 'red_llama', 'neon_llama'], frames: 3600, crit: true, brains: [{ difficulty: 'expert' }, { behavior: 'defensive' }, { behavior: 'aggressive' }, { difficulty: 'easy' }] },
+  /* Kahler Farms (sim/props.js + sim/farm.js): destructible props, private platform list, Farm Chaos hazards (high), respawn danger */
+  { name: 'kahler_bots_4', arena: 'kahler_farms', size: 'standard', farmChaos: 'high', seed: 191, roster: ['blue_llama', 'gold_llama', 'aqua_llama', 'black_llama'], frames: 6000, crit: true, brains: [{}, { difficulty: 'hard' }, {}, { difficulty: 'expert' }] },
+  { name: 'kahler_bots_2', arena: 'kahler_farms', size: 'compact', farmChaos: 'high', seed: 192, roster: ['red_llama', 'ice_llama'], frames: 6000, crit: true, brains: [{ difficulty: 'hard' }, { difficulty: 'hard' }] },
+  { name: 'kahler_brawl', arena: 'kahler_farms', size: 'standard', farmChaos: 'normal', seed: 193, cfg: { instantUlt: true }, roster: ['orange_llama', 'neon_llama', 'white_llama', 'green_llama'], frames: 5000, scripts: [caster, caster, caster, caster] },
   { name: 'bot_train', arena: 'default', seed: 185, roster: ['training_dummy', 'black_llama', 'blue_llama'], frames: 1800, brains: [{ behavior: 'stationary' }, { behavior: 'aggressive' }, { difficulty: 'expert', behavior: 'defensive' }] }
 ];
 
 function record(sc) {
-  const m = fresh(LR, sc.roster.map(c => ({ character: c, controller: 'human' })), sc.seed);
+  const m = sc.farmChaos ? LR.sim.createMatch({ arena: sc.arena, ruleset: 'ffa', seed: sc.seed, roster: sc.roster.map(c => ({ character: c, controller: 'human' })),
+    match: { preset: 'custom', tuning: { knockbackBase: 1, knockbackGrowth: 1 }, farmChaos: sc.farmChaos, arenaSize: sc.size } }) : fresh(LR, sc.roster.map(c => ({ character: c, controller: 'human' })), sc.seed);
+  if (sc.farmChaos) m.critAt = 1e12;
   if (sc.crit) m.critAt = null;                                        // finishing blows ON (tests/harness.js turns them off)
   if (sc.cfg) m.cfg = Object.assign({}, m.cfg, sc.cfg);
   let st = sc.seed * 7919 + 1; const rnd = () => (st = (st * 1103515245 + 12345) % 2147483648) / 2147483648;
   const mem = sc.roster.map(() => ({}));
   const bots = (sc.brains || []).map((b, i) => b ? { ai: LR.characters.get(sc.roster[i]).ai, seed: sc.seed + i * 977, difficulty: b.difficulty || 'normal', behavior: b.behavior || null } : null);
   const brains = bots.map(b => b ? LR.ai.createBrain(b.ai, b.seed, b.difficulty, b.behavior || undefined) : null);
-  const out = { name: sc.name, arena: sc.arena, seed: sc.seed, cfg: 'test', cfgPatch: sc.cfg || null, crit: !!sc.crit, roster: sc.roster, brains: bots.length ? bots : null, frames: [], start: m.fighters.map(snap) };
+  const out = { name: sc.name, arena: sc.size ? sc.arena + ':' + sc.size : sc.arena, seed: sc.seed, cfg: 'test', cfgPatch: sc.cfg || null, farmChaos: sc.farmChaos || null, crit: !!sc.crit, roster: sc.roster, brains: bots.length ? bots : null, frames: [], start: m.fighters.map(snap) };
   for (let fr = 0; fr < sc.frames && !m.over; fr++) {
     const intents = {};
     m.fighters.forEach((f, i) => { if (brains[i] && sim.alive(f)) intents[f.id] = JSON.parse(JSON.stringify(brains[i].think(m, f))); });
