@@ -146,6 +146,23 @@ const SCENARIOS = [
   { name: 'bot_train', arena: 'default', seed: 185, roster: ['training_dummy', 'black_llama', 'blue_llama'], frames: 1800, brains: [{ behavior: 'stationary' }, { behavior: 'aggressive' }, { difficulty: 'expert', behavior: 'defensive' }] }
 ];
 
+/* coverage: all-bot instant-ultimate brawls found by sweeping seeds for event types no other trace produces (citations, shelf block, heat vent, perfect counters) */
+const SWEEP_CHARS = ['black_llama', 'blue_llama', 'neon_llama', 'orange_llama', 'gold_llama', 'red_llama', 'green_llama', 'white_llama', 'aqua_llama', 'ice_llama', 'grey_llama', 'blank_llama', 'fall_llama'];
+function sweep(s, v2) {
+  const roster = [0, 1, 2, 3].map(i => SWEEP_CHARS[(s * 3 + i * 5) % 13]);
+  const brains = roster.map((c, i) => v2 ? { difficulty: ['expert', 'hard', 'easy', 'expert'][(i + s) % 4], behavior: (i + s) % 3 === 0 ? 'aggressive' : (i + s) % 5 === 0 ? 'defensive' : undefined }
+    : { difficulty: ['expert', 'hard', 'normal', 'expert'][i], behavior: i === 3 ? 'aggressive' : undefined });
+  return { name: 'cov_' + s, arena: 'default', seed: 300 + s, cfg: { instantUlt: true }, roster, frames: 5000, crit: true, brains };
+}
+SCENARIOS.push(sweep(3), sweep(4), sweep(14), sweep(83, true));
+/* fuzz: random all-bot matches (2-4 fighters, both arenas, farm chaos, mixed difficulties). These found the per-form directional heavies bug */
+function fuzz(s, arena) {
+  const n = 2 + s % 3, roster = [...Array(n)].map((_, i) => SWEEP_CHARS[(s * 7 + i * 4) % 13]);
+  return { name: 'fuzz_' + s, arena, size: arena === 'default' ? undefined : (s % 2 ? 'standard' : 'compact'), farmChaos: arena === 'default' ? undefined : ['low', 'normal', 'high'][s % 3],
+    seed: 1000 + s, cfg: { instantUlt: s % 2 === 0 }, roster, frames: 6000, crit: s % 4 !== 0, brains: roster.map((c, i) => ({ difficulty: ['easy', 'normal', 'hard', 'expert'][(s + i) % 4], behavior: (s + i) % 6 === 0 ? 'aggressive' : undefined })) };
+}
+SCENARIOS.push(fuzz(8, 'default'), fuzz(16, 'default'), fuzz(38, 'default'), fuzz(42, 'kahler_farms'), fuzz(53, 'kahler_farms'));
+
 function record(sc) {
   const m = sc.farmChaos ? LR.sim.createMatch({ arena: sc.arena, ruleset: 'ffa', seed: sc.seed, roster: sc.roster.map(c => ({ character: c, controller: 'human' })),
     match: { preset: 'custom', tuning: { knockbackBase: 1, knockbackGrowth: 1 }, farmChaos: sc.farmChaos, arenaSize: sc.size } }) : fresh(LR, sc.roster.map((c, i) => ({ character: c, controller: 'human', team: sc.teams ? sc.teams[i] : 0 })), sc.seed);

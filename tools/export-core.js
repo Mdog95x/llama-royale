@@ -15,7 +15,7 @@ function build() {
   for (const id of ids) {
     const def = LR.characters.get(id), d = clean(def);
     d.directional = clean(LR.sim.directionalMoves(def));                 // up / down / air heavies (generated from the heavy when a character has none)
-    if (def.forms) { d.forms = {}; for (const fid of Object.keys(def.forms)) d.forms[fid] = clean(def.forms[fid]); }
+    if (def.forms) { d.forms = {}; for (const fid of Object.keys(def.forms)) { d.forms[fid] = clean(def.forms[fid]); d.forms[fid].directional = clean(LR.sim.directionalMoves(LR.sim.formDef(id, fid))); } }   // a form has its own directional heavies (generated from ITS heavy)
     characters[id] = d;
   }
   const arenas = {};
