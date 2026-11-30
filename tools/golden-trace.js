@@ -93,7 +93,11 @@ const SCENARIOS = [
   /* Blue Llama (bean grenade + puddles, officer down tackle, indecent exposure passive, bean cannon ultimate) */
   { name: 'blue_kit', arena: 'default', seed: 61, roster: ['blue_llama', 'training_dummy'], frames: 3000, scripts: [caster, brawler] },
   { name: 'blue_ult', arena: 'default', seed: 62, cfg: { instantUlt: true }, roster: ['blue_llama', 'training_dummy', 'training_dummy'], frames: 2400, scripts: [caster, wander, wander] },
-  { name: 'blue_brawl', arena: 'default', seed: 63, cfg: { instantUlt: true }, roster: ['blue_llama', 'black_llama', 'blue_llama', 'training_dummy'], frames: 6000, scripts: [caster, caster, caster, brawler] }
+  { name: 'blue_brawl', arena: 'default', seed: 63, cfg: { instantUlt: true }, roster: ['blue_llama', 'black_llama', 'blue_llama', 'training_dummy'], frames: 6000, scripts: [caster, caster, caster, brawler] },
+  /* Orange Llama (buzz meter passive + chuckles, cold one, beer barrage, drunken stumble, Liquid Courage brace, Dannyverse crowd ultimate) */
+  { name: 'orange_kit', arena: 'default', seed: 71, roster: ['orange_llama', 'training_dummy'], frames: 3600, scripts: [caster, brawler] },
+  { name: 'orange_ult', arena: 'default', seed: 72, cfg: { instantUlt: true }, roster: ['orange_llama', 'training_dummy', 'training_dummy'], frames: 2600, scripts: [caster, wander, brawler] },
+  { name: 'orange_brawl', arena: 'default', seed: 73, cfg: { instantUlt: true }, roster: ['orange_llama', 'blue_llama', 'orange_llama', 'black_llama'], frames: 6000, scripts: [caster, caster, caster, caster] }
 ];
 
 function record(sc) {
