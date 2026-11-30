@@ -180,7 +180,7 @@ function record(sc) {
     if (sc.scripts) m.fighters.forEach((f, i) => { const s = sc.scripts[i]; const n = s && sim.alive(f) ? s(fr, f, rnd, mem[i], m) : null; if (n) intents[f.id] = Object.fromEntries(Object.entries(n).map(([k, v]) => [k, r6(v)])); });
     m.events.length = 0;
     sim.step(m, intents);
-    out.frames.push({ in: intents, f: m.fighters.map(snap), ev: m.events.map(e => e.type), rng: m.rng.getState(), ents: ents(m), em: m.emitters.length, cs: m.cutscene ? m.cutscene.t : null });
+    out.frames.push({ in: intents, f: m.fighters.map(snap), ev: m.events.map(e => e.type), rng: m.rng.getState(), ents: ents(m), em: m.emitters.length, cs: m.cutscene ? m.cutscene.t : null, hash: m.frame % 60 === 0 ? parseInt(LR.net.hash(m), 36) : undefined });   // net.hash: the online desync checksum
   }
   out.teams = sc.teams || null;
   out.final = m.final ? JSON.parse(JSON.stringify(m.final)) : null;
