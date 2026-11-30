@@ -244,6 +244,7 @@ function record(sc) {
   }
   out.teams = sc.teams || null;
   out.final = m.final ? JSON.parse(JSON.stringify(m.final)) : null;
+  out.awards = m.final ? LR.results.build(m).awards : null;             // app/model.js: the results screen's awards
   return out;
 }
 module.exports = { SCENARIOS, record, FIELDS, scripts: { caster, brawler, wander, comboer, charger, shielder, grabber, aerial, dodger, techer, fullCharger, rangedHolder, spammer } };

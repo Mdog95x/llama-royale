@@ -33,6 +33,7 @@ function build() {
     rulesets: { ffa: clean(LR.rulesets.get('ffa')) },
     arenas, characters,
     /* bots: every AI profile (its `*When` predicates are functions, so they are dropped here and hand-ported per profile id), difficulty and training behaviours */
+    victory: { awards: clean(LR.victory.awards) },   // results-screen awards (rules on tracked stats; app/model.js LR.results.build)
     ai: { profiles: Object.fromEntries(LR.aiProfiles.ids().map(id => [id, clean(LR.aiProfiles.get(id))])), difficulty: clean(LR.aiDifficulty), behaviors: clean(LR.aiBehaviors) }
   };
 }
